@@ -37,7 +37,7 @@ function rollDice(){if(busy||won||diceValue)return;busy=true;let d=document.getE
 function moveToken(p,i){if(busy||p!==turn||!diceValue||!canMove(p,i))return;busy=true;let t=tokens[p][i],roll=diceValue;if(t.step===-1){t.step=0;render();finishMove(p,roll,i);return;}let count=0,timer=setInterval(()=>{t.step++;count++;render();if(count>=roll){clearInterval(timer);finishMove(p,roll,i)}},160)}
 function finishMove(p,roll,i){let t=tokens[p][i];if(t.step<=51){let absolute=(START[p]+t.step)%52;let safe=[0,8,13,21,26,34,39,47];if(!safe.includes(absolute)){tokens.forEach((arr,op)=>{if(op!==p)arr.forEach(enemy=>{if(enemy.step>=0&&enemy.step<=51&&(START[op]+enemy.step)%52===absolute)enemy.step=-1})})}}
  diceValue=0;busy=false;if(tokens[p].every(x=>x.step===57)){won=true;document.getElementById('log').textContent=C[p].toUpperCase()+' PLAYER WINS!';render();return;}document.getElementById('log').textContent=roll===6?'6 aaya! '+C[p].toUpperCase()+' ko extra turn.':'Token moved.';if(roll!==6)nextTurn();else render();}
-function nextTurn(){diceValue=0;busy=false;turn=(turn+1)%players;document.getElementById('frontFace').textContent='⚄';render()}
+function nextTurn(){diceValue=0;busy=false;turn=(turn+1)%players;render()}
 function startGame(n){players=n;turn=0;diceValue=0;busy=false;won=false;initTokens();document.querySelectorAll('.modes button').forEach(b=>b.classList.remove('active'));document.getElementById('m'+n).classList.add('active');document.getElementById('frontFace').textContent='⚄';document.getElementById('log').textContent='New '+n+' player game. Dice ko touch karein.';buildBoard()}
 startGame(4);
 </script></body></html>
