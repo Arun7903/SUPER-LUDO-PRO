@@ -45,7 +45,6 @@ button{cursor:pointer;touch-action:manipulation}
 .token{width:62%;height:62%;padding:0;border:0;background:transparent;position:absolute;z-index:5;display:flex;align-items:center;justify-content:center;overflow:visible}
 .base .token{position:relative;width:90%;height:90%}
 .person{position:relative;width:90%;height:96%;min-width:10px;min-height:10px;filter:drop-shadow(0 2px 2px #0008);transform-origin:50% 90%;overflow:visible}
-
 .head{position:absolute;top:2%;left:23%;width:54%;height:36%;border-radius:48% 48% 43% 43%;background:linear-gradient(145deg,#ffe5c6,#d99461);border:1px solid #925b3e;z-index:6}
 .hair{position:absolute;top:-5%;left:12%;width:76%;height:32%;border-radius:60% 60% 25% 25%;background:#38231b;z-index:7}
 .eyes{position:absolute;top:44%;left:20%;width:60%;display:flex;justify-content:space-around}
@@ -72,21 +71,71 @@ button{cursor:pointer;touch-action:manipulation}
 .token.walking .person{animation:walk .25s infinite alternate}
 @keyframes walk{to{transform:translateY(-3px) rotate(8deg)}}
 
-.dicebox{padding:35px 12px}
-.dice{width:82px;height:82px;margin:8px auto 14px;position:relative;perspective:500px;cursor:pointer}
-.cube{width:68px;height:68px;position:absolute;left:7px;top:4px;transform-style:preserve-3d}
-.face{position:absolute;width:68px;height:68px;border:2px solid #c8ced8;border-radius:12px;background:linear-gradient(145deg,#fff,#e5eaf2);color:#17243a;display:flex;align-items:center;justify-content:center;font-size:43px;font-weight:bold}
-.front{transform:translateZ(34px)}
-.back{transform:rotateY(180deg) translateZ(34px)}
-.right{transform:rotateY(90deg) translateZ(34px)}
-.left{transform:rotateY(-90deg) translateZ(34px)}
-.top{transform:rotateX(90deg) translateZ(34px)}
-.bottom{transform:rotateX(-90deg) translateZ(34px)}
-.dice.rolling .cube{animation:tumble 1s}
-@keyframes tumble{50%{transform:rotateX(400deg) rotateY(500deg) translateY(-25px)}100%{transform:rotateX(720deg) rotateY(720deg)}}
+/* PREMIUM GOLDEN 3D DICE */
+.dicebox{padding:30px 12px 20px}
+.dice{
+ width:110px;height:110px;margin:10px auto 20px;
+ position:relative;perspective:700px;
+ display:flex;align-items:center;justify-content:center;
+ cursor:pointer;
+}
+.cube{
+ width:76px;height:76px;position:relative;
+ transform-style:preserve-3d;
+ transition:transform .25s;
+}
+.face{
+ position:absolute;width:76px;height:76px;
+ border-radius:17px;
+ border:3px solid #e4b74c;
+ background:linear-gradient(145deg,#fff,#f0e3c4 55%,#d8c28e);
+ box-shadow:inset 0 3px 8px #fff,inset 0 -5px 8px #b49b66,0 0 12px #e3b84c88;
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ grid-template-rows:repeat(3,1fr);
+ padding:10px;
+ backface-visibility:hidden;
+}
+.front{transform:translateZ(38px)}
+.back{transform:rotateY(180deg) translateZ(38px)}
+.right{transform:rotateY(90deg) translateZ(38px)}
+.left{transform:rotateY(-90deg) translateZ(38px)}
+.top{transform:rotateX(90deg) translateZ(38px)}
+.bottom{transform:rotateX(-90deg) translateZ(38px)}
+.pip{
+ width:12px;height:12px;border-radius:50%;
+ align-self:center;justify-self:center;
+ background:radial-gradient(circle at 30% 25%,#777,#171717 65%);
+ box-shadow:inset 0 1px 2px #aaa,0 2px 2px #888;
+}
+.pip.hide{visibility:hidden}
+.dice.rolling .cube{animation:diceRoll .8s cubic-bezier(.2,.8,.3,1)}
+@keyframes diceRoll{
+ 0%{transform:rotateX(0) rotateY(0) translateY(0) scale(1)}
+ 25%{transform:rotateX(250deg) rotateY(180deg) translateY(-32px) scale(1.08)}
+ 55%{transform:rotateX(520deg) rotateY(400deg) translateY(-12px) scale(1.05)}
+ 80%{transform:rotateX(680deg) rotateY(620deg) translateY(3px) scale(.98)}
+ 100%{transform:rotateX(720deg) rotateY(720deg) translateY(0) scale(1)}
+}
+.dice.rolling:after{
+ content:"";position:absolute;bottom:0;width:65px;height:12px;
+ border-radius:50%;background:#0007;filter:blur(6px);
+ animation:shadowPulse .8s;
+}
+@keyframes shadowPulse{50%{transform:scale(.55);opacity:.3}}
+.dice.land{animation:landBounce .22s ease-out}
+@keyframes landBounce{
+ 0%{transform:translateY(-8px)}
+ 60%{transform:translateY(3px)}
+ 100%{transform:translateY(0)}
+}
 .log{font-size:12px;color:#bdc9d8;margin:9px}
 .new{margin:8px 0 18px}
-@media(max-width:370px){.board{width:98vw}.yard{padding:4px;gap:3px}}
+@media(max-width:370px){
+ .board{width:98vw}
+ .yard{padding:4px;gap:3px}
+ .dice{margin-top:5px}
+}
 </style>
 </head>
 
@@ -110,13 +159,13 @@ button{cursor:pointer;touch-action:manipulation}
 
 <div class="dicebox">
 <div class="dice" id="dice" onclick="rollDice()">
-<div class="cube">
-<div class="face front" id="frontFace">⚄</div>
-<div class="face back">⚀</div>
-<div class="face right">⚁</div>
-<div class="face left">⚂</div>
-<div class="face top">⚃</div>
-<div class="face bottom">⚅</div>
+<div class="cube" id="cube">
+<div class="face front" id="frontFace"></div>
+<div class="face back" id="backFace"></div>
+<div class="face right" id="rightFace"></div>
+<div class="face left" id="leftFace"></div>
+<div class="face top" id="topFace"></div>
+<div class="face bottom" id="bottomFace"></div>
 </div>
 </div>
 </div>
@@ -148,6 +197,31 @@ let players=4,turn=0,diceValue=0,busy=false,won=false,tokens=[];
 let sixCount=[0,0,0,0];
 let audioCtx=null,soundOn=true,musicOn=false,musicTimer=null,musicNote=0;
 
+function setFace(id,n){
+ const patterns={
+ 1:[4],
+ 2:[0,8],
+ 3:[0,4,8],
+ 4:[0,2,6,8],
+ 5:[0,2,4,6,8],
+ 6:[0,2,3,5,6,8]
+ };
+ const el=document.getElementById(id);
+ el.innerHTML='';
+ for(let i=0;i<9;i++){
+  let dot=document.createElement('div');
+  dot.className='pip'+(patterns[n].includes(i)?'':' hide');
+  el.appendChild(dot);
+ }
+}
+function showDice(n){
+ setFace('frontFace',n);
+ setFace('backFace',7-n);
+ setFace('rightFace',2);
+ setFace('leftFace',5);
+ setFace('topFace',3);
+ setFace('bottomFace',4);
+}
 function audioReady(){
  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
  if(audioCtx.state==='suspended')audioCtx.resume();
@@ -165,10 +239,19 @@ function tone(freq,duration,type='sine',volume=.08,delay=0){
 }
 function playSound(kind){
  if(!soundOn)return;
- if(kind==='dice'){tone(260,.12,'square');tone(390,.12,'square',.06,.12);tone(520,.16,'square',.05,.24)}
+ if(kind==='dice'){
+  tone(260,.12,'square');
+  tone(390,.12,'square',.06,.12);
+  tone(520,.16,'square',.05,.24);
+ }
  if(kind==='step')tone(190,.07,'triangle',.035);
- if(kind==='capture'){tone(500,.12,'sawtooth');tone(260,.22,'sawtooth',.07,.13)}
- if(kind==='win'){[523,659,784,1046].forEach((n,i)=>tone(n,.35,'sine',.09,i*.18))}
+ if(kind==='capture'){
+  tone(500,.12,'sawtooth');
+  tone(260,.22,'sawtooth',.07,.13);
+ }
+ if(kind==='win'){
+  [523,659,784,1046].forEach((n,i)=>tone(n,.35,'sine',.09,i*.18));
+ }
 }
 function toggleSound(){
  soundOn=!soundOn;
@@ -191,8 +274,9 @@ function startMusic(){
   musicNote++;
  },430);
 }
-function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
-
+function stopMusic(){
+ if(musicTimer){clearInterval(musicTimer);musicTimer=null}
+}
 function initTokens(){
  tokens=C.map(()=>Array.from({length:4},()=>({step:-1,walking:false})));
 }
@@ -268,150 +352,94 @@ function render(){
  document.getElementById('status').textContent=C[turn].toUpperCase()+' PLAYER TURN';
  document.getElementById('score').innerHTML=tokens.slice(0,players).map((a,p)=>`<span>${S[p]}: ${a.filter(t=>t.step===57).length}/4 HOME</span>`).join('');
 }
-
 function rollDice(){
  if(busy||won||diceValue)return;
-
- audioReady();
- playSound('dice');
- busy=true;
-
+ audioReady();playSound('dice');busy=true;
  let d=document.getElementById('dice');
- let f=document.getElementById('frontFace');
- d.classList.remove('rolling');
+ d.classList.remove('rolling','land');
  void d.offsetWidth;
  d.classList.add('rolling');
 
  let n=0;
  let spin=setInterval(()=>{
-  f.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][1+Math.floor(Math.random()*6)];
-
-  if(++n>=15){
+  showDice(1+Math.floor(Math.random()*6));
+  if(++n>=12){
    clearInterval(spin);
 
-   // Each player can roll six only two times in the whole game.
    if(sixCount[turn]>=2){
     diceValue=1+Math.floor(Math.random()*5);
    }else{
     diceValue=1+Math.floor(Math.random()*6);
    }
-
    if(diceValue===6)sixCount[turn]++;
 
-   f.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][diceValue];
-
+   showDice(diceValue);
    setTimeout(()=>{
     d.classList.remove('rolling');
+    d.classList.add('land');
     busy=false;
-
     document.getElementById('log').textContent=
     C[turn].toUpperCase()+' rolled '+diceValue+'. Character ko touch karein.';
-
     render();
-
     if(!tokens[turn].some((t,i)=>canMove(turn,i))){
      document.getElementById('log').textContent='Valid move nahi hai. Turn skip.';
      setTimeout(nextTurn,50);
     }
-   },50);
+   },800);
   }
- },70);
+ },65);
 }
-
 function moveToken(p,i){
  if(busy||p!==turn||!diceValue||!canMove(p,i))return;
-
  busy=true;
- let t=tokens[p][i],roll=diceValue;
- t.walking=true;
-
+ let t=tokens[p][i],roll=diceValue;t.walking=true;
  if(t.step===-1){
-  t.step=0;
-  playSound('step');
-  render();
-  finishMove(p,roll,i);
-  return;
+  t.step=0;playSound('step');render();finishMove(p,roll,i);return;
  }
-
  let count=0;
  let timer=setInterval(()=>{
-  t.step++;count++;
-  playSound('step');
-  render();
-  if(count>=roll){
-   clearInterval(timer);
-   finishMove(p,roll,i);
-  }
+  t.step++;count++;playSound('step');render();
+  if(count>=roll){clearInterval(timer);finishMove(p,roll,i)}
  },250);
 }
-
 function finishMove(p,roll,i){
- let t=tokens[p][i],captured=false;
- t.walking=false;
-
+ let t=tokens[p][i],captured=false;t.walking=false;
  if(t.step<=51){
   let absolute=(START[p]+t.step)%52;
   let safe=[0,8,13,21,26,34,39,47];
-
   if(!safe.includes(absolute)){
    tokens.forEach((arr,op)=>{
     if(op!==p)arr.forEach(enemy=>{
-     if(enemy.step>=0&&enemy.step<=51&&
-     (START[op]+enemy.step)%52===absolute){
-      enemy.step=-1;
-      captured=true;
+     if(enemy.step>=0&&enemy.step<=51&&(START[op]+enemy.step)%52===absolute){
+      enemy.step=-1;captured=true;
      }
     });
    });
   }
  }
-
  if(captured)playSound('capture');
- diceValue=0;
- busy=false;
-
+ diceValue=0;busy=false;
  if(tokens[p].every(x=>x.step===57)){
-  won=true;
-  document.getElementById('log').textContent=C[p].toUpperCase()+' PLAYER WINS!';
-  playSound('win');
-  render();
-  return;
+  won=true;document.getElementById('log').textContent=C[p].toUpperCase()+' PLAYER WINS!';
+  playSound('win');render();return;
  }
-
- document.getElementById('log').textContent=
- captured?'Token captured!':
- roll===6?'6 aaya! Extra turn.':'Character moved.';
-
- if(roll!==6)nextTurn();
- else render();
+ document.getElementById('log').textContent=captured?'Token captured!':roll===6?'6 aaya! Extra turn.':'Character moved.';
+ if(roll!==6)nextTurn();else render();
 }
-
 function nextTurn(){
- diceValue=0;
- busy=false;
- turn=(turn+1)%players;
- render();
+ diceValue=0;busy=false;turn=(turn+1)%players;render();
 }
-
 function startGame(n){
- players=n;
- turn=0;
- diceValue=0;
- busy=false;
- won=false;
-
- // Reset each player's six count for a fresh game.
+ players=n;turn=0;diceValue=0;busy=false;won=false;
  sixCount=[0,0,0,0];
-
  initTokens();
-
  document.querySelectorAll('.toolbar button').forEach(b=>b.classList.remove('active'));
  document.getElementById('m'+n).classList.add('active');
- document.getElementById('frontFace').textContent='⚄';
+ showDice(5);
  document.getElementById('log').textContent='New '+n+' player game. Dice ko touch karein.';
  buildBoard();
 }
-
+showDice(5);
 startGame(4);
 </script>
 </body>
