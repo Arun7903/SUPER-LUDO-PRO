@@ -1,0 +1,1057 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SUPER LUDO PRO</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial;text-align:center}
+header,.status,.score{display:none!important}
+
+.online-panel{
+ width:min(94vw,520px);margin:10px auto;padding:14px;
+ background:linear-gradient(145deg,#1b2d45,#263e5d);
+ border:1px solid #54708f;border-radius:16px;
+ box-shadow:0 8px 20px #0005;text-align:left
+}
+.online-panel h2{margin:0 0 8px;font-size:18px;color:#ffd45a}
+.online-panel p{font-size:13px;color:#d3deeb;line-height:1.45;margin:6px 0 12px}
+.online-row{display:flex;gap:7px;flex-wrap:wrap}
+.online-panel input{
+ flex:1;min-width:120px;padding:12px;border-radius:10px;
+ border:1px solid #8aa0b8;background:#101d2e;color:white;font-size:16px
+}
+.online-panel button{
+ border:0;border-radius:10px;padding:12px 14px;
+ background:#ffd45a;color:#17243a;font-weight:bold
+}
+.online-panel button.secondary{background:#45617e;color:white}
+.online-status{font-size:12px;color:#ffd45a;margin-top:10px;min-height:18px}
+.online-panel .hint{font-size:11px;color:#aebed0}
+.online-panel button:disabled{opacity:.55}
+
+.toolbar{padding:14px 5px}
+.toolbar button,.new,.audio-btn{
+ border:0;border-radius:12px;padding:13px 15px;margin:4px;
+ background:#293d59;color:white;font-weight:bold;font-size:15px
+}
+.toolbar .active,.new,.audio-btn.on{background:#ffd45a;color:#17243a}
+.audio-controls{padding:5px}
+button{cursor:pointer;touch-action:manipulation}
+
+.board{
+ width:min(96vw,560px);aspect-ratio:1;margin:8px auto;
+ background:linear-gradient(145deg,#fffdf3,#e8dfc8);
+ border:6px solid #d5ad55;
+ border-radius:16px;display:grid;
+ grid-template-columns:repeat(15,1fr);
+ grid-template-rows:repeat(15,1fr);
+ position:relative;overflow:hidden;
+ box-shadow:0 12px 28px #0008,inset 0 0 0 3px #fff8,inset 0 0 18px #9c783b66;
+ perspective:900px
+}
+
+.yard{
+ z-index:1;margin:2px;border:2px solid white;
+ border-radius:8px;display:grid;
+ grid-template-columns:1fr 1fr;
+ grid-template-rows:1fr 1fr;gap:5px;padding:8px
+}
+.red.yard{background:#df4545;grid-area:1/1/span 6/span 6}
+.green.yard{background:#249b57;grid-area:1/10/span 6/span 6}
+.yellow.yard{background:#d7a923;grid-area:10/10/span 6/span 6}
+.blue.yard{background:#347ac3;grid-area:10/1/span 6/span 6}
+
+@keyframes homeBlink{
+ from{filter:brightness(1);box-shadow:0 0 0 transparent}
+ to{filter:brightness(1.6);box-shadow:0 0 22px white}
+}
+.yard.active-turn{animation:homeBlink .65s infinite alternate}
+
+.base{
+ background:#fff;border:2px solid #333;border-radius:12px;
+ display:flex;align-items:center;justify-content:center;
+ min-width:0;min-height:0;box-shadow:inset 0 0 5px #999
+}
+.sq{
+ border:1px solid #c8c6bc;background:linear-gradient(145deg,#fff,#e8e6dc);
+ display:flex;align-items:center;justify-content:center;
+ position:relative;min-width:0;min-height:0;overflow:hidden;
+ box-shadow:inset 1px 1px 2px #fff,inset -1px -1px 2px #aaa
+}
+.sq.safe:after{content:"★";color:#c59b20;font-size:12px}
+.sq.start.red{background:#df4545}
+.sq.start.green{background:#249b57}
+.sq.start.yellow{background:#d7a923}
+.sq.start.blue{background:#347ac3}
+.lane-red{background:#f4b0b0}
+.lane-green{background:#a9e4bd}
+.lane-yellow{background:#f5e3a9}
+.lane-blue{background:#a9cbed}
+
+.center{
+ grid-area:7/7/span 3/span 3;
+ background:conic-gradient(#df4545 0 25%,#249b57 0 50%,#d7a923 0 75%,#347ac3 0);
+ border:3px solid #fff;z-index:2;
+ display:flex;align-items:center;justify-content:center;
+ font-size:clamp(10px,2.5vw,17px);font-weight:bold;
+ text-shadow:0 2px 4px #333;
+ box-shadow:inset 0 0 12px #fff9,0 2px 5px #0005
+}
+
+.token{
+ width:62%;height:62%;padding:0;border:0;
+ background:transparent;position:absolute;z-index:5;
+ display:flex;align-items:center;justify-content:center;
+ overflow:visible
+}
+.base .token{position:relative;width:90%;height:90%}
+.person{
+ position:relative;width:90%;height:96%;
+ min-width:10px;min-height:10px;
+ filter:drop-shadow(0 3px 2px #0009);
+ transform-origin:50% 90%;overflow:visible;
+ transform:translateZ(8px)
+}
+
+.head{
+ position:absolute;top:2%;left:23%;width:54%;height:36%;
+ border-radius:48% 48% 43% 43%;
+ background:linear-gradient(145deg,#ffe5c6,#d99461);
+ border:1px solid #925b3e;z-index:6
+}
+.hair{
+ position:absolute;top:-5%;left:12%;width:76%;height:32%;
+ border-radius:60% 60% 25% 25%;background:#38231b;z-index:7
+}
+.eyes{
+ position:absolute;top:44%;left:20%;width:60%;
+ display:flex;justify-content:space-around
+}
+.eyes i{width:3px;height:5px;border-radius:50%;background:#171717}
+.smile{
+ position:absolute;top:68%;left:37%;width:26%;height:12%;
+ border-bottom:2px solid #873f35;border-radius:50%
+}
+.hat{
+ position:absolute;top:-12%;left:20%;width:60%;height:15%;
+ border-radius:50% 50% 10% 10%;background:var(--color);z-index:8
+}
+.arm{
+ position:absolute;top:39%;width:17%;height:29%;
+ border-radius:15px;background:linear-gradient(90deg,#ffe0b5,#bd8055);z-index:3
+}
+.arm.left{left:12%;transform:rotate(12deg)}
+.arm.right{right:12%;transform:rotate(-12deg)}
+.torso{
+ position:absolute;top:36%;left:27%;width:46%;height:34%;
+ border-radius:35% 35% 25% 25%;
+ border:1px solid #ffffff88;
+ background:linear-gradient(120deg,var(--light),var(--color));z-index:4
+}
+.leg{
+ position:absolute;top:63%;width:19%;height:31%;
+ border-radius:8px;background:linear-gradient(90deg,#ffe0b5,#bd8055);
+ border:1px solid #b17a52;z-index:5
+}
+.leg.left{left:29%;transform:rotate(5deg)}
+.leg.right{right:29%;transform:rotate(-5deg)}
+.shoe{
+ position:absolute;top:88%;width:28%;height:12%;
+ background:linear-gradient(#fff,#aeb8c8);
+ border:1px solid #777;border-radius:50%;z-index:6
+}
+.shoe.left{left:18%}
+.shoe.right{right:18%}
+
+.token.red{--color:#df303c;--light:#ff9999}
+.token.green{--color:#138747;--light:#75f3a2}
+.token.yellow{--color:#d39a05;--light:#fff08a}
+.token.blue{--color:#1766bd;--light:#83caff}
+
+.token.movable{
+ outline:2px solid #ffdb3d;border-radius:8px;
+ animation:glow .65s infinite alternate
+}
+.token.block-token{
+ outline:2px solid #fff;
+ border-radius:9px;
+ filter:drop-shadow(0 0 3px #fff9);
+}
+.sq .token{z-index:6}
+.sq .token.block-token{z-index:7}
+@keyframes glow{to{filter:drop-shadow(0 0 5px #ffdb3d)}}
+.token.walking .person{animation:walk .24s infinite alternate}
+.token.walking .leg.left{animation:legLeft .24s infinite alternate}
+.token.walking .leg.right{animation:legRight .24s infinite alternate}
+.token.walking .arm.left{animation:armLeft .24s infinite alternate}
+.token.walking .arm.right{animation:armRight .24s infinite alternate}
+@keyframes walk{
+ from{transform:translateY(1px) rotate(-4deg) scaleY(.98)}
+ to{transform:translateY(-5px) rotate(5deg) scaleY(1.02)}
+}
+@keyframes legLeft{to{transform:translateY(-2px) rotate(-18deg)}}
+@keyframes legRight{to{transform:translateY(1px) rotate(18deg)}}
+@keyframes armLeft{to{transform:rotate(-18deg)}}
+@keyframes armRight{to{transform:rotate(18deg)}}
+
+/* PREMIUM GOLDEN 3D DICE */
+.dicebox{padding:25px 12px 15px}
+.dice{
+ width:96px;height:96px;margin:8px auto 15px;
+ position:relative;perspective:700px;
+ display:flex;align-items:center;justify-content:center;
+ cursor:pointer
+}
+.cube{
+ width:64px;height:64px;position:relative;
+ transform-style:preserve-3d;transition:transform .25s
+}
+.face{
+ position:absolute;width:64px;height:64px;
+ border-radius:15px;border:3px solid #e4b74c;
+ background:linear-gradient(145deg,#fff,#f0e3c4 55%,#d8c28e);
+ box-shadow:inset 0 3px 8px #fff,inset 0 -5px 8px #b49b66,0 0 12px #e3b84c88;
+ display:grid;grid-template-columns:repeat(3,1fr);
+ grid-template-rows:repeat(3,1fr);padding:8px;
+ backface-visibility:hidden
+}
+.front{transform:translateZ(32px)}
+.back{transform:rotateY(180deg) translateZ(32px)}
+.right{transform:rotateY(90deg) translateZ(32px)}
+.left{transform:rotateY(-90deg) translateZ(32px)}
+.top{transform:rotateX(90deg) translateZ(32px)}
+.bottom{transform:rotateX(-90deg) translateZ(32px)}
+.pip{
+ width:10px;height:10px;border-radius:50%;
+ align-self:center;justify-self:center;
+ background:radial-gradient(circle at 30% 25%,#777,#171717 65%);
+ box-shadow:inset 0 1px 2px #aaa,0 2px 2px #888
+}
+.pip.hide{visibility:hidden}
+
+.dice.rolling .cube{animation:diceRoll .8s cubic-bezier(.2,.8,.3,1)}
+@keyframes diceRoll{
+ 0%{transform:rotateX(0) rotateY(0) translateY(0) scale(1)}
+ 25%{transform:rotateX(250deg) rotateY(180deg) translateY(-32px) scale(1.08)}
+ 55%{transform:rotateX(520deg) rotateY(400deg) translateY(-12px) scale(1.05)}
+ 80%{transform:rotateX(680deg) rotateY(620deg) translateY(3px) scale(.98)}
+ 100%{transform:rotateX(720deg) rotateY(720deg) translateY(0) scale(1)}
+}
+.dice.rolling:after{
+ content:"";position:absolute;bottom:0;width:65px;height:12px;
+ border-radius:50%;background:#0007;filter:blur(6px);
+ animation:shadowPulse .8s
+}
+@keyframes shadowPulse{
+ 50%{transform:scale(.55);opacity:.3}
+}
+.dice.land{animation:landBounce .22s ease-out}
+@keyframes landBounce{
+ 0%{transform:translateY(-8px)}
+ 60%{transform:translateY(3px)}
+ 100%{transform:translateY(0)}
+}
+
+.log{font-size:12px;color:#bdc9d8;margin:9px}
+.new{margin:8px 0 18px}
+
+@media(max-width:370px){
+ .board{width:98vw}
+ .yard{padding:4px;gap:3px}
+ .dice{margin-top:5px}
+}
+</style>
+</head>
+
+<body>
+
+<header><h1>SUPER LUDO PRO</h1></header>
+
+<div class="toolbar">
+<button id="m2" onclick="startGame(2)">2 PLAYERS</button>
+<button id="m3" onclick="startGame(3)">3 PLAYERS</button>
+<button id="m4" class="active" onclick="startGame(4)">4 PLAYERS</button>
+</div>
+
+<div class="audio-controls">
+<button class="audio-btn on" id="soundBtn" onclick="toggleSound()">🔊 SOUND ON</button>
+<button class="audio-btn" id="musicBtn" onclick="toggleMusic()">🎵 MUSIC OFF</button>
+</div>
+
+<section class="online-panel" aria-label="Online multiplayer">
+ <h2>🌐 ONLINE MULTIPLAYER</h2>
+ <p>Friends ke saath alag-alag mobile par online Ludo khelein. Room code se join karein; internet aur Firebase connection zaroori hai.</p>
+ <div class="online-row">
+  <input id="playerName" maxlength="16" placeholder="Player nickname" autocomplete="nickname">
+  <button class="secondary" onclick="savePlayerName()">SAVE NAME</button>
+ </div>
+ <div class="online-row" style="margin-top:8px">
+  <input id="roomCode" maxlength="6" placeholder="6-digit room code" inputmode="numeric">
+  <button onclick="prepareOnlineRoom('create')">CREATE ROOM</button>
+  <button class="secondary" onclick="prepareOnlineRoom('join')">JOIN ROOM</button>
+  <button class="secondary" onclick="reconnectOnlineRoom()">RECONNECT</button>
+  <button id="startOnlineBtn" class="secondary" onclick="startOnlineGame()" style="display:none">START ONLINE GAME</button>
+ </div>
+ <div class="online-status" id="onlineStatus">Online setup pending — offline game ready.</div>
+ <p class="hint">Room banayein ya join karein. Host kam se kam 2 players ke baad game start kar sakta hai.</p>
+</section>
+
+<div class="status" id="status"></div>
+<div class="score" id="score"></div>
+<div class="board" id="board"></div>
+
+<div class="dicebox">
+ <div class="dice" id="dice" onclick="rollDice()">
+  <div class="cube">
+   <div class="face front" id="frontFace"></div>
+   <div class="face back" id="backFace"></div>
+   <div class="face right" id="rightFace"></div>
+   <div class="face left" id="leftFace"></div>
+   <div class="face top" id="topFace"></div>
+   <div class="face bottom" id="bottomFace"></div>
+  </div>
+ </div>
+</div>
+
+<div class="log" id="log">Dice touch karke game shuru karein.</div>
+<button class="new" onclick="startGame(players)">NEW GAME</button>
+
+<script>
+const C=['red','green','yellow','blue'];
+const S=['R','G','Y','B'];
+
+const TRACK=[
+[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
+[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],
+[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],
+[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],
+[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]
+];
+
+const START=[0,13,26,39];
+
+const LANES=[
+[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
+[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
+[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],
+[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
+];
+
+let players=4,turn=0,diceValue=0,busy=false,won=false,tokens=[];
+let onlineSeat=-1, onlineMode=false, applyingOnlineState=false;
+let sixCount=[0,0,0,0];
+let audioCtx=null,soundOn=true,musicOn=false;
+let musicTimer=null,musicNote=0,footstepIndex=0;
+
+function setFace(id,n){
+ const patterns={
+ 1:[4],2:[0,8],3:[0,4,8],
+ 4:[0,2,6,8],5:[0,2,4,6,8],
+ 6:[0,2,3,5,6,8]
+ };
+ const el=document.getElementById(id);
+ el.innerHTML='';
+ for(let i=0;i<9;i++){
+  let dot=document.createElement('div');
+  dot.className='pip'+(patterns[n].includes(i)?'':' hide');
+  el.appendChild(dot);
+ }
+}
+function showDice(n){
+ setFace('frontFace',n);
+ setFace('backFace',7-n);
+ setFace('rightFace',2);
+ setFace('leftFace',5);
+ setFace('topFace',3);
+ setFace('bottomFace',4);
+}
+
+function audioReady(){
+ if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==='suspended')audioCtx.resume();
+}
+
+function tone(freq,duration,type='sine',volume=.08,delay=0){
+ if(!soundOn)return;
+ audioReady();
+ const o=audioCtx.createOscillator();
+ const g=audioCtx.createGain();
+ o.type=type;
+ o.frequency.value=freq;
+ g.gain.setValueAtTime(volume,audioCtx.currentTime+delay);
+ g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+delay+duration);
+ o.connect(g);
+ g.connect(audioCtx.destination);
+ o.start(audioCtx.currentTime+delay);
+ o.stop(audioCtx.currentTime+delay+duration);
+}
+
+function playSound(kind){
+ if(!soundOn)return;
+
+ if(kind==='dice'){
+  tone(260,.12,'square');
+  tone(390,.12,'square',.06,.12);
+  tone(520,.16,'square',.05,.24);
+ }
+
+ if(kind==='six'){
+  tone(523,.18,'sine',.10);
+  tone(659,.18,'sine',.10,.13);
+  tone(784,.25,'sine',.10,.26);
+  tone(1046,.35,'sine',.10,.42);
+ }
+
+ if(kind==='step'){
+  footstepIndex++;
+  if(footstepIndex%2===0){
+   tone(145,.09,'triangle',.07);
+  }else{
+   tone(210,.09,'triangle',.07);
+  }
+ }
+
+ if(kind==='capture'){
+  tone(500,.12,'sawtooth');
+  tone(260,.22,'sawtooth',.07,.13);
+ }
+
+ if(kind==='win'){
+  [523,659,784,1046].forEach((n,i)=>
+   tone(n,.35,'sine',.09,i*.18)
+  );
+ }
+}
+
+function toggleSound(){
+ soundOn=!soundOn;
+ document.getElementById('soundBtn').textContent=
+ soundOn?'🔊 SOUND ON':'🔇 SOUND OFF';
+ document.getElementById('soundBtn').classList.toggle('on',soundOn);
+ if(soundOn){audioReady();playSound('dice')}
+}
+
+function toggleMusic(){
+ audioReady();
+ musicOn=!musicOn;
+ document.getElementById('musicBtn').textContent=
+ musicOn?'🎵 MUSIC ON':'🎵 MUSIC OFF';
+ document.getElementById('musicBtn').classList.toggle('on',musicOn);
+ if(musicOn)startMusic();else stopMusic();
+}
+
+function startMusic(){
+ stopMusic();
+ const melody=[392,440,523,440,349,392,440,392];
+ musicTimer=setInterval(()=>{
+  if(!musicOn||!soundOn)return;
+  tone(melody[musicNote%melody.length],.32,'sine',.025);
+  musicNote++;
+ },430);
+}
+
+function stopMusic(){
+ if(musicTimer){
+  clearInterval(musicTimer);
+  musicTimer=null;
+ }
+}
+
+function initTokens(){
+ tokens=C.map(()=>Array.from({length:4},()=>({
+  step:-1,walking:false
+ })));
+}
+
+function characterHTML(){
+ return `<div class="person">
+ <div class="head">
+ <div class="hair"></div><div class="hat"></div>
+ <div class="eyes"><i></i><i></i></div><div class="smile"></div>
+ </div>
+ <div class="arm left"></div><div class="arm right"></div>
+ <div class="torso"></div>
+ <div class="leg left"></div><div class="leg right"></div>
+ <div class="shoe left"></div><div class="shoe right"></div>
+ </div>`;
+}
+
+function posFor(p,t){
+ if(t.step<0||t.step===57)return null;
+ if(t.step<=51)return TRACK[(START[p]+t.step)%52];
+ return LANES[p][t.step-52]||null;
+}
+
+function cellAt(r,c){
+ return [...document.querySelectorAll('.sq')]
+ .find(e=>e.dataset.pos===r+'-'+c);
+}
+
+function blockAt(absolute){
+ let counts=[0,0,0,0];
+ tokens.forEach((arr,p)=>arr.forEach(t=>{
+  if(t.step>=0&&t.step<=51&&
+  (START[p]+t.step)%52===absolute)counts[p]++;
+ }));
+ return counts.findIndex(count=>count>=2);
+}
+
+function canMove(p,i){
+ let x=tokens[p][i].step;
+ if(x===-1){
+  return diceValue===6&&blockAt(START[p])===-1;
+ }
+ if(x+diceValue>57)return false;
+
+ for(let step=x+1;step<=Math.min(x+diceValue,51);step++){
+  let absolute=(START[p]+step)%52;
+  let owner=blockAt(absolute);
+  // Kisi bhi rang ke block ko beech se cross nahi kar sakte.
+  if(owner!==-1&&step<x+diceValue)return false;
+  // Opponent block par rukna allowed nahi hai.
+  if(owner!==-1&&owner!==p&&step===x+diceValue)return false;
+ }
+ return true;
+}
+
+function buildBoard(){
+ let b=document.getElementById('board');
+ b.innerHTML='';
+
+ TRACK.forEach(pos=>{
+  let e=document.createElement('div');
+  e.className='sq';
+  e.style.gridArea=(pos[0]+1)+'/'+(pos[1]+1);
+  e.dataset.pos=pos.join('-');
+  b.appendChild(e);
+ });
+
+ TRACK.forEach((pos,i)=>{
+  if([0,8,13,21,26,34,39,47].includes(i)){
+   cellAt(...pos).classList.add('safe');
+  }
+ });
+
+ LANES.forEach((lane,p)=>lane.forEach(pos=>{
+  let e=document.createElement('div');
+  e.className='sq lane-'+C[p];
+  e.style.gridArea=(pos[0]+1)+'/'+(pos[1]+1);
+  e.dataset.pos=pos.join('-');
+  b.appendChild(e);
+ }));
+
+ C.forEach((c,p)=>{
+  let y=document.createElement('div');
+  y.className='yard '+c;
+
+  for(let i=0;i<4;i++){
+   let base=document.createElement('div');
+   base.className='base';
+   base.id='base-'+p+'-'+i;
+   y.appendChild(base);
+  }
+  b.appendChild(y);
+ });
+
+ let center=document.createElement('div');
+ center.className='center';
+ center.textContent='HOME';
+ b.appendChild(center);
+
+ C.forEach((c,p)=>{
+  cellAt(...TRACK[START[p]]).classList.add('start',c);
+ });
+
+ render();
+}
+
+function render(){
+ document.querySelectorAll('.token').forEach(e=>e.remove());
+
+ document.querySelectorAll('.yard').forEach(e=>{
+  e.classList.remove('active-turn');
+ });
+
+ let activeYard=document.querySelector('.yard.'+C[turn]);
+ if(activeYard)activeYard.classList.add('active-turn');
+
+ let occupied=new Map();
+ tokens.forEach((arr,p)=>arr.forEach((t,i)=>{
+  let pos=posFor(p,t);
+  if(!pos||t.step===57)return;
+  let host=cellAt(...pos);
+  if(!host)return;
+  if(!occupied.has(host))occupied.set(host,[]);
+  occupied.get(host).push({p,i,t});
+ }));
+
+ tokens.forEach((arr,p)=>arr.forEach((t,i)=>{
+  let pos=posFor(p,t);
+  let host=pos?cellAt(...pos):document.getElementById('base-'+p+'-'+i);
+  if(!host||t.step===57)return;
+
+  let btn=document.createElement('button');
+  btn.className='token '+C[p];
+  btn.innerHTML=characterHTML();
+  btn.disabled=p!==turn||!diceValue||!canMove(p,i)||busy;
+
+  if(!btn.disabled)btn.classList.add('movable');
+  if(t.walking)btn.classList.add('walking');
+
+  if(pos){
+   let group=occupied.get(host)||[];
+   let index=group.findIndex(item=>item.p===p&&item.i===i);
+   let sameColor=group.filter(item=>item.p===p);
+   let block=sameColor.length>=2;
+   btn.style.width=group.length>1?'46%':'62%';
+   btn.style.height=group.length>1?'46%':'62%';
+   if(group.length>1){
+    const slots=[[2,2],[52,2],[2,52],[52,52]];
+    let slot=slots[index]||slots[index%4];
+    btn.style.left=slot[0]+'%';
+    btn.style.top=slot[1]+'%';
+   }
+   if(block){
+    btn.classList.add('block-token');
+    btn.title=C[p].toUpperCase()+' BLOCK';
+   }
+  }
+
+  btn.onclick=()=>moveToken(p,i);
+  host.appendChild(btn);
+ }));
+
+ document.getElementById('status').textContent=
+ C[turn].toUpperCase()+' PLAYER TURN';
+
+ document.getElementById('score').innerHTML=
+ tokens.slice(0,players).map((a,p)=>
+ `<span>${S[p]}: ${a.filter(t=>t.step===57).length}/4 HOME</span>`
+ ).join('');
+}
+
+function rollDice(){
+ if(busy||won||diceValue)return;
+ if(onlineMode&&onlineSeat!==turn){document.getElementById('log').textContent='Abhi doosre player ki baari hai.';return;}
+
+ audioReady();
+ playSound('dice');
+ busy=true;
+
+ let d=document.getElementById('dice');
+ d.classList.remove('rolling','land');
+ void d.offsetWidth;
+ d.classList.add('rolling');
+
+ let n=0;
+ let spin=setInterval(()=>{
+  showDice(1+Math.floor(Math.random()*6));
+
+  if(++n>=12){
+   clearInterval(spin);
+
+   if(sixCount[turn]>=2){
+    diceValue=1+Math.floor(Math.random()*5);
+   }else{
+    diceValue=1+Math.floor(Math.random()*6);
+   }
+
+   if(diceValue===6){
+    sixCount[turn]++;
+    playSound('six');
+   }else{
+    sixCount[turn]=0;
+   }
+
+   showDice(diceValue);
+
+   setTimeout(()=>{
+    d.classList.remove('rolling');
+    d.classList.add('land');
+    busy=false;
+
+    if(diceValue===6&&sixCount[turn]>=3){
+     document.getElementById('log').textContent=
+     'Teen baar lagatar 6! Turn cancel ho gaya.';
+     sixCount[turn]=0;
+     diceValue=0;
+     setTimeout(nextTurn,650);
+     return;
+    }
+
+    document.getElementById('log').textContent=
+    C[turn].toUpperCase()+' rolled '+diceValue+
+    '. Character ko touch karein.';
+
+    render();
+    if(window.publishOnlineState)window.publishOnlineState();
+
+    if(!tokens[turn].some((t,i)=>canMove(turn,i))){
+     document.getElementById('log').textContent=
+     'Valid move nahi hai. Turn skip.';
+     setTimeout(nextTurn,50);
+    }
+   },800);
+  }
+ },65);
+}
+
+function moveToken(p,i){
+ if(busy||p!==turn||!diceValue||!canMove(p,i))return;
+ if(onlineMode&&onlineSeat!==turn)return;
+
+ busy=true;
+ let t=tokens[p][i];
+ let roll=diceValue;
+ t.walking=true;
+
+ if(t.step===-1){
+  t.step=0;
+  playSound('step');
+  render();
+  finishMove(p,roll,i);
+  return;
+ }
+
+ let count=0;
+ let timer=setInterval(()=>{
+  t.step++;
+  count++;
+  playSound('step');
+  render();
+  if(window.publishOnlineState)window.publishOnlineState();
+
+  if(count>=roll){
+   clearInterval(timer);
+   finishMove(p,roll,i);
+  }
+ },250);
+}
+
+function finishMove(p,roll,i){
+ let t=tokens[p][i];
+ let captured=false;
+ t.walking=false;
+
+ if(t.step<=51){
+  let absolute=(START[p]+t.step)%52;
+  let safe=[0,8,13,21,26,34,39,47];
+
+  if(!safe.includes(absolute)){
+   let enemies=[];
+   tokens.forEach((arr,op)=>{
+    if(op!==p)arr.forEach(enemy=>{
+     if(enemy.step>=0&&enemy.step<=51&&
+     (START[op]+enemy.step)%52===absolute){
+      enemies.push(enemy);
+     }
+    });
+   });
+   // Single enemy token capture hota hai; pair block ko capture nahi kar sakte.
+   if(enemies.length===1){
+    enemies[0].step=-1;
+    captured=true;
+   }
+  }
+ }
+
+ if(captured)playSound('capture');
+
+ diceValue=0;
+ busy=false;
+
+ if(tokens[p].every(x=>x.step===57)){
+  won=true;
+  document.getElementById('log').textContent=
+  C[p].toUpperCase()+' PLAYER WINS!';
+  playSound('win');
+  render();
+  if(window.publishOnlineState)window.publishOnlineState();
+  return;
+ }
+
+ document.getElementById('log').textContent=
+ captured?'Token captured!':
+ roll===6?'6 aaya! Extra turn.':'Character moved.';
+
+ if(roll!==6)nextTurn();
+ else render();
+ if(window.publishOnlineState)window.publishOnlineState();
+}
+
+function nextTurn(){
+ sixCount[turn]=0;
+ diceValue=0;
+ busy=false;
+ turn=(turn+1)%players;
+ render();
+ if(window.publishOnlineState)window.publishOnlineState();
+}
+
+function savePlayerName(){
+ const input=document.getElementById('playerName');
+ const name=(input.value||'').trim().slice(0,16);
+ if(!name){
+  document.getElementById('onlineStatus').textContent='Nickname likhkar SAVE NAME dabayein.';
+  return;
+ }
+ try{localStorage.setItem('superLudoPlayerName',name)}catch(e){}
+ document.getElementById('onlineStatus').textContent='Nickname saved on this device: '+name;
+}
+
+function prepareOnlineRoom(action){
+ const name=(document.getElementById('playerName').value||'').trim();
+ const code=(document.getElementById('roomCode').value||'').trim();
+ const status=document.getElementById('onlineStatus');
+ if(!name){
+  status.textContent='Pehle apna nickname likhein aur SAVE NAME dabayein.';
+  return;
+ }
+ if(action==='join'&&!/^\d{6}$/.test(code)){
+  status.textContent='Join karne ke liye 6-digit room code daalein.';
+  return;
+ }
+ status.textContent='Online rooms abhi activate nahi hain. Firebase project configuration aur secure room rules agle setup step mein add honge.';
+}
+
+try{
+ const savedName=localStorage.getItem('superLudoPlayerName');
+ const savedRoom=localStorage.getItem('superLudoRoomCode');
+ if(savedName)document.getElementById('playerName').value=savedName;
+ if(savedRoom)document.getElementById('roomCode').value=savedRoom;
+}catch(e){}
+
+function startGame(n){
+ players=n;
+ turn=0;
+ diceValue=0;
+ busy=false;
+ won=false;
+ sixCount=[0,0,0,0];
+ footstepIndex=0;
+
+ initTokens();
+
+ document.querySelectorAll('.toolbar button')
+ .forEach(b=>b.classList.remove('active'));
+
+ document.getElementById('m'+n).classList.add('active');
+
+ showDice(5);
+
+ document.getElementById('log').textContent=
+ 'New '+n+' player game. Dice ko touch karein.';
+
+ buildBoard();
+}
+
+showDice(5);
+startGame(4);
+</script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyD8sa3ar81mFMzCwEWrgtfUYJbdbne5i_M",
+ authDomain: "super-ludo-pro-9759e.firebaseapp.com",
+ databaseURL: "https://super-ludo-pro-9759e-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId: "super-ludo-pro-9759e",
+ storageBucket: "super-ludo-pro-9759e.firebasestorage.app",
+ messagingSenderId: "175893607076",
+ appId: "1:175893607076:web:64e07bdec951fe0e696c31",
+ measurementId: "G-VMLRXSY7EE"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const database = getDatabase(firebaseApp);
+let activeRoomListener = null;
+let activeRoomCode = null;
+let currentRoomHost = false;
+let onlineSeatMap = {};
+let lastOnlineWrite = 0;
+
+function onlineMessage(message){
+ const el=document.getElementById('onlineStatus');
+ if(el)el.textContent=message;
+}
+function makeRoomCode(){
+ return String(Math.floor(100000+Math.random()*900000));
+}
+window.reconnectOnlineRoom=function(){
+ const input=document.getElementById('roomCode');
+ try{
+  const saved=localStorage.getItem('superLudoRoomCode');
+  if(saved && !input.value)input.value=saved;
+ }catch(e){}
+ if(!/^\d{6}$/.test((input.value||'').trim())){
+  onlineMessage('Pehle apna 6-digit room code daalein.');
+  return;
+ }
+ window.prepareOnlineRoom('join');
+}
+async function ensureGuest(){
+ if(auth.currentUser)return auth.currentUser;
+ const credential=await signInAnonymously(auth);
+ return credential.user;
+}
+function watchRoom(code){
+ activeRoomCode=code;
+ if(activeRoomListener)activeRoomListener();
+ const roomRef=ref(database,'rooms/'+code);
+ activeRoomListener=onValue(roomRef,snapshot=>{
+  if(!snapshot.exists()){
+   onlineMessage('Room band ya delete ho gaya.');
+   return;
+  }
+  const room=snapshot.val();
+  const members=Object.values(room.players||{});
+  const names=members.map(p=>p.name).join(', ');
+  onlineSeatMap={}; members.forEach(p=>{onlineSeatMap[p.uid]=p.seat;});
+  if(auth.currentUser && room.players && room.players[auth.currentUser.uid]){
+   onlineMode=true; onlineSeat=room.players[auth.currentUser.uid].seat;
+  }
+  currentRoomHost=room.hostUid===auth.currentUser?.uid;
+  const startBtn=document.getElementById('startOnlineBtn');
+  if(startBtn)startBtn.style.display=currentRoomHost?'inline-block':'none';
+  if(room.game && room.status==='playing' && room.game.updatedBy!==auth.currentUser?.uid){
+   window.applyOnlineState && window.applyOnlineState(room.game);
+  }
+  onlineMessage('Room '+code+' • '+members.length+'/4 players • '+(names||'Waiting for players')+(room.status==='playing'?' • Game started':' • Waiting for host'));
+  const startBtn2=document.getElementById('startOnlineBtn');
+  if(startBtn2 && room.status==='playing')startBtn2.style.display='none';
+ });
+}
+window.prepareOnlineRoom=async function(action){
+ const name=(document.getElementById('playerName').value||'').trim().slice(0,16);
+ let code=(document.getElementById('roomCode').value||'').trim();
+ if(!name){onlineMessage('Pehle nickname likhein aur SAVE NAME dabayein.');return;}
+ if(action==='join'&&!/^\d{6}$/.test(code)){onlineMessage('Join karne ke liye 6-digit room code daalein.');return;}
+ onlineMessage('Firebase se connect ho raha hai…');
+ try{
+  const user=await ensureGuest();
+  if(action==='create'){
+   let roomRef, snapshot, attempts=0;
+   do{
+    code=makeRoomCode();
+    roomRef=ref(database,'rooms/'+code);
+    snapshot=await get(roomRef);
+    attempts++;
+   }while(snapshot.exists()&&attempts<8);
+   if(snapshot.exists())throw new Error('Room code generate nahi hua. Dobara try karein.');
+   await set(roomRef,{
+    createdAt:Date.now(),
+    status:'waiting',
+    hostUid:user.uid,
+    players:{[user.uid]:{uid:user.uid,name,seat:0,joinedAt:Date.now(),ready:true}}
+   });
+   document.getElementById('roomCode').value=code;
+   try{localStorage.setItem('superLudoRoomCode',code);}catch(e){}
+   onlineMessage('Room created! Code '+code+' dost ko share karein.');
+   watchRoom(code);
+  }else{
+   const roomRef=ref(database,'rooms/'+code);
+   const snapshot=await get(roomRef);
+   if(!snapshot.exists())throw new Error('Ye room code nahi mila.');
+   const room=snapshot.val();
+   const players=room.players||{};
+   if(players[user.uid]){
+    try{localStorage.setItem('superLudoRoomCode',code);}catch(e){}
+    onlineMessage('Aap pehle se is room mein hain. Room reconnect ho gaya.');
+    watchRoom(code);
+    return;
+   }
+   if(room.status!=='waiting')throw new Error('Ye room ab join nahi ho sakta.');
+   if(Object.keys(players).length>=4)throw new Error('Room full hai (4/4).');
+   const playerEntries=Object.entries(players);
+   const usedSeats=playerEntries.map(([uid,p],index)=>Number.isInteger(Number(p.seat))?Number(p.seat):index);
+   const seat=[0,1,2,3].find(n=>!usedSeats.includes(n));
+   if(seat===undefined)throw new Error('Room full hai.');
+   for(let index=0;index<playerEntries.length;index++){
+    const [existingUid,existingPlayer]=playerEntries[index];
+    if(!Number.isInteger(Number(existingPlayer.seat))){
+     await update(ref(database,'rooms/'+code+'/players/'+existingUid),{uid:existingUid,seat:index});
+    }
+   }
+   await set(ref(database,'rooms/'+code+'/players/'+user.uid),{
+    uid:user.uid,name,seat,joinedAt:Date.now(),ready:true
+   });
+   try{localStorage.setItem('superLudoRoomCode',code);}catch(e){}
+   onlineMessage('Room join ho gaya! Code '+code+'.');
+   watchRoom(code);
+  }
+ }catch(error){
+  console.error('Online room error:',error);
+  const message=error?.code==='auth/operation-not-allowed'
+   ?'Firebase Console mein Authentication → Sign-in method → Anonymous enable karein.'
+   :error?.code==='PERMISSION_DENIED'||error?.code==='database/permission-denied'
+   ?'Database abhi locked hai. Agla step: secure Realtime Database Rules set karna.'
+   :error?.message||'Connection error. Dobara try karein.';
+  onlineMessage(message);
+ }
+};
+
+
+window.publishOnlineState = async function(){
+ if(!onlineMode || !activeRoomCode || applyingOnlineState || !auth.currentUser)return;
+ const now=Date.now();
+ if(now-lastOnlineWrite<80)return;
+ lastOnlineWrite=now;
+ const game={
+  players,turn,diceValue,won,
+  tokens:tokens.map(arr=>arr.map(t=>({step:t.step}))),
+  sixCount,
+  updatedBy:auth.currentUser.uid,
+  updatedAt:now
+ };
+ try{await update(ref(database,'rooms/'+activeRoomCode+'/game'),game);}
+ catch(error){console.error('Game sync error:',error);onlineMessage('Game sync error: '+(error.message||'connection problem'));}
+};
+window.applyOnlineState = function(game){
+ if(!game || !Array.isArray(game.tokens))return;
+ applyingOnlineState=true;
+ players=Number(game.players)||players;
+ turn=Number(game.turn)||0;
+ diceValue=Number(game.diceValue)||0;
+ won=!!game.won;
+ sixCount=Array.isArray(game.sixCount)?game.sixCount:[0,0,0,0];
+ tokens=game.tokens.map(arr=>arr.map(t=>({step:Number(t.step),walking:false})));
+ showDice(diceValue||5);
+ busy=false;
+ render();
+ document.getElementById('log').textContent='Online game synced • '+C[turn].toUpperCase()+' player turn';
+ applyingOnlineState=false;
+};
+
+window.startOnlineGame = async function(){
+ if(!activeRoomCode || !currentRoomHost){onlineMessage('Sirf room host game start kar sakta hai.');return;}
+ try{
+  const roomRef=ref(database,'rooms/'+activeRoomCode);
+  const snapshot=await get(roomRef);
+  if(!snapshot.exists())throw new Error('Room nahi mila.');
+  const room=snapshot.val();
+  const playerEntries=Object.entries(room.players||{});
+  if(playerEntries.length<2){onlineMessage('Game start karne ke liye kam se kam 2 players join karein.');return;}
+  const ordered=playerEntries.map(([uid,p],index)=>({uid,...p,seat:Number.isInteger(Number(p.seat))?Number(p.seat):index})).sort((a,b)=>a.seat-b.seat);
+  const count=ordered.length;
+  const normalizedPlayers={};
+  ordered.forEach(p=>{normalizedPlayers[p.uid]={...p,uid:p.uid,seat:p.seat};});
+  await update(roomRef,{players:normalizedPlayers});
+  onlineMode=true; onlineSeat=normalizedPlayers[auth.currentUser.uid].seat;
+  players=count; turn=0; diceValue=0; busy=false; won=false; sixCount=[0,0,0,0]; initTokens(); buildBoard();
+  await update(roomRef,{status:'playing',game:{players:count,turn:0,diceValue:0,won:false,tokens:tokens.map(a=>a.map(t=>({step:t.step}))),sixCount,updatedBy:auth.currentUser.uid,startedAt:Date.now()}});
+  onlineMessage('Game start! Aap '+['Red','Green','Yellow','Blue'][onlineSeat]+' player hain.');
+ }catch(error){onlineMessage(error.message||'Game start nahi hua.');}
+};
+
+onlineMessage('Firebase ready. Room create/join karke players ka wait karein.');
+</script>
+</body>
+</html>
