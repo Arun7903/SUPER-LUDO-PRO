@@ -148,6 +148,13 @@ button{cursor:pointer;touch-action:manipulation}
  outline:2px solid #ffdb3d;border-radius:8px;
  animation:glow .65s infinite alternate
 }
+.token.block-token{
+ outline:2px solid #fff;
+ border-radius:9px;
+ filter:drop-shadow(0 0 3px #fff9);
+}
+.sq .token{z-index:6}
+.sq .token.block-token{z-index:7}
 @keyframes glow{to{filter:drop-shadow(0 0 5px #ffdb3d)}}
 .token.walking .person{animation:walk .25s infinite alternate}
 @keyframes walk{to{transform:translateY(-3px) rotate(8deg)}}
@@ -426,29 +433,29 @@ function cellAt(r,c){
  .find(e=>e.dataset.pos===r+'-'+c);
 }
 
-function blockedAt(p,absolute){
- let count=0;
- tokens.forEach((arr,op)=>{
-  if(op===p)return;
-  arr.forEach(enemy=>{
-   if(enemy.step>=0&&enemy.step<=51&&
-   (START[op]+enemy.step)%52===absolute)count++;
-  });
- });
- return count>=2;
+function blockAt(absolute){
+ let counts=[0,0,0,0];
+ tokens.forEach((arr,p)=>arr.forEach(t=>{
+  if(t.step>=0&&t.step<=51&&
+  (START[p]+t.step)%52===absolute)counts[p]++;
+ }));
+ return counts.findIndex(count=>count>=2);
 }
 
 function canMove(p,i){
  let x=tokens[p][i].step;
  if(x===-1){
-  return diceValue===6&&!blockedAt(p,START[p]);
+  return diceValue===6&&blockAt(START[p])===-1;
  }
  if(x+diceValue>57)return false;
 
- // Opponent ke do tokens ka block cross ya enter nahi kar sakte.
  for(let step=x+1;step<=Math.min(x+diceValue,51);step++){
   let absolute=(START[p]+step)%52;
-  if(blockedAt(p,absolute))return false;
+  let owner=blockAt(absolute);
+  // Kisi bhi rang ke block ko beech se cross nahi kar sakte.
+  if(owner!==-1&&step<x+diceValue)return false;
+  // Opponent block par rukna allowed nahi hai.
+  if(owner!==-1&&owner!==p&&step===x+diceValue)return false;
  }
  return true;
 }
@@ -514,10 +521,19 @@ function render(){
  let activeYard=document.querySelector('.yard.'+C[turn]);
  if(activeYard)activeYard.classList.add('active-turn');
 
+ let occupied=new Map();
+ tokens.forEach((arr,p)=>arr.forEach((t,i)=>{
+  let pos=posFor(p,t);
+  if(!pos||t.step===57)return;
+  let host=cellAt(...pos);
+  if(!host)return;
+  if(!occupied.has(host))occupied.set(host,[]);
+  occupied.get(host).push({p,i,t});
+ }));
+
  tokens.forEach((arr,p)=>arr.forEach((t,i)=>{
   let pos=posFor(p,t);
   let host=pos?cellAt(...pos):document.getElementById('base-'+p+'-'+i);
-
   if(!host||t.step===57)return;
 
   let btn=document.createElement('button');
@@ -527,6 +543,25 @@ function render(){
 
   if(!btn.disabled)btn.classList.add('movable');
   if(t.walking)btn.classList.add('walking');
+
+  if(pos){
+   let group=occupied.get(host)||[];
+   let index=group.findIndex(item=>item.p===p&&item.i===i);
+   let sameColor=group.filter(item=>item.p===p);
+   let block=sameColor.length>=2;
+   btn.style.width=group.length>1?'46%':'62%';
+   btn.style.height=group.length>1?'46%':'62%';
+   if(group.length>1){
+    const slots=[[2,2],[52,2],[2,52],[52,52]];
+    let slot=slots[index]||slots[index%4];
+    btn.style.left=slot[0]+'%';
+    btn.style.top=slot[1]+'%';
+   }
+   if(block){
+    btn.classList.add('block-token');
+    btn.title=C[p].toUpperCase()+' BLOCK';
+   }
+  }
 
   btn.onclick=()=>moveToken(p,i);
   host.appendChild(btn);
