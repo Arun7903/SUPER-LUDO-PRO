@@ -356,13 +356,13 @@ button{cursor:pointer;touch-action:manipulation}
 @media(max-width:370px){.yard{padding:4px;gap:3px}.dice{margin-top:4px}}
 
 /* SUPER_LUDO_THREE_BOARD_V1 */
-.board{background:transparent!important;position:relative;isolation:isolate;overflow:hidden}
+.board[data-three-ready="1"]{background:transparent!important;position:relative;isolation:isolate;overflow:hidden}
 #threeBoardLayer{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
-.board>.yard,.board>.sq,.board>.base,.board>.center{background:transparent!important;box-shadow:none!important}
-.board>.yard{border-color:#ffffffaa}
-.board>.sq{border-color:#ffffff55}
-.board>.base{border-color:#ffffffaa}
-.board>.center{border-color:#fff;text-shadow:0 2px 5px #111}
+.board[data-three-ready="1"]>.yard,.board[data-three-ready="1"]>.sq,.board[data-three-ready="1"]>.base,.board[data-three-ready="1"]>.center{background:transparent!important;box-shadow:none!important}
+.board[data-three-ready="1"]>.yard{border-color:#ffffffaa}
+.board[data-three-ready="1"]>.sq{border-color:#ffffff55}
+.board[data-three-ready="1"]>.base{border-color:#ffffffaa}
+.board[data-three-ready="1"]>.center{border-color:#fff;text-shadow:0 2px 5px #111}
 
 </style>
 </head>
@@ -1277,10 +1277,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 (() => {
  const board=document.getElementById('board');
  if(!board||board.dataset.threeReady==='1')return;
- board.dataset.threeReady='1';
  const canvas=document.createElement('canvas');canvas.id='threeBoardLayer';canvas.setAttribute('aria-hidden','true');board.prepend(canvas);
  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
+ board.dataset.threeReady='1';
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1,0.1,100);
  camera.position.set(0,23,7.5);camera.lookAt(0,0,0);
  scene.add(new THREE.HemisphereLight(0xffffff,0x6d7890,2));
