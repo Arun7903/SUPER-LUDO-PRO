@@ -10,7 +10,12 @@
 *{box-sizing:border-box}
 body{margin:0;background:#101827;color:white;font-family:Arial;text-align:center}
 header,.status,.score{display:none!important}
-.game-ui{display:none;padding-bottom:18px}
+.game-ui{display:none;width:100%;max-width:560px;margin:0 auto;padding:0 8px 18px}
+.brand-logo-image{position:relative;z-index:1;display:block;width:min(90vw,520px);height:auto;margin:0 auto 8px;filter:drop-shadow(0 0 16px #ffd45a88)}
+.board{width:min(90vw,460px);margin:6px auto;aspect-ratio:1}
+.dicebox{padding:12px 8px 6px}
+.dice{width:84px;height:84px;margin:4px auto 10px}
+.new{display:block;margin:8px auto 18px;max-width:90%;}
 .welcome-screen{
  min-height:100svh;position:relative;overflow:hidden;display:flex;flex-direction:column;
  align-items:center;justify-content:center;padding:36px 22px 26px;
@@ -343,11 +348,7 @@ button{cursor:pointer;touch-action:manipulation}
 .log{font-size:12px;color:#bdc9d8;margin:9px}
 .new{margin:8px 0 18px}
 
-@media(max-width:370px){
- .board{width:98vw}
- .yard{padding:4px;gap:3px}
- .dice{margin-top:5px}
-}
+@media(max-width:370px){.yard{padding:4px;gap:3px}.dice{margin-top:4px}}
 </style>
 </head>
 
@@ -357,13 +358,7 @@ button{cursor:pointer;touch-action:manipulation}
 
 <section id="welcomeScreen" class="welcome-screen">
  <div class="welcome-glow"></div>
- <div class="poster-crown">👑</div>
- <div class="brand-mark">
-  <div class="brand-crown">✦ ✦ ✦</div>
-  <div class="brand-title">SUPER <span>LUDO</span></div>
-  <div class="brand-pro">PRO</div>
-  <div class="brand-subtitle">ROLL • PLAY • WIN</div>
- </div>
+ <img class="brand-logo-image" src="assets/super-ludo-pro-logo.svg" alt="SUPER LUDO PRO — Roll Play Win">
  <p class="welcome-tagline">THE ULTIMATE LUDO EXPERIENCE</p>
  <div class="poster-board" aria-hidden="true">
   <div class="poster-yard poster-red"><span>🔴</span><span>🔴</span><span>🔴</span><span>🔴</span></div>
@@ -453,6 +448,8 @@ button{cursor:pointer;touch-action:manipulation}
 
 <script>
 const C=['red','green','yellow','blue'];
+let activeColors=[0,1,2,3];
+function colorIndex(playerSlot){return activeColors[playerSlot]??playerSlot;}
 const S=['R','G','Y','B'];
 
 const TRACK=[
@@ -640,7 +637,7 @@ function stopMusic(){
 }
 
 function initTokens(){
- tokens=C.map(()=>Array.from({length:4},()=>({
+ tokens=Array.from({length:players},()=>Array.from({length:4},()=>({
   step:-1,walking:false
  })));
 }
@@ -661,8 +658,8 @@ function characterHTML(){
 
 function posFor(p,t){
  if(t.step<0||t.step===57)return null;
- if(t.step<=51)return TRACK[(START[p]+t.step)%52];
- return LANES[p][t.step-52]||null;
+ if(t.step<=51)return TRACK[(START[colorIndex(p)]+t.step)%52];
+ return LANES[colorIndex(p)][t.step-52]||null;
 }
 
 function cellAt(r,c){
@@ -674,7 +671,7 @@ function blockAt(absolute){
  let counts=[0,0,0,0];
  tokens.forEach((arr,p)=>arr.forEach(t=>{
   if(t.step>=0&&t.step<=51&&
-  (START[p]+t.step)%52===absolute)counts[p]++;
+  (START[colorIndex(p)]+t.step)%52===absolute)counts[p]++;
  }));
  return counts.findIndex(count=>count>=2);
 }
@@ -682,12 +679,12 @@ function blockAt(absolute){
 function canMove(p,i){
  let x=tokens[p][i].step;
  if(x===-1){
-  return diceValue===6&&blockAt(START[p])===-1;
+  return diceValue===6&&blockAt(START[colorIndex(p)])===-1;
  }
  if(x+diceValue>57)return false;
 
  for(let step=x+1;step<=Math.min(x+diceValue,51);step++){
-  let absolute=(START[p]+step)%52;
+  let absolute=(START[colorIndex(p)]+step)%52;
   let owner=blockAt(absolute);
   // Kisi bhi rang ke block ko beech se cross nahi kar sakte.
   if(owner!==-1&&step<x+diceValue)return false;
@@ -716,23 +713,23 @@ function buildBoard(){
   }
  });
 
- LANES.forEach((lane,p)=>lane.forEach(pos=>{
-  let e=document.createElement('div');
-  e.className='sq lane-'+C[p];
-  e.style.gridArea=(pos[0]+1)+'/'+(pos[1]+1);
-  e.dataset.pos=pos.join('-');
-  b.appendChild(e);
- }));
+ activeColors.forEach(color=>{
+  LANES[color].forEach(pos=>{
+   let e=document.createElement('div');
+   e.className='sq lane-'+C[color];
+   e.style.gridArea=(pos[0]+1)+'/'+(pos[1]+1);
+   e.dataset.pos=pos.join('-');
+   b.appendChild(e);
+  });
+ });
 
- C.forEach((c,p)=>{
+ activeColors.forEach((color,slot)=>{
   let y=document.createElement('div');
-  y.className='yard '+c;
-  if(p>=players)y.style.display='none';
-
+  y.className='yard '+C[color];
   for(let i=0;i<4;i++){
    let base=document.createElement('div');
    base.className='base';
-   base.id='base-'+p+'-'+i;
+   base.id='base-'+slot+'-'+i;
    y.appendChild(base);
   }
   b.appendChild(y);
@@ -743,8 +740,8 @@ function buildBoard(){
  center.textContent='HOME';
  b.appendChild(center);
 
- C.forEach((c,p)=>{
-  cellAt(...TRACK[START[p]]).classList.add('start',c);
+ activeColors.forEach(color=>{
+  cellAt(...TRACK[START[color]]).classList.add('start',C[color]);
  });
 
  render();
@@ -757,7 +754,7 @@ function render(){
   e.classList.remove('active-turn');
  });
 
- let activeYard=document.querySelector('.yard.'+C[turn]);
+ let activeYard=document.querySelector('.yard.'+C[colorIndex(turn)]);
  if(activeYard)activeYard.classList.add('active-turn');
 
  let occupied=new Map();
@@ -776,7 +773,7 @@ function render(){
   if(!host||t.step===57)return;
 
   let btn=document.createElement('button');
-  btn.className='token '+C[p];
+  btn.className='token '+C[colorIndex(p)];
   btn.dataset.player=p;
   btn.dataset.token=i;
   btn.innerHTML=(p===0&&i===0)?'<div class="three-human-canvas" aria-label="3D red player character">'+characterHTML()+'</div>':characterHTML();
@@ -800,7 +797,7 @@ function render(){
    }
    if(block){
     btn.classList.add('block-token');
-    btn.title=C[p].toUpperCase()+' BLOCK';
+    btn.title=C[colorIndex(p)].toUpperCase()+' BLOCK';
    }
   }
 
@@ -809,7 +806,7 @@ function render(){
  }));
 
  document.getElementById('status').textContent=
- C[turn].toUpperCase()+' PLAYER TURN';
+ C[colorIndex(turn)].toUpperCase()+' PLAYER TURN';
 
  document.getElementById('score').innerHTML=
  tokens.slice(0,players).map((a,p)=>
@@ -921,7 +918,7 @@ function finishMove(p,roll,i){
  t.walking=false;
 
  if(t.step<=51){
-  let absolute=(START[p]+t.step)%52;
+  let absolute=(START[colorIndex(p)]+t.step)%52;
   let safe=[0,8,13,21,26,34,39,47];
 
   if(!safe.includes(absolute)){
@@ -929,7 +926,7 @@ function finishMove(p,roll,i){
    tokens.forEach((arr,op)=>{
     if(op!==p)arr.forEach(enemy=>{
      if(enemy.step>=0&&enemy.step<=51&&
-     (START[op]+enemy.step)%52===absolute){
+     (START[colorIndex(op)]+enemy.step)%52===absolute){
       enemies.push(enemy);
      }
     });
@@ -1010,6 +1007,7 @@ try{
 
 function startGame(n){
  players=n;
+ activeColors=n===2?[0,2]:n===3?[0,1,2]:[0,1,2,3];
  turn=0;
  diceValue=0;
  busy=false;
@@ -1234,7 +1232,7 @@ window.startOnlineGame = async function(){
   ordered.forEach(p=>{normalizedPlayers[p.uid]={...p,uid:p.uid,seat:p.seat};});
   await update(roomRef,{players:normalizedPlayers});
   onlineMode=true; onlineSeat=normalizedPlayers[auth.currentUser.uid].seat;
-  players=count; turn=0; diceValue=0; busy=false; won=false; sixCount=[0,0,0,0]; initTokens(); document.body.classList.add('online-playing'); document.getElementById('board').style.display='grid'; document.querySelector('.dicebox').style.display='block'; document.querySelector('.log').style.display='block'; buildBoard();
+  players=count; activeColors=count===2?[0,2]:count===3?[0,1,2]:[0,1,2,3]; turn=0; diceValue=0; busy=false; won=false; sixCount=[0,0,0,0]; initTokens(); document.body.classList.add('online-playing'); document.getElementById('board').style.display='grid'; document.querySelector('.dicebox').style.display='block'; document.querySelector('.log').style.display='block'; buildBoard();
   await update(roomRef,{status:'playing',game:{players:count,turn:0,diceValue:0,won:false,tokens:tokens.map(a=>a.map(t=>({step:t.step}))),sixCount,updatedBy:auth.currentUser.uid,startedAt:Date.now()}});
   onlineMessage('Game start! Aap '+['Red','Green','Yellow','Blue'][onlineSeat]+' player hain.');
  }catch(error){onlineMessage(error.message||'Game start nahi hua.');}
