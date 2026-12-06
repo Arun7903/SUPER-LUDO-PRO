@@ -284,7 +284,7 @@ button{cursor:pointer;touch-action:manipulation}
 
 <section class="online-panel" aria-label="Online multiplayer">
  <h2>🌐 ONLINE MULTIPLAYER</h2>
- <p>Friends ke saath alag-alag mobile par khelne ke liye room system. Online connection activate karne ke liye Firebase setup zaroori hai.</p>
+ <p>Friends ke saath alag-alag mobile par online Ludo khelein. Room code se join karein; internet aur Firebase connection zaroori hai.</p>
  <div class="online-row">
   <input id="playerName" maxlength="16" placeholder="Player nickname" autocomplete="nickname">
   <button class="secondary" onclick="savePlayerName()">SAVE NAME</button>
@@ -293,6 +293,7 @@ button{cursor:pointer;touch-action:manipulation}
   <input id="roomCode" maxlength="6" placeholder="6-digit room code" inputmode="numeric">
   <button onclick="prepareOnlineRoom('create')">CREATE ROOM</button>
   <button class="secondary" onclick="prepareOnlineRoom('join')">JOIN ROOM</button>
+  <button class="secondary" onclick="reconnectOnlineRoom()">RECONNECT</button>
   <button id="startOnlineBtn" class="secondary" onclick="startOnlineGame()" style="display:none">START ONLINE GAME</button>
  </div>
  <div class="online-status" id="onlineStatus">Online setup pending — offline game ready.</div>
@@ -819,7 +820,9 @@ function prepareOnlineRoom(action){
 
 try{
  const savedName=localStorage.getItem('superLudoPlayerName');
+ const savedRoom=localStorage.getItem('superLudoRoomCode');
  if(savedName)document.getElementById('playerName').value=savedName;
+ if(savedRoom)document.getElementById('roomCode').value=savedRoom;
 }catch(e){}
 
 function startGame(n){
@@ -882,6 +885,18 @@ function onlineMessage(message){
 function makeRoomCode(){
  return String(Math.floor(100000+Math.random()*900000));
 }
+window.reconnectOnlineRoom=function(){
+ const input=document.getElementById('roomCode');
+ try{
+  const saved=localStorage.getItem('superLudoRoomCode');
+  if(saved && !input.value)input.value=saved;
+ }catch(e){}
+ if(!/^\d{6}$/.test((input.value||'').trim())){
+  onlineMessage('Pehle apna 6-digit room code daalein.');
+  return;
+ }
+ window.prepareOnlineRoom('join');
+}
 async function ensureGuest(){
  if(auth.currentUser)return auth.currentUser;
  const credential=await signInAnonymously(auth);
@@ -938,6 +953,7 @@ window.prepareOnlineRoom=async function(action){
     players:{[user.uid]:{uid:user.uid,name,seat:0,joinedAt:Date.now(),ready:true}}
    });
    document.getElementById('roomCode').value=code;
+   try{localStorage.setItem('superLudoRoomCode',code);}catch(e){}
    onlineMessage('Room created! Code '+code+' dost ko share karein.');
    watchRoom(code);
   }else{
@@ -947,7 +963,8 @@ window.prepareOnlineRoom=async function(action){
    const room=snapshot.val();
    const players=room.players||{};
    if(players[user.uid]){
-    onlineMessage('Aap pehle se is room mein hain.');
+    try{localStorage.setItem('superLudoRoomCode',code);}catch(e){}
+    onlineMessage('Aap pehle se is room mein hain. Room reconnect ho gaya.');
     watchRoom(code);
     return;
    }
@@ -966,6 +983,7 @@ window.prepareOnlineRoom=async function(action){
    await set(ref(database,'rooms/'+code+'/players/'+user.uid),{
     uid:user.uid,name,seat,joinedAt:Date.now(),ready:true
    });
+   try{localStorage.setItem('superLudoRoomCode',code);}catch(e){}
    onlineMessage('Room join ho gaya! Code '+code+'.');
    watchRoom(code);
   }
