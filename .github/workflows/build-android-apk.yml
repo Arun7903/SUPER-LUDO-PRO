@@ -36,6 +36,7 @@ jobs:
         run: |
           mkdir -p app/src/main/assets
           cp index.html app/src/main/assets/index.html
+          if [ -d assets ]; then cp -R assets app/src/main/assets/assets; fi
 
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
