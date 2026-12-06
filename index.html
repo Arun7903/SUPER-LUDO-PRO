@@ -953,9 +953,16 @@ window.prepareOnlineRoom=async function(action){
    }
    if(room.status!=='waiting')throw new Error('Ye room ab join nahi ho sakta.');
    if(Object.keys(players).length>=4)throw new Error('Room full hai (4/4).');
-   const usedSeats=Object.values(players).map(p=>Number(p.seat));
+   const playerEntries=Object.entries(players);
+   const usedSeats=playerEntries.map(([uid,p],index)=>Number.isInteger(Number(p.seat))?Number(p.seat):index);
    const seat=[0,1,2,3].find(n=>!usedSeats.includes(n));
    if(seat===undefined)throw new Error('Room full hai.');
+   for(let index=0;index<playerEntries.length;index++){
+    const [existingUid,existingPlayer]=playerEntries[index];
+    if(!Number.isInteger(Number(existingPlayer.seat))){
+     await update(ref(database,'rooms/'+code+'/players/'+existingUid),{uid:existingUid,seat:index});
+    }
+   }
    await set(ref(database,'rooms/'+code+'/players/'+user.uid),{
     uid:user.uid,name,seat,joinedAt:Date.now(),ready:true
    });
@@ -1014,9 +1021,13 @@ window.startOnlineGame = async function(){
   const room=snapshot.val();
   const count=Object.keys(room.players||{}).length;
   if(count<2){onlineMessage('Game start karne ke liye kam se kam 2 players join karein.');return;}
-  const ordered=Object.values(room.players||{}).sort((a,b)=>a.seat-b.seat);
+  const playerEntries=Object.entries(room.players||{});
+  const ordered=playerEntries.map(([uid,p],index)=>({uid,...p,seat:Number.isInteger(Number(p.seat))?Number(p.seat):index})).sort((a,b)=>a.seat-b.seat);
   const count=ordered.length;
-  onlineMode=true; onlineSeat=room.players[auth.currentUser.uid].seat;
+  const normalizedPlayers={};
+  ordered.forEach(p=>{normalizedPlayers[p.uid]={...p,uid:p.uid,seat:p.seat};});
+  await update(roomRef,{players:normalizedPlayers});
+  onlineMode=true; onlineSeat=normalizedPlayers[auth.currentUser.uid].seat;
   players=count; turn=0; diceValue=0; busy=false; won=false; sixCount=[0,0,0,0]; initTokens(); buildBoard();
   await update(roomRef,{status:'playing',game:{players:count,turn:0,diceValue:0,won:false,tokens:tokens.map(a=>a.map(t=>({step:t.step}))),sixCount,updatedBy:auth.currentUser.uid,startedAt:Date.now()}});
   onlineMessage('Game start! Aap '+['Red','Green','Yellow','Blue'][onlineSeat]+' player hain.');
