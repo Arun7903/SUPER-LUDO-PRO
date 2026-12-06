@@ -109,13 +109,8 @@ button{cursor:pointer;touch-action:manipulation}
  overflow:visible
 }
 .base .token{position:relative;width:90%;height:90%}
-.person{
- position:relative;width:90%;height:96%;
- min-width:10px;min-height:10px;
- filter:drop-shadow(0 3px 2px #0009);
- transform-origin:50% 90%;overflow:visible;
- transform:translateZ(8px)
-}
+.person{position:relative;width:94%;height:98%;min-width:10px;min-height:10px;filter:drop-shadow(0 4px 3px #000a);transform-origin:50% 90%;overflow:visible;transform:translateZ(8px);perspective:180px}
+.person:after{content:'';position:absolute;left:20%;bottom:-2%;width:60%;height:9%;background:radial-gradient(ellipse,#0007,transparent 72%);border-radius:50%;z-index:0}
 
 .head{
  position:absolute;top:2%;left:23%;width:54%;height:36%;
@@ -184,19 +179,20 @@ button{cursor:pointer;touch-action:manipulation}
 .sq .token{z-index:6}
 .sq .token.block-token{z-index:7}
 @keyframes glow{to{filter:drop-shadow(0 0 5px #ffdb3d)}}
-.token.walking .person{animation:walk .24s infinite alternate}
-.token.walking .leg.left{animation:legLeft .24s infinite alternate}
-.token.walking .leg.right{animation:legRight .24s infinite alternate}
-.token.walking .arm.left{animation:armLeft .24s infinite alternate}
-.token.walking .arm.right{animation:armRight .24s infinite alternate}
-@keyframes walk{
- from{transform:translateY(1px) rotate(-4deg) scaleY(.98)}
- to{transform:translateY(-5px) rotate(5deg) scaleY(1.02)}
-}
-@keyframes legLeft{to{transform:translateY(-2px) rotate(-18deg)}}
-@keyframes legRight{to{transform:translateY(1px) rotate(18deg)}}
-@keyframes armLeft{to{transform:rotate(-18deg)}}
-@keyframes armRight{to{transform:rotate(18deg)}}
+.token.walking .person{animation:walk .25s ease-in-out infinite alternate}
+.token.walking .leg.left{animation:legLeft .25s ease-in-out infinite alternate;transform-origin:50% 8%}
+.token.walking .leg.right{animation:legRight .25s ease-in-out infinite alternate;transform-origin:50% 8%}
+.token.walking .shoe.left{animation:shoeLeft .25s ease-in-out infinite alternate}
+.token.walking .shoe.right{animation:shoeRight .25s ease-in-out infinite alternate}
+.token.walking .arm.left{animation:armLeft .25s ease-in-out infinite alternate;transform-origin:50% 8%}
+.token.walking .arm.right{animation:armRight .25s ease-in-out infinite alternate;transform-origin:50% 8%}
+@keyframes walk{from{transform:translateY(1px) rotate(-3deg) scaleY(.98)}to{transform:translateY(-4px) rotate(3deg) scaleY(1.02)}}
+@keyframes legLeft{from{transform:rotate(22deg)}to{transform:rotate(-24deg)}}
+@keyframes legRight{from{transform:rotate(-24deg)}to{transform:rotate(22deg)}}
+@keyframes armLeft{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+@keyframes armRight{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
+@keyframes shoeLeft{from{transform:translateY(1px) rotate(8deg)}to{transform:translateY(-2px) rotate(-8deg)}}
+@keyframes shoeRight{from{transform:translateY(-2px) rotate(-8deg)}to{transform:translateY(1px) rotate(8deg)}}
 
 /* PREMIUM GOLDEN 3D DICE */
 .dicebox{padding:25px 12px 15px}
