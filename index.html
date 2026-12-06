@@ -109,18 +109,18 @@ button{cursor:pointer;touch-action:manipulation}
  overflow:visible
 }
 .base .token{position:relative;width:90%;height:90%}
-.person{position:relative;width:94%;height:98%;min-width:10px;min-height:10px;filter:drop-shadow(0 4px 3px #000a);transform-origin:50% 90%;overflow:visible;transform:translateZ(8px);perspective:180px}
+.person{position:relative;width:94%;height:98%;min-width:10px;min-height:10px;filter:drop-shadow(0 4px 3px #000a);transform-origin:50% 90%;overflow:visible;transform:translateZ(8px);perspective:260px;transform-style:preserve-3d}
 .person:after{content:'';position:absolute;left:20%;bottom:-2%;width:60%;height:9%;background:radial-gradient(ellipse,#0007,transparent 72%);border-radius:50%;z-index:0}
 
 .head{
  position:absolute;top:2%;left:23%;width:54%;height:36%;
  border-radius:48% 48% 43% 43%;
- background:linear-gradient(145deg,#ffe5c6,#d99461);
- border:1px solid #925b3e;z-index:6
+ background:radial-gradient(ellipse at 34% 24%,#fff2dc 0 10%,transparent 34%),linear-gradient(110deg,#ffe8ce 0%,#e9b184 48%,#bd8055 100%);
+ border:1px solid #925b3e;z-index:6;box-shadow:inset -2px -3px 4px #8b4d3155,inset 2px 2px 3px #fff9;transform:translateZ(5px)
 }
 .hair{
  position:absolute;top:-5%;left:12%;width:76%;height:32%;
- border-radius:60% 60% 25% 25%;background:#38231b;z-index:7
+ border-radius:60% 60% 25% 25%;background:repeating-linear-gradient(105deg,#241710 0 4px,#503326 5px 8px);z-index:7;box-shadow:inset 0 3px 2px #87604a
 }
 .eyes{
  position:absolute;top:44%;left:20%;width:60%;
@@ -145,19 +145,27 @@ button{cursor:pointer;touch-action:manipulation}
  position:absolute;top:36%;left:27%;width:46%;height:34%;
  border-radius:35% 35% 25% 25%;
  border:1px solid #ffffff88;
- background:linear-gradient(120deg,var(--light),var(--color));z-index:4
+ background:linear-gradient(105deg,#ffffff88 0%,var(--light) 18%,var(--color) 62%,#17203388 100%);z-index:4;box-shadow:inset 2px 1px 3px #fff9,inset -3px -2px 4px #0005,0 2px 2px #0005;transform:translateZ(4px)
 }
 .leg{
  position:absolute;top:63%;width:19%;height:31%;
  border-radius:8px;background:linear-gradient(90deg,#ffe0b5,#bd8055);
- border:1px solid #b17a52;z-index:5
+ border:1px solid #b17a52;z-index:5;box-shadow:inset 2px 0 3px #fff8,inset -2px 0 3px #75442f;transform:translateZ(2px)
 }
+/* Extra cartoon-human facial and clothing depth */
+.ear{position:absolute;top:43%;width:12%;height:18%;border-radius:50%;background:linear-gradient(90deg,#bd8055,#ffe0bd);border:1px solid #925b3e;z-index:5}
+.ear.left{left:16%}.ear.right{right:16%}
+.nose{position:absolute;left:46%;top:53%;width:9%;height:12%;border-radius:45%;background:linear-gradient(110deg,#f7c69e,#b97855);z-index:8;box-shadow:1px 1px 1px #7d493955}
+.shirt-button{position:absolute;left:48%;width:5%;height:5%;border-radius:50%;background:#fff9;z-index:6}
+.shirt-button.one{top:43%}.shirt-button.two{top:55%}
+.belt{position:absolute;left:8%;bottom:4%;width:84%;height:9%;border-radius:3px;background:linear-gradient(#f4d58a,#9b6a2b);border:1px solid #68451e;z-index:6}
+.arm{box-shadow:inset 2px 0 3px #fff8,inset -2px 0 3px #75442f}
 .leg.left{left:29%;transform:rotate(5deg)}
 .leg.right{right:29%;transform:rotate(-5deg)}
 .shoe{
  position:absolute;top:88%;width:28%;height:12%;
- background:linear-gradient(#fff,#aeb8c8);
- border:1px solid #777;border-radius:50%;z-index:6
+ background:linear-gradient(155deg,#fff 0%,#e5edf7 42%,#718096 100%);
+ border:1px solid #657184;border-radius:48% 48% 38% 38%;z-index:6;box-shadow:inset 1px 2px 2px #fff,0 2px 2px #0007;transform:translateZ(4px)
 }
 .shoe.left{left:18%}
 .shoe.right{right:18%}
@@ -467,10 +475,11 @@ function characterHTML(){
  return `<div class="person">
  <div class="head">
  <div class="hair"></div><div class="hat"></div>
- <div class="eyes"><i></i><i></i></div><div class="smile"></div>
+ <div class="ear left"></div><div class="ear right"></div>
+ <div class="eyes"><i></i><i></i></div><div class="nose"></div><div class="smile"></div>
  </div>
  <div class="arm left"></div><div class="arm right"></div>
- <div class="torso"></div>
+ <div class="torso"><i class="shirt-button one"></i><i class="shirt-button two"></i><i class="belt"></i></div>
  <div class="leg left"></div><div class="leg right"></div>
  <div class="shoe left"></div><div class="shoe right"></div>
  </div>`;
