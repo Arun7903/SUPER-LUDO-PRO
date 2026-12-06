@@ -1,0 +1,18 @@
+{
+  "name": "SUPER LUDO PRO",
+  "short_name": "LUDO PRO",
+  "description": "Roll • Play • Win",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071c55",
+  "theme_color": "#071c55",
+  "icons": [
+    {
+      "src": "assets/super-ludo-pro-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
