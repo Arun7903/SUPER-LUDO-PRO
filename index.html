@@ -354,6 +354,16 @@ button{cursor:pointer;touch-action:manipulation}
 .new{display:block;margin:8px auto 18px;max-width:90%}
 
 @media(max-width:370px){.yard{padding:4px;gap:3px}.dice{margin-top:4px}}
+
+/* SUPER_LUDO_THREE_BOARD_V1 */
+.board{background:transparent!important;position:relative;isolation:isolate;overflow:hidden}
+#threeBoardLayer{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+.board>.yard,.board>.sq,.board>.base,.board>.center{background:transparent!important;box-shadow:none!important}
+.board>.yard{border-color:#ffffffaa}
+.board>.sq{border-color:#ffffff55}
+.board>.base{border-color:#ffffffaa}
+.board>.center{border-color:#fff;text-shadow:0 2px 5px #111}
+
 </style>
 </head>
 
@@ -1259,6 +1269,51 @@ window.toggleVoiceMute=function(){if(!localAudioStream)return;voiceMuted=!voiceM
 </script>
 
 
+
+
+<script type="module">
+/* SUPER_LUDO_THREE_BOARD_V1 */
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+(() => {
+ const board=document.getElementById('board');
+ if(!board||board.dataset.threeReady==='1')return;
+ board.dataset.threeReady='1';
+ const canvas=document.createElement('canvas');canvas.id='threeBoardLayer';canvas.setAttribute('aria-hidden','true');board.prepend(canvas);
+ const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1,0.1,100);
+ camera.position.set(0,23,7.5);camera.lookAt(0,0,0);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x6d7890,2));
+ const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(-7,15,9);scene.add(light);
+ const material=(color,roughness=.7,metalness=.03)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
+ const wood=material(0x8b642d,.48,.18),ivory=[material(0xfff8e8),material(0xece4d2)];
+ const colors={red:material(0xb81730),green:material(0x087b43),yellow:material(0xd69a18),blue:material(0x1454a0),
+ laneRed:material(0xe98791),laneGreen:material(0x83d1a4),laneYellow:material(0xf0d27b),laneBlue:material(0x8bb8e8),white:material(0xfffdf5)};
+ const root=new THREE.Group();scene.add(root);
+ const base=new THREE.Mesh(new THREE.BoxGeometry(15.15,.42,15.15),wood);base.position.y=-.12;root.add(base);
+ const tileGeo=new THREE.BoxGeometry(.965,.12,.965);
+ for(let r=0;r<15;r++)for(let c=0;c<15;c++){
+  let m=ivory[(r+c)%2];
+  if(r<6&&c<6)m=colors.red;
+  else if(r<6&&c>8)m=colors.green;
+  else if(r>8&&c<6)m=colors.blue;
+  else if(r>8&&c>8)m=colors.yellow;
+  else if(c===7&&r>=1&&r<=5)m=colors.laneGreen;
+  else if(r===7&&c>=9&&c<=13)m=colors.laneYellow;
+  else if(c===7&&r>=9&&r<=13)m=colors.laneBlue;
+  else if(r===7&&c>=1&&c<=5)m=colors.laneRed;
+  else if((r>=6&&r<=8)||(c>=6&&c<=8))m=colors.white;
+  const tile=new THREE.Mesh(tileGeo,m);tile.position.set(c-7,.17,r-7);root.add(tile);
+ }
+ [{x:-.5,z:-.5,c:0xc9273d},{x:.5,z:-.5,c:0x159653},{x:-.5,z:.5,c:0x2879c9},{x:.5,z:.5,c:0xe2ad27}].forEach(p=>{
+  const q=new THREE.Mesh(new THREE.BoxGeometry(1.48,.16,1.48),material(p.c,.38));q.position.set(p.x,.29,p.z);root.add(q);
+ });
+ const trim=new THREE.Mesh(new THREE.BoxGeometry(15.25,.1,15.25),material(0xf1cf79,.3,.35));trim.position.y=-.31;root.add(trim);
+ const resize=()=>{const w=Math.max(1,board.clientWidth),h=Math.max(1,board.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);};
+ const observer=new ResizeObserver(resize);observer.observe(board);resize();
+ window.addEventListener('pagehide',()=>{observer.disconnect();renderer.dispose();});
+})();
+</script>
 
 </body>
 </html>
