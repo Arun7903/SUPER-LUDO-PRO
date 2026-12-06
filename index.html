@@ -899,7 +899,7 @@ window.prepareOnlineRoom=async function(action){
  const name=(document.getElementById('playerName').value||'').trim().slice(0,16);
  let code=(document.getElementById('roomCode').value||'').trim();
  if(!name){onlineMessage('Pehle nickname likhein aur SAVE NAME dabayein.');return;}
- if(action==='join'&&!/^\\d{6}$/.test(code)){onlineMessage('Join karne ke liye 6-digit room code daalein.');return;}
+ if(action==='join'&&!/^\d{6}$/.test(code)){onlineMessage('Join karne ke liye 6-digit room code daalein.');return;}
  onlineMessage('Firebase se connect ho raha hai…');
  try{
   const user=await ensureGuest();
