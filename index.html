@@ -22,11 +22,14 @@ button{cursor:pointer;touch-action:manipulation}
 
 .board{
  width:min(96vw,560px);aspect-ratio:1;margin:8px auto;
- background:#f4f0df;border:5px solid #c9a85b;
- border-radius:10px;display:grid;
+ background:linear-gradient(145deg,#fffdf3,#e8dfc8);
+ border:6px solid #d5ad55;
+ border-radius:16px;display:grid;
  grid-template-columns:repeat(15,1fr);
  grid-template-rows:repeat(15,1fr);
- position:relative;overflow:hidden
+ position:relative;overflow:hidden;
+ box-shadow:0 12px 28px #0008,inset 0 0 0 3px #fff8,inset 0 0 18px #9c783b66;
+ perspective:900px
 }
 
 .yard{
@@ -52,9 +55,10 @@ button{cursor:pointer;touch-action:manipulation}
  min-width:0;min-height:0;box-shadow:inset 0 0 5px #999
 }
 .sq{
- border:1px solid #c8c6bc;background:white;
+ border:1px solid #c8c6bc;background:linear-gradient(145deg,#fff,#e8e6dc);
  display:flex;align-items:center;justify-content:center;
- position:relative;min-width:0;min-height:0;overflow:hidden
+ position:relative;min-width:0;min-height:0;overflow:hidden;
+ box-shadow:inset 1px 1px 2px #fff,inset -1px -1px 2px #aaa
 }
 .sq.safe:after{content:"★";color:#c59b20;font-size:12px}
 .sq.start.red{background:#df4545}
@@ -69,10 +73,11 @@ button{cursor:pointer;touch-action:manipulation}
 .center{
  grid-area:7/7/span 3/span 3;
  background:conic-gradient(#df4545 0 25%,#249b57 0 50%,#d7a923 0 75%,#347ac3 0);
- border:2px solid white;z-index:2;
+ border:3px solid #fff;z-index:2;
  display:flex;align-items:center;justify-content:center;
  font-size:clamp(10px,2.5vw,17px);font-weight:bold;
- text-shadow:0 1px 3px #333
+ text-shadow:0 2px 4px #333;
+ box-shadow:inset 0 0 12px #fff9,0 2px 5px #0005
 }
 
 .token{
@@ -85,8 +90,9 @@ button{cursor:pointer;touch-action:manipulation}
 .person{
  position:relative;width:90%;height:96%;
  min-width:10px;min-height:10px;
- filter:drop-shadow(0 2px 2px #0008);
- transform-origin:50% 90%;overflow:visible
+ filter:drop-shadow(0 3px 2px #0009);
+ transform-origin:50% 90%;overflow:visible;
+ transform:translateZ(8px)
 }
 
 .head{
@@ -156,8 +162,19 @@ button{cursor:pointer;touch-action:manipulation}
 .sq .token{z-index:6}
 .sq .token.block-token{z-index:7}
 @keyframes glow{to{filter:drop-shadow(0 0 5px #ffdb3d)}}
-.token.walking .person{animation:walk .25s infinite alternate}
-@keyframes walk{to{transform:translateY(-3px) rotate(8deg)}}
+.token.walking .person{animation:walk .24s infinite alternate}
+.token.walking .leg.left{animation:legLeft .24s infinite alternate}
+.token.walking .leg.right{animation:legRight .24s infinite alternate}
+.token.walking .arm.left{animation:armLeft .24s infinite alternate}
+.token.walking .arm.right{animation:armRight .24s infinite alternate}
+@keyframes walk{
+ from{transform:translateY(1px) rotate(-4deg) scaleY(.98)}
+ to{transform:translateY(-5px) rotate(5deg) scaleY(1.02)}
+}
+@keyframes legLeft{to{transform:translateY(-2px) rotate(-18deg)}}
+@keyframes legRight{to{transform:translateY(1px) rotate(18deg)}}
+@keyframes armLeft{to{transform:rotate(-18deg)}}
+@keyframes armRight{to{transform:rotate(18deg)}}
 
 /* PREMIUM GOLDEN 3D DICE */
 .dicebox{padding:25px 12px 15px}
