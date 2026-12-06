@@ -14,4 +14,9 @@ android {
         versionCode = 1
         versionName = "1.0"
     }
+
+    dependencies {
+        implementation("androidx.activity:activity-ktx:1.10.0")
+        implementation("androidx.webkit:webkit:1.12.1")
+    }
 }
