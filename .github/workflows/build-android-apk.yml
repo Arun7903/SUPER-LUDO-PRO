@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'assets/**'
       - 'app/**'
       - 'build.gradle'
       - 'settings.gradle'
