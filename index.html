@@ -293,9 +293,10 @@ button{cursor:pointer;touch-action:manipulation}
   <input id="roomCode" maxlength="6" placeholder="6-digit room code" inputmode="numeric">
   <button onclick="prepareOnlineRoom('create')">CREATE ROOM</button>
   <button class="secondary" onclick="prepareOnlineRoom('join')">JOIN ROOM</button>
+  <button id="startOnlineBtn" class="secondary" onclick="startOnlineGame()" style="display:none">START ONLINE GAME</button>
  </div>
  <div class="online-status" id="onlineStatus">Online setup pending — offline game ready.</div>
- <p class="hint">Abhi room buttons setup status dikhayenge. Real-time rooms Firebase configuration ke baad enable honge.</p>
+ <p class="hint">Room banayein ya join karein. Host kam se kam 2 players ke baad game start kar sakta hai.</p>
 </section>
 
 <div class="status" id="status"></div>
@@ -861,6 +862,8 @@ const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
 const database = getDatabase(firebaseApp);
 let activeRoomListener = null;
+let activeRoomCode = null;
+let currentRoomHost = false;
 
 function onlineMessage(message){
  const el=document.getElementById('onlineStatus');
@@ -875,6 +878,7 @@ async function ensureGuest(){
  return credential.user;
 }
 function watchRoom(code){
+ activeRoomCode=code;
  if(activeRoomListener)activeRoomListener();
  const roomRef=ref(database,'rooms/'+code);
  activeRoomListener=onValue(roomRef,snapshot=>{
@@ -885,7 +889,10 @@ function watchRoom(code){
   const room=snapshot.val();
   const members=Object.values(room.players||{});
   const names=members.map(p=>p.name).join(', ');
-  onlineMessage('Room '+code+' • '+members.length+'/4 players • '+(names||'Waiting for players'));
+  currentRoomHost=room.hostUid===auth.currentUser?.uid;
+  const startBtn=document.getElementById('startOnlineBtn');
+  if(startBtn)startBtn.style.display=currentRoomHost?'inline-block':'none';
+  onlineMessage('Room '+code+' • '+members.length+'/4 players • '+(names||'Waiting for players')+(room.status==='playing'?' • Game started':' • Waiting for host'));
  });
 }
 window.prepareOnlineRoom=async function(action){
@@ -943,7 +950,22 @@ window.prepareOnlineRoom=async function(action){
   onlineMessage(message);
  }
 };
-onlineMessage('Firebase config loaded. Anonymous sign-in aur Database Rules enable karne ke baad rooms kaam karenge.');
+
+window.startOnlineGame = async function(){
+ if(!activeRoomCode || !currentRoomHost){onlineMessage('Sirf room host game start kar sakta hai.');return;}
+ try{
+  const roomRef=ref(database,'rooms/'+activeRoomCode);
+  const snapshot=await get(roomRef);
+  if(!snapshot.exists())throw new Error('Room nahi mila.');
+  const room=snapshot.val();
+  const count=Object.keys(room.players||{}).length;
+  if(count<2){onlineMessage('Game start karne ke liye kam se kam 2 players join karein.');return;}
+  await update(roomRef,{status:'playing',game:{players:4,turn:0,diceValue:0,startedAt:Date.now()}});
+  onlineMessage('Game start ho gaya! Agle step mein live board sync connect karenge.');
+ }catch(error){onlineMessage(error.message||'Game start nahi hua.');}
+};
+
+onlineMessage('Firebase ready. Room create/join karke players ka wait karein.');
 </script>
 </body>
 </html>
