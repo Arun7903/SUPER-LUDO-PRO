@@ -840,5 +840,110 @@ function startGame(n){
 showDice(5);
 startGame(4);
 </script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyD8sa3ar81mFMzCwEWrgtfUYJbdbne5i_M",
+ authDomain: "super-ludo-pro-9759e.firebaseapp.com",
+ databaseURL: "https://super-ludo-pro-9759e-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId: "super-ludo-pro-9759e",
+ storageBucket: "super-ludo-pro-9759e.firebasestorage.app",
+ messagingSenderId: "175893607076",
+ appId: "1:175893607076:web:64e07bdec951fe0e696c31",
+ measurementId: "G-VMLRXSY7EE"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const database = getDatabase(firebaseApp);
+let activeRoomListener = null;
+
+function onlineMessage(message){
+ const el=document.getElementById('onlineStatus');
+ if(el)el.textContent=message;
+}
+function makeRoomCode(){
+ return String(Math.floor(100000+Math.random()*900000));
+}
+async function ensureGuest(){
+ if(auth.currentUser)return auth.currentUser;
+ const credential=await signInAnonymously(auth);
+ return credential.user;
+}
+function watchRoom(code){
+ if(activeRoomListener)activeRoomListener();
+ const roomRef=ref(database,'rooms/'+code);
+ activeRoomListener=onValue(roomRef,snapshot=>{
+  if(!snapshot.exists()){
+   onlineMessage('Room band ya delete ho gaya.');
+   return;
+  }
+  const room=snapshot.val();
+  const members=Object.values(room.players||{});
+  const names=members.map(p=>p.name).join(', ');
+  onlineMessage('Room '+code+' • '+members.length+'/4 players • '+(names||'Waiting for players'));
+ });
+}
+window.prepareOnlineRoom=async function(action){
+ const name=(document.getElementById('playerName').value||'').trim().slice(0,16);
+ let code=(document.getElementById('roomCode').value||'').trim();
+ if(!name){onlineMessage('Pehle nickname likhein aur SAVE NAME dabayein.');return;}
+ if(action==='join'&&!/^\\d{6}$/.test(code)){onlineMessage('Join karne ke liye 6-digit room code daalein.');return;}
+ onlineMessage('Firebase se connect ho raha hai…');
+ try{
+  const user=await ensureGuest();
+  if(action==='create'){
+   let roomRef, snapshot, attempts=0;
+   do{
+    code=makeRoomCode();
+    roomRef=ref(database,'rooms/'+code);
+    snapshot=await get(roomRef);
+    attempts++;
+   }while(snapshot.exists()&&attempts<8);
+   if(snapshot.exists())throw new Error('Room code generate nahi hua. Dobara try karein.');
+   await set(roomRef,{
+    createdAt:Date.now(),
+    status:'waiting',
+    hostUid:user.uid,
+    players:{[user.uid]:{name,joinedAt:Date.now(),ready:false}}
+   });
+   document.getElementById('roomCode').value=code;
+   onlineMessage('Room created! Code '+code+' dost ko share karein.');
+   watchRoom(code);
+  }else{
+   const roomRef=ref(database,'rooms/'+code);
+   const snapshot=await get(roomRef);
+   if(!snapshot.exists())throw new Error('Ye room code nahi mila.');
+   const room=snapshot.val();
+   const players=room.players||{};
+   if(players[user.uid]){
+    onlineMessage('Aap pehle se is room mein hain.');
+    watchRoom(code);
+    return;
+   }
+   if(room.status!=='waiting')throw new Error('Ye room ab join nahi ho sakta.');
+   if(Object.keys(players).length>=4)throw new Error('Room full hai (4/4).');
+   await update(ref(database,'rooms/'+code+'/players'),{
+    [user.uid]:{name,joinedAt:Date.now(),ready:false}
+   });
+   onlineMessage('Room join ho gaya! Code '+code+'.');
+   watchRoom(code);
+  }
+ }catch(error){
+  console.error('Online room error:',error);
+  const message=error?.code==='auth/operation-not-allowed'
+   ?'Firebase Console mein Authentication → Sign-in method → Anonymous enable karein.'
+   :error?.code==='PERMISSION_DENIED'||error?.code==='database/permission-denied'
+   ?'Database abhi locked hai. Agla step: secure Realtime Database Rules set karna.'
+   :error?.message||'Connection error. Dobara try karein.';
+  onlineMessage(message);
+ }
+};
+onlineMessage('Firebase config loaded. Anonymous sign-in aur Database Rules enable karne ke baad rooms kaam karenge.');
+</script>
 </body>
 </html>
