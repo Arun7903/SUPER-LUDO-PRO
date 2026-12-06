@@ -454,38 +454,37 @@ let boardBuilt=false;
 function chooseMode(mode){
  const welcome=document.getElementById('welcomeScreen');
  const game=document.getElementById('gameUI');
+ document.body.classList.remove('mode-online','mode-offline','online-playing','count-select');
+ if(mode==='offline'){
+  welcome.style.display='flex';
+  game.style.display='none';
+  document.body.classList.add('count-select');
+  document.getElementById('playerCountPanel').style.display='block';
+  return;
+ }
  welcome.style.display='none';
  game.style.display='block';
- document.body.classList.remove('mode-online','mode-offline','online-playing');
- if(mode==='offline'){
-  document.body.classList.add('mode-offline');
-  document.getElementById('playerCountPanel').style.display='block';
-  document.querySelector('.toolbar').style.display='none';
-  document.querySelector('.audio-controls').style.display='none';
-  document.getElementById('onlinePanel')?.style.setProperty('display','none');
-  document.getElementById('board').style.display='none';
-  document.querySelector('.dicebox').style.display='none';
-  document.querySelector('.log').style.display='none';
-  document.querySelector('.new').style.display='none';
- }else{
-  document.body.classList.add('mode-online');
-  document.getElementById('playerCountPanel').style.display='none';
-  document.querySelector('.toolbar').style.display='none';
-  document.querySelector('.audio-controls').style.display='none';
-  document.getElementById('board').style.display='none';
-  document.querySelector('.dicebox').style.display='none';
-  document.querySelector('.log').style.display='none';
-  document.querySelector('.new').style.display='none';
-  document.getElementById('onlinePanel').style.display='block';
- }
+ document.body.classList.add('mode-online');
+ document.getElementById('playerCountPanel').style.display='none';
+ document.querySelector('.toolbar').style.display='none';
+ document.querySelector('.audio-controls').style.display='none';
+ document.getElementById('board').style.display='none';
+ document.querySelector('.dicebox').style.display='none';
+ document.querySelector('.log').style.display='none';
+ document.querySelector('.new').style.display='none';
+ document.getElementById('onlinePanel').style.display='block';
 }
 function backToModes(){
- document.body.classList.remove('mode-online','mode-offline','online-playing');
+ document.body.classList.remove('mode-online','mode-offline','online-playing','count-select');
+ document.getElementById('playerCountPanel').style.display='none';
  document.getElementById('gameUI').style.display='none';
  document.getElementById('welcomeScreen').style.display='flex';
 }
 function startOfflineWithPlayers(n){
+ document.body.classList.remove('count-select');
  document.body.classList.add('mode-offline');
+ document.getElementById('welcomeScreen').style.display='none';
+ document.getElementById('gameUI').style.display='block';
  document.getElementById('playerCountPanel').style.display='none';
  document.querySelector('.toolbar').style.display='block';
  document.querySelector('.audio-controls').style.display='block';
