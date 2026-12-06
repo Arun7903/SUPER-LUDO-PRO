@@ -864,7 +864,7 @@ function rollDice(){
     }
 
     document.getElementById('log').textContent=
-    C[turn].toUpperCase()+' rolled '+diceValue+
+    C[colorIndex(turn)].toUpperCase()+' rolled '+diceValue+
     '. Character ko touch karein.';
 
     render();
@@ -947,7 +947,7 @@ function finishMove(p,roll,i){
  if(tokens[p].every(x=>x.step===57)){
   won=true;
   document.getElementById('log').textContent=
-  C[p].toUpperCase()+' PLAYER WINS!';
+  C[colorIndex(p)].toUpperCase()+' PLAYER WINS!';
   playSound('win');
   render();
   if(window.publishOnlineState)window.publishOnlineState();
@@ -1213,7 +1213,7 @@ window.applyOnlineState = function(game){
  showDice(diceValue||5);
  busy=false;
  render();
- document.getElementById('log').textContent='Online game synced • '+C[turn].toUpperCase()+' player turn';
+ document.getElementById('log').textContent='Online game synced • '+C[colorIndex(turn)].toUpperCase()+' player turn';
  applyingOnlineState=false;
 };
 
