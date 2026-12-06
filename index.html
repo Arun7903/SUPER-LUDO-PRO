@@ -10,6 +10,64 @@
 *{box-sizing:border-box}
 body{margin:0;background:#101827;color:white;font-family:Arial;text-align:center}
 header,.status,.score{display:none!important}
+.game-ui{display:none;padding-bottom:18px}
+.welcome-screen{
+ min-height:100svh;position:relative;overflow:hidden;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;padding:36px 22px 26px;
+ background:radial-gradient(ellipse at 50% 32%,#263d61 0%,#14233b 42%,#080f1d 100%);
+}
+.welcome-screen:before,.welcome-screen:after{
+ content:"";position:absolute;border:1px solid #e6bd5c33;border-radius:50%;
+ width:88vw;height:88vw;max-width:540px;max-height:540px;pointer-events:none;
+ box-shadow:0 0 45px #e6bd5c12,inset 0 0 45px #e6bd5c0d;
+}
+.welcome-screen:after{width:110vw;height:110vw;max-width:680px;max-height:680px}
+.welcome-glow{position:absolute;top:12%;width:250px;height:250px;border-radius:50%;background:#ffd45a18;filter:blur(55px)}
+.brand-mark{
+ position:relative;z-index:1;width:min(88vw,390px);padding:27px 18px 24px;
+ border:2px solid #e9c66e;border-radius:28px;
+ background:linear-gradient(145deg,#344d70,#172842 48%,#0d192b);
+ box-shadow:0 0 14px #ffdb75a6,0 0 38px #dba93c4f,inset 0 2px 12px #fff3,inset 0 -12px 22px #0007;
+ transform:perspective(700px) rotateX(3deg);
+}
+.brand-mark:before{content:"";position:absolute;inset:7px;border:1px solid #fff5;border-radius:20px;pointer-events:none}
+.brand-crown{font-size:28px;color:#ffe69a;text-shadow:0 0 14px #ffd45a;margin-bottom:7px}
+.brand-title{font-weight:1000;letter-spacing:2px;font-size:clamp(29px,8vw,44px);line-height:1.05;
+ color:#fff6d7;text-shadow:0 2px 0 #91621d,0 4px 0 #49300d,0 0 12px #ffe58a,0 0 28px #ffca45}
+.brand-title span{color:#ffd45a}
+.brand-pro{display:inline-block;margin-top:10px;padding:3px 25px;border-radius:20px;
+ color:#1b2638;background:linear-gradient(90deg,#9c6a1d,#ffe69a,#bd862b);
+ font-weight:1000;letter-spacing:8px;font-size:18px;box-shadow:0 0 16px #ffd45a99}
+.brand-subtitle{margin-top:13px;color:#d8e4f4;font-size:10px;letter-spacing:4px}
+.welcome-tagline{position:relative;z-index:1;margin:24px 0 18px;color:#dce7f7;font-size:14px;letter-spacing:1px}
+.mode-cards{position:relative;z-index:1;width:min(92vw,410px);display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode-card{
+ min-height:164px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:9px;border:1px solid #f7d77c;border-radius:20px;color:#fff;background:linear-gradient(150deg,#344d70,#172940 70%);
+ box-shadow:0 8px 22px #0008,inset 0 1px 8px #fff2;padding:15px 9px;
+}
+.mode-card:active{transform:scale(.97)}
+.online-choice{border-color:#67c8ff;box-shadow:0 0 15px #39aaff55,0 8px 22px #0008}
+.mode-icon{font-size:34px;filter:drop-shadow(0 0 8px #ffdc7a)}
+.mode-name{font-size:19px;font-weight:1000;letter-spacing:2px;color:#ffe18a}
+.mode-desc{font-size:11px;color:#d3dfef;line-height:1.3}
+.mode-arrow{position:absolute;right:12px;bottom:9px;color:#ffe18a;font-size:20px}
+.player-count-panel{display:none;position:relative;z-index:1;width:min(92vw,410px);margin-top:16px;padding:17px;
+ border:1px solid #e8c36b;border-radius:18px;background:#172943;box-shadow:0 8px 25px #0008}
+.count-title{font-size:15px;font-weight:900;letter-spacing:2px;color:#ffe18a;margin-bottom:13px}
+.count-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.count-options button{border:0;border-radius:11px;padding:13px 5px;background:linear-gradient(135deg,#ffe18a,#d59d32);color:#17243a;font-weight:900;font-size:12px}
+.back-mode{border:1px solid #7188a6;border-radius:10px;padding:10px 14px;margin:14px auto 8px;background:#263d5b;color:#fff;font-weight:bold}
+.welcome-footer{position:relative;z-index:1;margin-top:25px;font-size:10px;letter-spacing:2px;color:#a9bad0}
+.game-back{display:block;margin:12px auto}
+body.mode-online .toolbar,body.mode-online .audio-controls{display:none}
+body.mode-online .online-panel{display:block}
+body.mode-online .board,body.mode-online .dicebox,body.mode-online .log,body.mode-online .new{display:none}
+body.online-playing .board,body.online-playing .dicebox,body.online-playing .log{display:block}
+body.online-playing .new{display:none}
+body.mode-offline .online-panel{display:none}
+@media(max-width:370px){.mode-card{min-height:145px}.brand-mark{padding:22px 12px}}
+
 
 .online-panel{
  width:min(94vw,520px);margin:10px auto;padding:14px;
@@ -278,6 +336,43 @@ button{cursor:pointer;touch-action:manipulation}
 
 <header><h1>SUPER LUDO PRO</h1></header>
 
+<section id="welcomeScreen" class="welcome-screen">
+ <div class="welcome-glow"></div>
+ <div class="brand-mark">
+  <div class="brand-crown">✦</div>
+  <div class="brand-title">SUPER <span>LUDO</span></div>
+  <div class="brand-pro">PRO</div>
+  <div class="brand-subtitle">ROLL • PLAY • WIN</div>
+ </div>
+ <p class="welcome-tagline">The ultimate Ludo experience</p>
+ <div class="mode-cards">
+  <button class="mode-card online-choice" onclick="chooseMode('online')">
+   <span class="mode-icon">🌐</span>
+   <span class="mode-name">ONLINE</span>
+   <span class="mode-desc">Play with friends anywhere</span>
+   <span class="mode-arrow">➜</span>
+  </button>
+  <button class="mode-card offline-choice" onclick="chooseMode('offline')">
+   <span class="mode-icon">🎲</span>
+   <span class="mode-name">OFFLINE</span>
+   <span class="mode-desc">Play on this device</span>
+   <span class="mode-arrow">➜</span>
+  </button>
+ </div>
+ <div id="playerCountPanel" class="player-count-panel">
+  <div class="count-title">SELECT PLAYERS</div>
+  <div class="count-options">
+   <button onclick="startOfflineWithPlayers(2)">2 PLAYERS</button>
+   <button onclick="startOfflineWithPlayers(3)">3 PLAYERS</button>
+   <button onclick="startOfflineWithPlayers(4)">4 PLAYERS</button>
+  </div>
+  <button class="back-mode" onclick="backToModes()">← BACK TO MODES</button>
+ </div>
+ <div class="welcome-footer">✨ PREMIUM MULTIPLAYER LUDO ✨</div>
+</section>
+
+<main id="gameUI" class="game-ui">
+<button class="back-mode game-back" onclick="backToModes()">← CHANGE MODE</button>
 <div class="toolbar">
 <button id="m2" onclick="startGame(2)">2 PLAYERS</button>
 <button id="m3" onclick="startGame(3)">3 PLAYERS</button>
@@ -289,7 +384,7 @@ button{cursor:pointer;touch-action:manipulation}
 <button class="audio-btn" id="musicBtn" onclick="toggleMusic()">🎵 MUSIC OFF</button>
 </div>
 
-<section class="online-panel" aria-label="Online multiplayer">
+<section id="onlinePanel" class="online-panel" aria-label="Online multiplayer">
  <h2>🌐 ONLINE MULTIPLAYER</h2>
  <p>Friends ke saath alag-alag mobile par online Ludo khelein. Room code se join karein; internet aur Firebase connection zaroori hai.</p>
  <div class="online-row">
@@ -326,6 +421,7 @@ button{cursor:pointer;touch-action:manipulation}
 
 <div class="log" id="log">Dice touch karke game shuru karein.</div>
 <button class="new" onclick="startGame(players)">NEW GAME</button>
+</main>
 
 <script>
 const C=['red','green','yellow','blue'];
@@ -353,6 +449,52 @@ let onlineSeat=-1, onlineMode=false, applyingOnlineState=false;
 let sixCount=[0,0,0,0];
 let audioCtx=null,soundOn=true,musicOn=false;
 let musicTimer=null,musicNote=0,footstepIndex=0;
+let boardBuilt=false;
+
+function chooseMode(mode){
+ const welcome=document.getElementById('welcomeScreen');
+ const game=document.getElementById('gameUI');
+ welcome.style.display='none';
+ game.style.display='block';
+ document.body.classList.remove('mode-online','mode-offline','online-playing');
+ if(mode==='offline'){
+  document.body.classList.add('mode-offline');
+  document.getElementById('playerCountPanel').style.display='block';
+  document.querySelector('.toolbar').style.display='none';
+  document.querySelector('.audio-controls').style.display='none';
+  document.getElementById('onlinePanel')?.style.setProperty('display','none');
+  document.getElementById('board').style.display='none';
+  document.querySelector('.dicebox').style.display='none';
+  document.querySelector('.log').style.display='none';
+  document.querySelector('.new').style.display='none';
+ }else{
+  document.body.classList.add('mode-online');
+  document.getElementById('playerCountPanel').style.display='none';
+  document.querySelector('.toolbar').style.display='none';
+  document.querySelector('.audio-controls').style.display='none';
+  document.getElementById('board').style.display='none';
+  document.querySelector('.dicebox').style.display='none';
+  document.querySelector('.log').style.display='none';
+  document.querySelector('.new').style.display='none';
+  document.getElementById('onlinePanel').style.display='block';
+ }
+}
+function backToModes(){
+ document.body.classList.remove('mode-online','mode-offline','online-playing');
+ document.getElementById('gameUI').style.display='none';
+ document.getElementById('welcomeScreen').style.display='flex';
+}
+function startOfflineWithPlayers(n){
+ document.body.classList.add('mode-offline');
+ document.getElementById('playerCountPanel').style.display='none';
+ document.querySelector('.toolbar').style.display='block';
+ document.querySelector('.audio-controls').style.display='block';
+ document.getElementById('board').style.display='grid';
+ document.querySelector('.dicebox').style.display='block';
+ document.querySelector('.log').style.display='block';
+ document.querySelector('.new').style.display='block';
+ startGame(n);
+}
 
 function setFace(id,n){
  const patterns={
@@ -527,6 +669,7 @@ function canMove(p,i){
 }
 
 function buildBoard(){
+ boardBuilt=true;
  let b=document.getElementById('board');
  b.innerHTML='';
 
@@ -860,7 +1003,6 @@ function startGame(n){
 }
 
 showDice(5);
-startGame(4);
 </script>
 
 <script type="module">
@@ -931,8 +1073,14 @@ function watchRoom(code){
   currentRoomHost=room.hostUid===auth.currentUser?.uid;
   const startBtn=document.getElementById('startOnlineBtn');
   if(startBtn)startBtn.style.display=currentRoomHost?'inline-block':'none';
-  if(room.game && room.status==='playing' && room.game.updatedBy!==auth.currentUser?.uid){
-   window.applyOnlineState && window.applyOnlineState(room.game);
+  if(room.status==='playing'){
+   document.body.classList.add('online-playing');
+   document.getElementById('board').style.display='grid';
+   document.querySelector('.dicebox').style.display='block';
+   document.querySelector('.log').style.display='block';
+   if(room.game && room.game.updatedBy!==auth.currentUser?.uid){
+    window.applyOnlineState && window.applyOnlineState(room.game);
+   }
   }
   onlineMessage('Room '+code+' • '+members.length+'/4 players • '+(names||'Waiting for players')+(room.status==='playing'?' • Game started':' • Waiting for host'));
   const startBtn2=document.getElementById('startOnlineBtn');
@@ -1033,6 +1181,7 @@ window.applyOnlineState = function(game){
  won=!!game.won;
  sixCount=Array.isArray(game.sixCount)?game.sixCount:[0,0,0,0];
  tokens=game.tokens.map(arr=>arr.map(t=>({step:Number(t.step),walking:false})));
+ if(!boardBuilt)buildBoard();
  showDice(diceValue||5);
  busy=false;
  render();
@@ -1055,7 +1204,7 @@ window.startOnlineGame = async function(){
   ordered.forEach(p=>{normalizedPlayers[p.uid]={...p,uid:p.uid,seat:p.seat};});
   await update(roomRef,{players:normalizedPlayers});
   onlineMode=true; onlineSeat=normalizedPlayers[auth.currentUser.uid].seat;
-  players=count; turn=0; diceValue=0; busy=false; won=false; sixCount=[0,0,0,0]; initTokens(); buildBoard();
+  players=count; turn=0; diceValue=0; busy=false; won=false; sixCount=[0,0,0,0]; initTokens(); document.body.classList.add('online-playing'); document.getElementById('board').style.display='grid'; document.querySelector('.dicebox').style.display='block'; document.querySelector('.log').style.display='block'; buildBoard();
   await update(roomRef,{status:'playing',game:{players:count,turn:0,diceValue:0,won:false,tokens:tokens.map(a=>a.map(t=>({step:t.step}))),sixCount,updatedBy:auth.currentUser.uid,startedAt:Date.now()}});
   onlineMessage('Game start! Aap '+['Red','Green','Yellow','Blue'][onlineSeat]+' player hain.');
  }catch(error){onlineMessage(error.message||'Game start nahi hua.');}
