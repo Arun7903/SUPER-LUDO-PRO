@@ -11,6 +11,28 @@
 body{margin:0;background:#101827;color:white;font-family:Arial;text-align:center}
 header,.status,.score{display:none!important}
 
+.online-panel{
+ width:min(94vw,520px);margin:10px auto;padding:14px;
+ background:linear-gradient(145deg,#1b2d45,#263e5d);
+ border:1px solid #54708f;border-radius:16px;
+ box-shadow:0 8px 20px #0005;text-align:left
+}
+.online-panel h2{margin:0 0 8px;font-size:18px;color:#ffd45a}
+.online-panel p{font-size:13px;color:#d3deeb;line-height:1.45;margin:6px 0 12px}
+.online-row{display:flex;gap:7px;flex-wrap:wrap}
+.online-panel input{
+ flex:1;min-width:120px;padding:12px;border-radius:10px;
+ border:1px solid #8aa0b8;background:#101d2e;color:white;font-size:16px
+}
+.online-panel button{
+ border:0;border-radius:10px;padding:12px 14px;
+ background:#ffd45a;color:#17243a;font-weight:bold
+}
+.online-panel button.secondary{background:#45617e;color:white}
+.online-status{font-size:12px;color:#ffd45a;margin-top:10px;min-height:18px}
+.online-panel .hint{font-size:11px;color:#aebed0}
+.online-panel button:disabled{opacity:.55}
+
 .toolbar{padding:14px 5px}
 .toolbar button,.new,.audio-btn{
  border:0;border-radius:12px;padding:13px 15px;margin:4px;
@@ -259,6 +281,22 @@ button{cursor:pointer;touch-action:manipulation}
 <button class="audio-btn on" id="soundBtn" onclick="toggleSound()">🔊 SOUND ON</button>
 <button class="audio-btn" id="musicBtn" onclick="toggleMusic()">🎵 MUSIC OFF</button>
 </div>
+
+<section class="online-panel" aria-label="Online multiplayer">
+ <h2>🌐 ONLINE MULTIPLAYER</h2>
+ <p>Friends ke saath alag-alag mobile par khelne ke liye room system. Online connection activate karne ke liye Firebase setup zaroori hai.</p>
+ <div class="online-row">
+  <input id="playerName" maxlength="16" placeholder="Player nickname" autocomplete="nickname">
+  <button class="secondary" onclick="savePlayerName()">SAVE NAME</button>
+ </div>
+ <div class="online-row" style="margin-top:8px">
+  <input id="roomCode" maxlength="6" placeholder="6-digit room code" inputmode="numeric">
+  <button onclick="prepareOnlineRoom('create')">CREATE ROOM</button>
+  <button class="secondary" onclick="prepareOnlineRoom('join')">JOIN ROOM</button>
+ </div>
+ <div class="online-status" id="onlineStatus">Online setup pending — offline game ready.</div>
+ <p class="hint">Abhi room buttons setup status dikhayenge. Real-time rooms Firebase configuration ke baad enable honge.</p>
+</section>
 
 <div class="status" id="status"></div>
 <div class="score" id="score"></div>
@@ -743,6 +781,37 @@ function nextTurn(){
  turn=(turn+1)%players;
  render();
 }
+
+function savePlayerName(){
+ const input=document.getElementById('playerName');
+ const name=(input.value||'').trim().slice(0,16);
+ if(!name){
+  document.getElementById('onlineStatus').textContent='Nickname likhkar SAVE NAME dabayein.';
+  return;
+ }
+ try{localStorage.setItem('superLudoPlayerName',name)}catch(e){}
+ document.getElementById('onlineStatus').textContent='Nickname saved on this device: '+name;
+}
+
+function prepareOnlineRoom(action){
+ const name=(document.getElementById('playerName').value||'').trim();
+ const code=(document.getElementById('roomCode').value||'').trim();
+ const status=document.getElementById('onlineStatus');
+ if(!name){
+  status.textContent='Pehle apna nickname likhein aur SAVE NAME dabayein.';
+  return;
+ }
+ if(action==='join'&&!/^\\d{6}$/.test(code)){
+  status.textContent='Join karne ke liye 6-digit room code daalein.';
+  return;
+ }
+ status.textContent='Online rooms abhi activate nahi hain. Firebase project configuration aur secure room rules agle setup step mein add honge.';
+}
+
+try{
+ const savedName=localStorage.getItem('superLudoPlayerName');
+ if(savedName)document.getElementById('playerName').value=savedName;
+}catch(e){}
 
 function startGame(n){
  players=n;
