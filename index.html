@@ -1019,9 +1019,8 @@ window.startOnlineGame = async function(){
   const snapshot=await get(roomRef);
   if(!snapshot.exists())throw new Error('Room nahi mila.');
   const room=snapshot.val();
-  const count=Object.keys(room.players||{}).length;
-  if(count<2){onlineMessage('Game start karne ke liye kam se kam 2 players join karein.');return;}
   const playerEntries=Object.entries(room.players||{});
+  if(playerEntries.length<2){onlineMessage('Game start karne ke liye kam se kam 2 players join karein.');return;}
   const ordered=playerEntries.map(([uid,p],index)=>({uid,...p,seat:Number.isInteger(Number(p.seat))?Number(p.seat):index})).sort((a,b)=>a.seat-b.seat);
   const count=ordered.length;
   const normalizedPlayers={};
