@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#071c55"/><stop offset=".55" stop-color="#123d91"/><stop offset="1" stop-color="#07122f"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff4b5"/><stop offset=".35" stop-color="#ffd34d"/><stop offset=".7" stop-color="#b87512"/><stop offset="1" stop-color="#fff0a0"/></linearGradient>
+ <linearGradient id="red" x2="1" y2="1"><stop stop-color="#ff6676"/><stop offset="1" stop-color="#9c071d"/></linearGradient>
+ <linearGradient id="green" x2="1" y2="1"><stop stop-color="#70f5a3"/><stop offset="1" stop-color="#08713b"/></linearGradient>
+ <linearGradient id="blue" x2="1" y2="1"><stop stop-color="#72c5ff"/><stop offset="1" stop-color="#08429d"/></linearGradient>
+ <linearGradient id="yellow" x2="1" y2="1"><stop stop-color="#fff18a"/><stop offset="1" stop-color="#d28a00"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="800" height="1000" rx="42" fill="url(#bg)"/>
+<path d="M20 20H780V980H20Z" fill="none" stroke="url(#gold)" stroke-width="7" rx="35"/>
+<circle cx="400" cy="340" r="310" fill="#ffd95a" opacity=".08" filter="url(#glow)"/>
+<path d="M285 145L305 65 365 115 400 28 435 115 495 65 515 145 555 160 245 160Z" fill="url(#gold)" stroke="#fff0a0" stroke-width="8" stroke-linejoin="round"/>
+<circle cx="400" cy="88" r="15" fill="#e33b43" stroke="#fff0a0" stroke-width="5"/>
+<text x="400" y="235" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="76" fill="#fff6d5" stroke="#55320a" stroke-width="5" paint-order="stroke" filter="url(#glow)">SUPER</text>
+<text x="400" y="330" text-anchor="middle" font-family="Arial,sans-serif" font-weight="1000" font-size="118" fill="url(#gold)" stroke="#5a2c05" stroke-width="9" paint-order="stroke" filter="url(#glow)">LUDO</text>
+<rect x="265" y="352" width="270" height="66" rx="28" fill="url(#gold)" stroke="#fff0a0" stroke-width="4"/>
+<text x="400" y="399" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="45" letter-spacing="13" fill="#14274b">PRO</text>
+<!-- board -->
+<g transform="translate(145 490)">
+ <rect width="510" height="400" rx="28" fill="#f8f0d9" stroke="url(#gold)" stroke-width="13"/>
+ <rect x="14" y="14" width="235" height="175" rx="18" fill="url(#red)"/>
+ <rect x="261" y="14" width="235" height="175" rx="18" fill="url(#green)"/>
+ <rect x="14" y="211" width="235" height="175" rx="18" fill="url(#blue)"/>
+ <rect x="261" y="211" width="235" height="175" rx="18" fill="url(#yellow)"/>
+ <g fill="#fff" opacity=".9"><circle cx="80" cy="65" r="19"/><circle cx="180" cy="65" r="19"/><circle cx="80" cy="137" r="19"/><circle cx="180" cy="137" r="19"/><circle cx="327" cy="65" r="19"/><circle cx="427" cy="65" r="19"/><circle cx="327" cy="137" r="19"/><circle cx="427" cy="137" r="19"/><circle cx="80" cy="260" r="19"/><circle cx="180" cy="260" r="19"/><circle cx="80" cy="333" r="19"/><circle cx="180" cy="333" r="19"/><circle cx="327" cy="260" r="19"/><circle cx="427" cy="260" r="19"/><circle cx="327" cy="333" r="19"/><circle cx="427" cy="333" r="19"/></g>
+ <path d="M249 14H261V386H249Z M14 189H496V211H14Z" fill="#fff" stroke="#d7c9a4" stroke-width="2"/>
+ <path d="M249 189L261 189 261 201 273 201 273 213 261 213 261 225 249 225 249 213 237 213 237 201 249 201Z" fill="url(#gold)" stroke="#fff"/>
+ <path d="M255 189L255 201 249 207 255 213 255 225 261 213 267 207 261 201Z" fill="#e13d44"/>
+ <g filter="url(#glow)"><circle cx="128" cy="99" r="27" fill="#ed263d" stroke="#fff" stroke-width="5"/><circle cx="383" cy="99" r="27" fill="#19bf68" stroke="#fff" stroke-width="5"/><circle cx="128" cy="297" r="27" fill="#1677ed" stroke="#fff" stroke-width="5"/><circle cx="383" cy="297" r="27" fill="#f6bf20" stroke="#fff" stroke-width="5"/></g>
+</g>
+<!-- four friendly cartoon player busts -->
+<g stroke="#18243a" stroke-width="7" stroke-linejoin="round">
+ <g transform="translate(40 390)"><circle cx="60" cy="45" r="43" fill="#f5c49c"/><path d="M18 38Q20 -5 62 0Q104 2 103 39Q72 18 18 38" fill="#42251b"/><path d="M12 105Q60 72 108 105L120 170H0Z" fill="url(#red)"/><circle cx="45" cy="48" r="5" fill="#222"/><circle cx="76" cy="48" r="5" fill="#222"/><path d="M48 68Q60 82 75 68" fill="none" stroke="#9b3f37" stroke-width="5"/></g>
+ <g transform="translate(650 390)"><circle cx="60" cy="45" r="43" fill="#f5c49c"/><path d="M18 38Q20 -5 62 0Q104 2 103 39Q72 18 18 38" fill="#30201b"/><path d="M12 105Q60 72 108 105L120 170H0Z" fill="url(#green)"/><circle cx="45" cy="48" r="5" fill="#222"/><circle cx="76" cy="48" r="5" fill="#222"/><path d="M48 68Q60 82 75 68" fill="none" stroke="#9b3f37" stroke-width="5"/></g>
+ <g transform="translate(40 820)"><circle cx="60" cy="45" r="43" fill="#f5c49c"/><path d="M18 38Q20 -5 62 0Q104 2 103 39Q72 18 18 38" fill="#30201b"/><path d="M12 105Q60 72 108 105L120 170H0Z" fill="url(#blue)"/><circle cx="45" cy="48" r="5" fill="#222"/><circle cx="76" cy="48" r="5" fill="#222"/><path d="M48 68Q60 82 75 68" fill="none" stroke="#9b3f37" stroke-width="5"/></g>
+ <g transform="translate(650 820)"><circle cx="60" cy="45" r="43" fill="#f5c49c"/><path d="M18 38Q20 -5 62 0Q104 2 103 39Q72 18 18 38" fill="#42251b"/><path d="M12 105Q60 72 108 105L120 170H0Z" fill="url(#yellow)"/><circle cx="45" cy="48" r="5" fill="#222"/><circle cx="76" cy="48" r="5" fill="#222"/><path d="M48 68Q60 82 75 68" fill="none" stroke="#9b3f37" stroke-width="5"/></g>
+</g>
+<text x="400" y="960" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="900" letter-spacing="5" fill="#ffe7a0">ROLL • PLAY • WIN</text>
+</svg>
