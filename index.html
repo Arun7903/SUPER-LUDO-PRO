@@ -92,7 +92,7 @@ body.mode-online .board,body.mode-online .dicebox,body.mode-online .log,body.mod
 body.online-playing .board,body.online-playing .dicebox,body.online-playing .log{display:block}
 body.online-playing .new{display:none}
 body.mode-offline #onlinePanel{display:none!important}
-body.mode-offline .toolbar{display:none!important}
+/* Offline mode keeps the player-count controls available. */
 body.mode-offline #playerCountPanel{display:none!important}
 body.mode-online .toolbar,body.mode-online .audio-controls{display:none!important}
 @media(max-width:370px){.mode-card{min-height:145px}.brand-mark{padding:22px 12px}}
@@ -575,13 +575,17 @@ function backToModes(){
  document.getElementById('welcomeScreen').style.display='flex';
 }
 function startOfflineWithPlayers(n){
+ // Always detach local play from any previously joined online seat.
+ onlineMode=false;
+ onlineSeat=-1;
+ applyingOnlineState=false;
  document.body.classList.remove('count-select','mode-online','online-playing');
  document.body.classList.add('mode-offline');
  document.getElementById('welcomeScreen').style.display='none';
  document.getElementById('gameUI').style.display='block';
  document.getElementById('playerCountPanel').style.display='none';
  document.getElementById('onlinePanel').style.display='none';
- document.querySelector('.toolbar').style.display='none';
+ document.querySelector('.toolbar').style.display='block';
  document.querySelector('.audio-controls').style.display='block';
  document.getElementById('board').style.display='grid';
  document.querySelector('.dicebox').style.display='block';
