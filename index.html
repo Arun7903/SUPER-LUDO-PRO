@@ -364,6 +364,22 @@ button{cursor:pointer;touch-action:manipulation}
 .board[data-three-ready="1"]>.base{border-color:#ffffffaa}
 .board[data-three-ready="1"]>.center{border-color:#fff;text-shadow:0 2px 5px #111}
 
+
+/* SUPER_LUDO_COMPACT_MOBILE_V2 */
+.board{width:min(80vw,54svh,430px)!important;max-width:430px!important;margin:4px auto!important;aspect-ratio:1}
+.dicebox{padding:5px 4px 2px!important}
+.dice{width:64px!important;height:64px!important;margin:2px auto 5px!important}
+.log{font-size:11px!important;margin:4px auto 7px!important;max-width:92%}
+.new{margin:4px auto 8px!important;padding:10px 14px!important}
+.toolbar{padding:6px 3px!important}
+.toolbar button,.audio-btn{padding:9px 11px!important;margin:3px!important;font-size:13px!important}
+.audio-controls{padding:2px!important}
+.board[data-three-ready="1"]{background:transparent!important}
+#threeBoardLayer{inset:6px!important;width:calc(100% - 12px)!important;height:calc(100% - 12px)!important}
+.board[data-three-ready="1"]>:not(#threeBoardLayer){position:relative;z-index:1}
+@media(max-height:700px){.board{width:min(76vw,48svh,390px)!important}.dice{width:54px!important;height:54px!important}}
+@media(min-width:600px){.board{width:min(76vw,58svh,460px)!important}}
+
 </style>
 </head>
 
@@ -1284,13 +1300,13 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1,0.1,100);
  camera.position.set(0,23,7.5);camera.lookAt(0,0,0);
  scene.add(new THREE.HemisphereLight(0xffffff,0x6d7890,2));
- const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(-7,15,9);scene.add(light);
+ const light=new THREE.DirectionalLight(0xffffff,2.4);light.position.set(-7,18,8);light.castShadow=true;light.shadow.mapSize.set(512,512);scene.add(light);
  const material=(color,roughness=.7,metalness=.03)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
  const wood=material(0x8b642d,.48,.18),ivory=[material(0xfff8e8),material(0xece4d2)];
  const colors={red:material(0xb81730),green:material(0x087b43),yellow:material(0xd69a18),blue:material(0x1454a0),
  laneRed:material(0xe98791),laneGreen:material(0x83d1a4),laneYellow:material(0xf0d27b),laneBlue:material(0x8bb8e8),white:material(0xfffdf5)};
  const root=new THREE.Group();scene.add(root);
- const base=new THREE.Mesh(new THREE.BoxGeometry(15.15,.42,15.15),wood);base.position.y=-.12;root.add(base);
+ const base=new THREE.Mesh(new THREE.BoxGeometry(15.15,.42,15.15),wood);base.position.y=-.12;base.receiveShadow=true;base.castShadow=true;root.add(base);
  const tileGeo=new THREE.BoxGeometry(.965,.12,.965);
  for(let r=0;r<15;r++)for(let c=0;c<15;c++){
   let m=ivory[(r+c)%2];
@@ -1303,13 +1319,13 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   else if(c===7&&r>=9&&r<=13)m=colors.laneBlue;
   else if(r===7&&c>=1&&c<=5)m=colors.laneRed;
   else if((r>=6&&r<=8)||(c>=6&&c<=8))m=colors.white;
-  const tile=new THREE.Mesh(tileGeo,m);tile.position.set(c-7,.17,r-7);root.add(tile);
+  const tile=new THREE.Mesh(tileGeo,m);tile.position.set(c-7,.17,r-7);tile.castShadow=true;tile.receiveShadow=true;root.add(tile);
  }
  [{x:-.5,z:-.5,c:0xc9273d},{x:.5,z:-.5,c:0x159653},{x:-.5,z:.5,c:0x2879c9},{x:.5,z:.5,c:0xe2ad27}].forEach(p=>{
   const q=new THREE.Mesh(new THREE.BoxGeometry(1.48,.16,1.48),material(p.c,.38));q.position.set(p.x,.29,p.z);root.add(q);
  });
  const trim=new THREE.Mesh(new THREE.BoxGeometry(15.25,.1,15.25),material(0xf1cf79,.3,.35));trim.position.y=-.31;root.add(trim);
- const resize=()=>{const w=Math.max(1,board.clientWidth),h=Math.max(1,board.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.render(scene,camera);};
+ const resize=()=>{const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);renderer.render(scene,camera);};
  const observer=new ResizeObserver(resize);observer.observe(board);resize();
  window.addEventListener('pagehide',()=>{observer.disconnect();renderer.dispose();});
 })();
