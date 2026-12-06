@@ -5,141 +5,615 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SUPER LUDO PRO</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101827;color:white;font-family:Arial;text-align:center}
-header{padding:14px;background:#17243a}
-h1{margin:0;color:#ffd45a;font-size:25px;letter-spacing:2px}
-.sub{font-size:11px;color:#bdc9d8}
+header,.status,.score{display:none!important}
+
 button{cursor:pointer;touch-action:manipulation}
-.toolbar{padding:10px}
-.toolbar button,.new{border:0;border-radius:9px;padding:10px 14px;margin:3px;background:#293d59;color:white;font-weight:bold}
+.toolbar{padding:12px}
+.toolbar button,.new{
+border:0;border-radius:12px;padding:12px 15px;
+margin:3px;background:#293d59;color:white;font-weight:bold
+}
 .toolbar .active,.new{background:#ffd45a;color:#17243a}
-.status{color:#ffe08a;font-weight:bold;margin:9px}
-.score{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
-.score span{padding:7px;border-radius:7px;font-size:11px;font-weight:bold}
-.board{width:min(96vw,560px);aspect-ratio:1;margin:8px auto;background:#f4f0df;border:5px solid #c9a85b;border-radius:9px;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);position:relative;overflow:hidden}
-.yard{z-index:1;margin:2px;border:2px solid white;border-radius:8px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:5px;padding:8px}
+
+.board{
+width:min(96vw,560px);aspect-ratio:1;margin:8px auto;
+background:#f4f0df;border:5px solid #c9a85b;
+border-radius:12px;display:grid;
+grid-template-columns:repeat(15,1fr);
+grid-template-rows:repeat(15,1fr);
+position:relative;overflow:hidden
+}
+
+.yard{
+z-index:1;margin:2px;border:2px solid white;
+border-radius:8px;display:grid;
+grid-template-columns:1fr 1fr;
+grid-template-rows:1fr 1fr;
+gap:5px;padding:8px
+}
+
 .red.yard{background:#df4545;grid-area:1/1/span 6/span 6}
 .green.yard{background:#249b57;grid-area:1/10/span 6/span 6}
 .yellow.yard{background:#d7a923;grid-area:10/10/span 6/span 6}
 .blue.yard{background:#347ac3;grid-area:10/1/span 6/span 6}
-.base{background:#fff;border:2px solid #333;border-radius:12px;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;box-shadow:inset 0 0 5px #999}
-.sq{border:1px solid #c8c6bc;background:white;display:flex;align-items:center;justify-content:center;position:relative;min-width:0;min-height:0}
+
+/* ACTIVE PLAYER BLINK */
+.yard.active-turn{
+animation:turnBlink .7s infinite alternate;
+border:4px solid white;
+z-index:3
+}
+
+@keyframes turnBlink{
+from{
+filter:brightness(1);
+box-shadow:0 0 5px white
+}
+to{
+filter:brightness(1.7);
+box-shadow:0 0 22px white,0 0 35px currentColor
+}
+}
+
+.base{
+background:#fff;border:2px solid #333;
+border-radius:12px;display:flex;
+align-items:center;justify-content:center;
+min-width:0;min-height:0;
+box-shadow:inset 0 0 5px #999
+}
+
+.sq{
+border:1px solid #c8c6bc;background:white;
+display:flex;align-items:center;
+justify-content:center;position:relative;
+min-width:0;min-height:0
+}
+
 .sq.safe:after{content:"★";color:#c59b20;font-size:12px}
-.sq.red{background:#f4a1a1}.sq.green{background:#a6dfb8}.sq.yellow{background:#f5dfa0}.sq.blue{background:#a5c8eb}
-.sq.start.red{background:#df4545}.sq.start.green{background:#249b57}.sq.start.yellow{background:#d7a923}.sq.start.blue{background:#347ac3}
-.lane-red{background:#f4b0b0}.lane-green{background:#a9e4bd}.lane-yellow{background:#f5e3a9}.lane-blue{background:#a9cbed}
-.center{grid-area:7/7/span 3/span 3;background:conic-gradient(#df4545 0 25%,#249b57 0 50%,#d7a923 0 75%,#347ac3 0);border:2px solid white;z-index:2;display:flex;align-items:center;justify-content:center;font-size:clamp(10px,2.5vw,17px);font-weight:bold;text-shadow:0 1px 3px #333}
-.token{width:100%;height:100%;padding:0;border:0;background:transparent;position:relative;z-index:5;display:flex;align-items:center;justify-content:center;overflow:visible}
-.person{position:relative;width:90%;height:96%;min-width:10px;min-height:10px;filter:drop-shadow(0 2px 2px #0008);transform-origin:50% 90%}
-.head{position:absolute;top:2%;left:23%;width:54%;height:36%;border-radius:48% 48% 43% 43%;background:linear-gradient(145deg,#ffe5c6,#d99461);border:1px solid #925b3e;z-index:4;box-shadow:inset -3px -3px 4px #9b593b66}
-.hair{position:absolute;top:-5%;left:12%;width:76%;height:32%;border-radius:60% 60% 25% 25%;background:#38231b;z-index:5}
-.eyes{position:absolute;top:44%;left:20%;width:60%;display:flex;justify-content:space-around}
+.sq.red{background:#f4a1a1}
+.sq.green{background:#a6dfb8}
+.sq.yellow{background:#f5dfa0}
+.sq.blue{background:#a5c8eb}
+
+.sq.start.red{background:#df4545}
+.sq.start.green{background:#249b57}
+.sq.start.yellow{background:#d7a923}
+.sq.start.blue{background:#347ac3}
+
+.lane-red{background:#f4b0b0}
+.lane-green{background:#a9e4bd}
+.lane-yellow{background:#f5e3a9}
+.lane-blue{background:#a9cbed}
+
+.center{
+grid-area:7/7/span 3/span 3;
+background:conic-gradient(#df4545 0 25%,#249b57 0 50%,#d7a923 0 75%,#347ac3 0);
+border:2px solid white;z-index:2;
+display:flex;align-items:center;justify-content:center;
+font-size:clamp(10px,2.5vw,17px);
+font-weight:bold;text-shadow:0 1px 3px #333
+}
+
+.token{
+width:100%;height:100%;padding:0;
+border:0;background:transparent;
+position:relative;z-index:5;
+display:flex;align-items:center;
+justify-content:center;overflow:visible
+}
+
+.person{
+position:relative;width:90%;height:96%;
+min-width:10px;min-height:10px;
+filter:drop-shadow(0 2px 2px #0008);
+transform-origin:50% 90%
+}
+
+.head{
+position:absolute;top:2%;left:23%;
+width:54%;height:36%;
+border-radius:48% 48% 43% 43%;
+background:linear-gradient(145deg,#ffe5c6,#d99461);
+border:1px solid #925b3e;z-index:4
+}
+
+.hair{
+position:absolute;top:-5%;left:12%;
+width:76%;height:32%;
+border-radius:60% 60% 25% 25%;
+background:#38231b;z-index:5
+}
+
+.eyes{
+position:absolute;top:44%;left:20%;
+width:60%;display:flex;justify-content:space-around
+}
 .eyes i{width:3px;height:5px;border-radius:50%;background:#171717}
-.smile{position:absolute;top:68%;left:37%;width:26%;height:12%;border-bottom:2px solid #873f35;border-radius:50%}
-.hat{position:absolute;top:-12%;left:20%;width:60%;height:15%;border-radius:50% 50% 10% 10%;background:var(--color);z-index:6;border:1px solid #fff8}
-.torso{position:absolute;top:36%;left:27%;width:46%;height:34%;border-radius:35% 35% 25% 25%;border:1px solid #ffffff88;background:linear-gradient(120deg,var(--light),var(--color));z-index:3;box-shadow:inset -3px -2px 4px #0004,inset 2px 2px 4px #ffffff77}
-.arm{position:absolute;top:39%;width:17%;height:29%;border-radius:15px;background:linear-gradient(90deg,#ffe0b5,#bd8055);z-index:2}
-.arm.left{left:12%;transform:rotate(12deg)}.arm.right{right:12%;transform:rotate(-12deg)}
-.leg{position:absolute;top:66%;width:19%;height:28%;border-radius:8px;background:linear-gradient(90deg,#ffe0b5,#bd8055);z-index:2}
-.leg.left{left:29%}.leg.right{right:29%}
-.shoe{position:absolute;top:88%;width:25%;height:11%;background:linear-gradient(#fff,#b8c1d0);border-radius:50%;z-index:3}
-.shoe.left{left:22%}.shoe.right{right:22%}
+.smile{
+position:absolute;top:68%;left:37%;
+width:26%;height:12%;
+border-bottom:2px solid #873f35;border-radius:50%
+}
+
+.hat{
+position:absolute;top:-12%;left:20%;
+width:60%;height:15%;border-radius:50%;
+background:var(--color);z-index:6
+}
+
+.torso{
+position:absolute;top:36%;left:27%;
+width:46%;height:34%;
+border-radius:35% 35% 25% 25%;
+background:linear-gradient(120deg,var(--light),var(--color));
+z-index:3
+}
+
+.arm{
+position:absolute;top:39%;width:17%;
+height:29%;border-radius:15px;
+background:linear-gradient(90deg,#ffe0b5,#bd8055)
+}
+.arm.left{left:12%}
+.arm.right{right:12%}
+
+.leg{
+position:absolute;top:66%;width:19%;
+height:28%;border-radius:8px;
+background:linear-gradient(90deg,#ffe0b5,#bd8055)
+}
+.leg.left{left:29%}
+.leg.right{right:29%}
+
+.shoe{
+position:absolute;top:88%;width:25%;
+height:11%;background:linear-gradient(#fff,#b8c1d0);
+border-radius:50%
+}
+.shoe.left{left:22%}
+.shoe.right{right:22%}
+
 .token.red{--color:#df303c;--light:#ff9999}
 .token.green{--color:#138747;--light:#75f3a2}
 .token.yellow{--color:#d39a05;--light:#fff08a}
 .token.blue{--color:#1766bd;--light:#83caff}
-.token.movable{outline:2px solid #ffdb3d;border-radius:8px;animation:glow .65s infinite alternate}
-@keyframes glow{to{filter:drop-shadow(0 0 5px #ffdb3d)}}
+
+.token.movable{
+outline:2px solid #ffdb3d;
+border-radius:8px;
+animation:glow .65s infinite alternate
+}
+@keyframes glow{
+to{filter:drop-shadow(0 0 5px #ffdb3d)}
+}
+
 .token.walking .person{animation:walk .25s infinite alternate}
-@keyframes walk{to{transform:translateY(-3px) rotate(8deg)}}
+@keyframes walk{
+to{transform:translateY(-3px) rotate(8deg)}
+}
+
 .token.winner .person{animation:celebrate .5s infinite alternate}
-@keyframes celebrate{to{transform:translateY(-8px) rotate(10deg)}}
+@keyframes celebrate{
+to{transform:translateY(-8px) rotate(10deg)}
+}
+
 .dicebox{padding:12px}
-.dice{width:82px;height:82px;margin:8px auto 14px;position:relative;perspective:500px;cursor:pointer}
-.cube{width:68px;height:68px;position:absolute;left:7px;top:4px;transform-style:preserve-3d}
-.face{position:absolute;width:68px;height:68px;border:2px solid #c8ced8;border-radius:12px;background:linear-gradient(145deg,#fff,#e5eaf2);color:#17243a;display:flex;align-items:center;justify-content:center;font-size:43px;font-weight:bold}
-.front{transform:translateZ(34px)}.back{transform:rotateY(180deg) translateZ(34px)}.right{transform:rotateY(90deg) translateZ(34px)}.left{transform:rotateY(-90deg) translateZ(34px)}.top{transform:rotateX(90deg) translateZ(34px)}.bottom{transform:rotateX(-90deg) translateZ(34px)}
+.dice{
+width:82px;height:82px;
+margin:8px auto 14px;
+position:relative;perspective:500px;cursor:pointer
+}
+
+.cube{
+width:68px;height:68px;
+position:absolute;left:7px;top:4px;
+transform-style:preserve-3d
+}
+
+.face{
+position:absolute;width:68px;height:68px;
+border:2px solid #c8ced8;border-radius:12px;
+background:linear-gradient(145deg,#fff,#e5eaf2);
+color:#17243a;display:flex;
+align-items:center;justify-content:center;
+font-size:43px;font-weight:bold
+}
+
+.front{transform:translateZ(34px)}
+.back{transform:rotateY(180deg) translateZ(34px)}
+.right{transform:rotateY(90deg) translateZ(34px)}
+.left{transform:rotateY(-90deg) translateZ(34px)}
+.top{transform:rotateX(90deg) translateZ(34px)}
+.bottom{transform:rotateX(-90deg) translateZ(34px)}
+
 .dice.rolling .cube{animation:tumble 1s}
-@keyframes tumble{50%{transform:rotateX(400deg) rotateY(500deg) translateY(-25px)}100%{transform:rotateX(720deg) rotateY(720deg)}}
+@keyframes tumble{
+50%{transform:rotateX(400deg) rotateY(500deg) translateY(-25px)}
+100%{transform:rotateX(720deg) rotateY(720deg)}
+}
+
 .log{font-size:12px;color:#bdc9d8;margin:9px}
 .new{margin:8px 0 18px}
-@media(max-width:370px){.board{width:98vw}.yard{padding:4px;gap:3px}}
+
+@media(max-width:370px){
+.board{width:98vw}
+.yard{padding:4px;gap:3px}
+}
 </style>
 </head>
+
 <body>
-<header><h1>SUPER LUDO PRO</h1><div class="sub">3D CARTOON HUMAN EDITION</div></header>
+
+<header>
+<h1>SUPER LUDO PRO</h1>
+<div class="sub">3D CARTOON HUMAN EDITION</div>
+</header>
+
 <div class="toolbar">
 <button id="m2" onclick="startGame(2)">2 PLAYERS</button>
 <button id="m3" onclick="startGame(3)">3 PLAYERS</button>
 <button id="m4" class="active" onclick="startGame(4)">4 PLAYERS</button>
 </div>
+
 <div class="status" id="status">RED PLAYER TURN</div>
 <div class="score" id="score"></div>
+
 <div class="board" id="board"></div>
+
 <div class="dicebox">
-<div class="dice" id="dice" onclick="rollDice()"><div class="cube">
-<div class="face front" id="frontFace">⚄</div><div class="face back">⚀</div><div class="face right">⚁</div><div class="face left">⚂</div><div class="face top">⚃</div><div class="face bottom">⚅</div>
-</div></div></div>
+<div class="dice" id="dice" onclick="rollDice()">
+<div class="cube">
+<div class="face front" id="frontFace">⚄</div>
+<div class="face back">⚀</div>
+<div class="face right">⚁</div>
+<div class="face left">⚂</div>
+<div class="face top">⚃</div>
+<div class="face bottom">⚅</div>
+</div>
+</div>
+</div>
+
 <div class="log" id="log">Dice touch karke game shuru karein.</div>
 <button class="new" onclick="startGame(players)">NEW GAME</button>
+
 <script>
-const C=['red','green','yellow','blue'],S=['R','G','Y','B'];
-const TRACK=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
+const C=['red','green','yellow','blue'];
+const S=['R','G','Y','B'];
+
+const TRACK=[
+[6,1],[6,2],[6,3],[6,4],[6,5],
+[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
+[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],
+[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],
+[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],
+[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],
+[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],
+[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]
+];
+
 const START=[0,13,26,39];
-const LANES=[[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]];
-let players=4,turn=0,diceValue=0,busy=false,won=false,tokens=[];
-function initTokens(){tokens=C.map(()=>Array.from({length:4},()=>({step:-1,walking:false})));}
-function characterHTML(){return `<div class="person"><div class="head"><div class="hair"></div><div class="hat"></div><div class="eyes"><i></i><i></i></div><div class="smile"></div></div><div class="arm left"></div><div class="arm right"></div><div class="torso"></div><div class="leg left"></div><div class="leg right"></div><div class="shoe left"></div><div class="shoe right"></div></div>`;}
-function posFor(p,t){if(t.step<0||t.step===57)return null;if(t.step<=51)return TRACK[(START[p]+t.step)%52];return LANES[p][t.step-52]||null;}
-function cellAt(r,c){return [...document.querySelectorAll('.sq')].find(e=>e.dataset.pos===r+'-'+c);}
-function canMove(p,i){let x=tokens[p][i].step;return x===-1?diceValue===6:x+diceValue<=57;}
+
+const LANES=[
+[[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
+[[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
+[[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],
+[[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
+];
+
+let players=4,turn=0,diceValue=0;
+let busy=false,won=false,tokens=[];
+
+function initTokens(){
+tokens=C.map(()=>Array.from({length:4},()=>({step:-1,walking:false})));
+}
+
+function characterHTML(){
+return `<div class="person">
+<div class="head">
+<div class="hair"></div>
+<div class="hat"></div>
+<div class="eyes"><i></i><i></i></div>
+<div class="smile"></div>
+</div>
+<div class="arm left"></div>
+<div class="arm right"></div>
+<div class="torso"></div>
+<div class="leg left"></div>
+<div class="leg right"></div>
+<div class="shoe left"></div>
+<div class="shoe right"></div>
+</div>`;
+}
+
+function posFor(p,t){
+if(t.step<0||t.step===57)return null;
+if(t.step<=51)return TRACK[(START[p]+t.step)%52];
+return LANES[p][t.step-52]||null;
+}
+
+function cellAt(r,c){
+return [...document.querySelectorAll('.sq')]
+.find(e=>e.dataset.pos===r+'-'+c);
+}
+
+function canMove(p,i){
+let x=tokens[p][i].step;
+return x===-1?diceValue===6:x+diceValue<=57;
+}
+
 function buildBoard(){
-let b=document.getElementById('board');b.innerHTML='';let map={};
-TRACK.forEach((p,i)=>{let e=document.createElement('div');e.className='sq';e.style.gridArea=(p[0]+1)+'/'+(p[1]+1);e.dataset.pos=p.join('-');if([0,8,13,21,26,34,39,47].includes(i))e.classList.add('safe');map[p.join('-')]=e;b.appendChild(e);});
-LANES.forEach((lane,p)=>lane.forEach(pos=>{let e=document.createElement('div');e.className='sq lane-'+C[p];e.style.gridArea=(pos[0]+1)+'/'+(pos[1]+1);e.dataset.pos=pos.join('-');b.appendChild(e);}));
-C.forEach((c,p)=>{let y=document.createElement('div');y.className='yard '+c;for(let i=0;i<4;i++){let base=document.createElement('div');base.className='base';base.id='base-'+p+'-'+i;y.appendChild(base);}b.appendChild(y);});
-let center=document.createElement('div');center.className='center';center.textContent='HOME';b.appendChild(center);
-C.forEach((c,p)=>map[TRACK[START[p]].join('-')].classList.add('start',c));
+let b=document.getElementById('board');
+b.innerHTML='';
+let map={};
+
+TRACK.forEach((p,i)=>{
+let e=document.createElement('div');
+e.className='sq';
+e.style.gridArea=(p[0]+1)+'/'+(p[1]+1);
+e.dataset.pos=p.join('-');
+if([0,8,13,21,26,34,39,47].includes(i))
+e.classList.add('safe');
+map[p.join('-')]=e;
+b.appendChild(e);
+});
+
+LANES.forEach((lane,p)=>lane.forEach(pos=>{
+let e=document.createElement('div');
+e.className='sq lane-'+C[p];
+e.style.gridArea=(pos[0]+1)+'/'+(pos[1]+1);
+e.dataset.pos=pos.join('-');
+b.appendChild(e);
+}));
+
+C.forEach((c,p)=>{
+let y=document.createElement('div');
+y.className='yard '+c;
+for(let i=0;i<4;i++){
+let base=document.createElement('div');
+base.className='base';
+base.id='base-'+p+'-'+i;
+y.appendChild(base);
+}
+b.appendChild(y);
+});
+
+let center=document.createElement('div');
+center.className='center';
+center.textContent='HOME';
+b.appendChild(center);
+
+C.forEach((c,p)=>{
+map[TRACK[START[p]].join('-')].classList.add('start',c);
+});
+
 render();
 }
+
 function render(){
+
 document.querySelectorAll('.token').forEach(e=>e.remove());
+
+/* ACTIVE COLOR BLINK */
+document.querySelectorAll('.yard').forEach(y=>{
+y.classList.remove('active-turn');
+});
+
+let activeYard=document.querySelector('.yard.'+C[turn]);
+if(activeYard && turn<players){
+activeYard.classList.add('active-turn');
+}
+
 tokens.forEach((arr,p)=>arr.forEach((t,i)=>{
-let pos=posFor(p,t),host=pos?cellAt(...pos):document.getElementById('base-'+p+'-'+i);
+
+let pos=posFor(p,t);
+let host=pos?cellAt(...pos):document.getElementById('base-'+p+'-'+i);
+
 if(!host||t.step===57)return;
-let btn=document.createElement('button');btn.className='token '+C[p];btn.innerHTML=characterHTML();
+
+let btn=document.createElement('button');
+btn.className='token '+C[p];
+btn.innerHTML=characterHTML();
+
 btn.disabled=p!==turn||!diceValue||!canMove(p,i)||busy;
+
 if(!btn.disabled)btn.classList.add('movable');
 if(t.walking)btn.classList.add('walking');
-btn.onclick=()=>moveToken(p,i);host.appendChild(btn);
+
+btn.onclick=()=>moveToken(p,i);
+host.appendChild(btn);
+
 }));
-document.getElementById('status').textContent=C[turn].toUpperCase()+' PLAYER TURN';
-document.getElementById('score').innerHTML=tokens.slice(0,players).map((a,p)=>`<span style="background:${C[p]}">${S[p]}: ${a.filter(t=>t.step===57).length}/4 HOME</span>`).join('');
+
+document.getElementById('status').textContent=
+C[turn].toUpperCase()+' PLAYER TURN';
+
+document.getElementById('score').innerHTML=
+tokens.slice(0,players).map((a,p)=>
+`<span style="background:${C[p]}">${S[p]}: ${a.filter(t=>t.step===57).length}/4 HOME</span>`
+).join('');
+
 }
+
 function rollDice(){
-if(busy||won||diceValue)return;busy=true;
-let d=document.getElementById('dice'),f=document.getElementById('frontFace');d.classList.remove('rolling');void d.offsetWidth;d.classList.add('rolling');
-let n=0,spin=setInterval(()=>{f.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][1+Math.floor(Math.random()*6)];if(++n>=15){clearInterval(spin);diceValue=1+Math.floor(Math.random()*6);f.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][diceValue];setTimeout(()=>{d.classList.remove('rolling');busy=false;document.getElementById('log').textContent=C[turn].toUpperCase()+' rolled '+diceValue+'. Highlighted character ko touch karein.';render();if(!tokens[turn].some((t,i)=>canMove(turn,i))){document.getElementById('log').textContent='Valid move nahi hai. Turn skip.';setTimeout(nextTurn,900);}},1000);}},70);
+
+if(busy||won||diceValue)return;
+
+busy=true;
+
+let d=document.getElementById('dice');
+let f=document.getElementById('frontFace');
+
+d.classList.remove('rolling');
+void d.offsetWidth;
+d.classList.add('rolling');
+
+let n=0;
+
+let spin=setInterval(()=>{
+
+f.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅']
+[1+Math.floor(Math.random()*6)];
+
+if(++n>=15){
+
+clearInterval(spin);
+
+diceValue=1+Math.floor(Math.random()*6);
+
+f.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][diceValue];
+
+setTimeout(()=>{
+
+d.classList.remove('rolling');
+busy=false;
+
+document.getElementById('log').textContent=
+C[turn].toUpperCase()+' rolled '+diceValue+
+'. Highlighted character ko touch karein.';
+
+render();
+
+if(!tokens[turn].some((t,i)=>canMove(turn,i))){
+document.getElementById('log').textContent=
+'Valid move nahi hai. Turn skip.';
+setTimeout(nextTurn,900);
 }
+
+},1000);
+
+}
+
+},70);
+
+}
+
 function moveToken(p,i){
+
 if(busy||p!==turn||!diceValue||!canMove(p,i))return;
-busy=true;let t=tokens[p][i],roll=diceValue;t.walking=true;
-if(t.step===-1){t.step=0;render();finishMove(p,roll,i);return;}
-let count=0,timer=setInterval(()=>{t.step++;count++;render();if(count>=roll){clearInterval(timer);finishMove(p,roll,i);}},250);
+
+busy=true;
+
+let t=tokens[p][i];
+let roll=diceValue;
+
+t.walking=true;
+
+if(t.step===-1){
+t.step=0;
+render();
+finishMove(p,roll,i);
+return;
 }
+
+let count=0;
+
+let timer=setInterval(()=>{
+
+t.step++;
+count++;
+render();
+
+if(count>=roll){
+clearInterval(timer);
+finishMove(p,roll,i);
+}
+
+},250);
+
+}
+
 function finishMove(p,roll,i){
-let t=tokens[p][i];t.walking=false;
-if(t.step<=51){let absolute=(START[p]+t.step)%52,safe=[0,8,13,21,26,34,39,47];if(!safe.includes(absolute)){tokens.forEach((arr,op)=>{if(op!==p)arr.forEach(enemy=>{if(enemy.step>=0&&enemy.step<=51&&(START[op]+enemy.step)%52===absolute)enemy.step=-1;});});}}
-diceValue=0;busy=false;
-if(tokens[p].every(x=>x.step===57)){won=true;document.getElementById('log').textContent=C[p].toUpperCase()+' PLAYER WINS!';render();return;}
-document.getElementById('log').textContent=roll===6?'6 aaya! Extra turn.':'Character moved.';
-if(roll!==6)nextTurn();else render();
+
+let t=tokens[p][i];
+t.walking=false;
+
+if(t.step<=51){
+
+let absolute=(START[p]+t.step)%52;
+let safe=[0,8,13,21,26,34,39,47];
+
+if(!safe.includes(absolute)){
+
+tokens.forEach((arr,op)=>{
+
+if(op!==p){
+
+arr.forEach(enemy=>{
+
+if(enemy.step>=0&&enemy.step<=51&&
+(START[op]+enemy.step)%52===absolute){
+enemy.step=-1;
 }
-function nextTurn(){diceValue=0;busy=false;turn=(turn+1)%players;render();}
-function startGame(n){players=n;turn=0;diceValue=0;busy=false;won=false;initTokens();document.querySelectorAll('.toolbar button').forEach(b=>b.classList.remove('active'));document.getElementById('m'+n).classList.add('active');document.getElementById('frontFace').textContent='⚄';document.getElementById('log').textContent='New '+n+' player game. Dice ko touch karein.';buildBoard();}
+
+});
+
+}
+
+});
+
+}
+
+}
+
+diceValue=0;
+busy=false;
+
+if(tokens[p].every(x=>x.step===57)){
+won=true;
+document.getElementById('log').textContent=
+C[p].toUpperCase()+' PLAYER WINS!';
+render();
+return;
+}
+
+document.getElementById('log').textContent=
+roll===6?'6 aaya! Extra turn.':'Character moved.';
+
+if(roll!==6)nextTurn();
+else render();
+
+}
+
+function nextTurn(){
+
+diceValue=0;
+busy=false;
+turn=(turn+1)%players;
+render();
+
+}
+
+function startGame(n){
+
+players=n;
+turn=0;
+diceValue=0;
+busy=false;
+won=false;
+
+initTokens();
+
+document.querySelectorAll('.toolbar button')
+.forEach(b=>b.classList.remove('active'));
+
+document.getElementById('m'+n).classList.add('active');
+
+document.getElementById('frontFace').textContent='⚄';
+
+document.getElementById('log').textContent=
+'New '+n+' player game. Dice ko touch karein.';
+
+buildBoard();
+
+}
+
 startGame(4);
+
 </script>
 </body>
 </html>
