@@ -426,9 +426,31 @@ function cellAt(r,c){
  .find(e=>e.dataset.pos===r+'-'+c);
 }
 
+function blockedAt(p,absolute){
+ let count=0;
+ tokens.forEach((arr,op)=>{
+  if(op===p)return;
+  arr.forEach(enemy=>{
+   if(enemy.step>=0&&enemy.step<=51&&
+   (START[op]+enemy.step)%52===absolute)count++;
+  });
+ });
+ return count>=2;
+}
+
 function canMove(p,i){
  let x=tokens[p][i].step;
- return x===-1?diceValue===6:x+diceValue<=57;
+ if(x===-1){
+  return diceValue===6&&!blockedAt(p,START[p]);
+ }
+ if(x+diceValue>57)return false;
+
+ // Opponent ke do tokens ka block cross ya enter nahi kar sakte.
+ for(let step=x+1;step<=Math.min(x+diceValue,51);step++){
+  let absolute=(START[p]+step)%52;
+  if(blockedAt(p,absolute))return false;
+ }
+ return true;
 }
 
 function buildBoard(){
@@ -547,6 +569,8 @@ function rollDice(){
    if(diceValue===6){
     sixCount[turn]++;
     playSound('six');
+   }else{
+    sixCount[turn]=0;
    }
 
    showDice(diceValue);
@@ -555,6 +579,15 @@ function rollDice(){
     d.classList.remove('rolling');
     d.classList.add('land');
     busy=false;
+
+    if(diceValue===6&&sixCount[turn]>=3){
+     document.getElementById('log').textContent=
+     'Teen baar lagatar 6! Turn cancel ho gaya.';
+     sixCount[turn]=0;
+     diceValue=0;
+     setTimeout(nextTurn,650);
+     return;
+    }
 
     document.getElementById('log').textContent=
     C[turn].toUpperCase()+' rolled '+diceValue+
@@ -612,15 +645,20 @@ function finishMove(p,roll,i){
   let safe=[0,8,13,21,26,34,39,47];
 
   if(!safe.includes(absolute)){
+   let enemies=[];
    tokens.forEach((arr,op)=>{
     if(op!==p)arr.forEach(enemy=>{
      if(enemy.step>=0&&enemy.step<=51&&
      (START[op]+enemy.step)%52===absolute){
-      enemy.step=-1;
-      captured=true;
+      enemies.push(enemy);
      }
     });
    });
+   // Single enemy token capture hota hai; pair block ko capture nahi kar sakte.
+   if(enemies.length===1){
+    enemies[0].step=-1;
+    captured=true;
+   }
   }
  }
 
@@ -647,6 +685,7 @@ function finishMove(p,roll,i){
 }
 
 function nextTurn(){
+ sixCount[turn]=0;
  diceValue=0;
  busy=false;
  turn=(turn+1)%players;
