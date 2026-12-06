@@ -118,7 +118,7 @@ body.mode-online .toolbar,body.mode-online .audio-controls{display:none!importan
 .online-panel button.secondary{background:#45617e;color:white}
 .online-status{font-size:12px;color:#ffd45a;margin-top:10px;min-height:18px}
 .online-panel .hint{font-size:11px;color:#aebed0}
-.online-panel button:disabled{opacity:.55}
+.online-panel button:disabled{opacity:.55}.online-chat{margin-top:14px;padding:12px;border:1px solid #6685a5;border-radius:14px;background:#10213a}.chat-heading{font-weight:900;color:#ffe18a;margin-bottom:8px}.chat-messages{height:160px;overflow-y:auto;background:#0a1729;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:7px}.chat-message{padding:7px 9px;border-radius:9px;background:#263d5b;color:#fff;text-align:left;font-size:12px;overflow-wrap:anywhere}.chat-message b{color:#ffe18a;margin-right:5px}.chat-compose{margin-top:8px}.chat-voice-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:9px}.chat-voice-row button{padding:10px 12px}#voiceStatus{font-size:11px;color:#ffe18a}#voiceAudioContainer audio{display:none}
 
 .toolbar{padding:14px 5px}
 .toolbar button,.new,.audio-btn{
@@ -419,7 +419,15 @@ button{cursor:pointer;touch-action:manipulation}
   <button id="startOnlineBtn" class="secondary" onclick="startOnlineGame()" style="display:none">START ONLINE GAME</button>
  </div>
  <div class="online-status" id="onlineStatus">Online setup pending — offline game ready.</div>
- <p class="hint">Room banayein ya join karein. Host kam se kam 2 players ke baad game start kar sakta hai.</p>
+ <p class="hint">Room banayein ya join karein. Host kam se kam 2 players ke baad game start kar sakta hai.</p> 
+ <section id="onlineChatPanel" class="online-chat" style="display:none">
+  <div class="chat-heading">💬 ROOM CHAT</div>
+  <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+  <div class="online-row chat-compose"><input id="chatInput" maxlength="300" placeholder="Message likhein..." autocomplete="off"><button onclick="sendRoomMessage()">SEND</button></div>
+  <div class="chat-voice-row"><button id="voiceJoinBtn" onclick="toggleVoiceChat()">🎙️ JOIN VOICE</button><button id="voiceMuteBtn" class="secondary" onclick="toggleVoiceMute()" disabled>MIC MUTED</button><span id="voiceStatus">Voice chat off</span></div>
+  <div id="voiceAudioContainer"></div>
+  <p class="hint">Voice ke liye microphone permission dein. Apni personal details share na karein.</p>
+ </section>
 </section>
 
 <div class="status" id="status"></div>
@@ -1033,7 +1041,7 @@ showDice(5);
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getDatabase, ref, get, set, update, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+import { getDatabase, ref, get, set, update, onValue, push, onChildAdded, query, limitToLast } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
 const firebaseConfig = {
  apiKey: "AIzaSyD8sa3ar81mFMzCwEWrgtfUYJbdbne5i_M",
@@ -1091,7 +1099,7 @@ function watchRoom(code){
   const room=snapshot.val();
   const members=Object.values(room.players||{});
   const names=members.map(p=>p.name).join(', ');
-  onlineSeatMap={}; members.forEach(p=>{onlineSeatMap[p.uid]=p.seat;});
+  onlineSeatMap={}; members.forEach(p=>{onlineSeatMap[p.uid]=p.seat;if(voiceEnabled)connectVoicePeer(p.uid);});
   if(auth.currentUser && room.players && room.players[auth.currentUser.uid]){
    onlineMode=true; onlineSeat=room.players[auth.currentUser.uid].seat;
   }
@@ -1235,7 +1243,19 @@ window.startOnlineGame = async function(){
  }catch(error){onlineMessage(error.message||'Game start nahi hua.');}
 };
 
-onlineMessage('Firebase ready. Room create/join karke players ka wait karein.');
+
+let chatListener=null,voiceEnabled=false,voiceMuted=true,localAudioStream=null;
+const voicePeers=new Map(),voiceListeners=[];
+function chatStatus(t){const e=document.getElementById('voiceStatus');if(e)e.textContent=t;}
+function attachRoomChat(code){const panel=document.getElementById('onlineChatPanel');panel.style.display='block';if(chatListener)chatListener();const list=document.getElementById('chatMessages');list.innerHTML='';chatListener=onChildAdded(query(ref(database,'rooms/'+code+'/messages'),limitToLast(60)),snap=>{const m=snap.val();if(!m||typeof m.text!=='string')return;const row=document.createElement('div');row.className='chat-message';const who=document.createElement('b');who.textContent=(m.name||'Player')+':';const body=document.createElement('span');body.textContent=m.text.slice(0,300);row.append(who,body);list.appendChild(row);list.scrollTop=list.scrollHeight;});}
+window.sendRoomMessage=async function(){const input=document.getElementById('chatInput');const message=(input.value||'').trim().slice(0,300);if(!message||!activeRoomCode||!auth.currentUser)return;input.value='';try{await set(push(ref(database,'rooms/'+activeRoomCode+'/messages')),{uid:auth.currentUser.uid,name:(document.getElementById('playerName').value||'Player').slice(0,16),text:message,createdAt:Date.now()});}catch(e){onlineMessage('Message send nahi hua: '+(e.message||'connection error'));}};
+document.getElementById('chatInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')window.sendRoomMessage();});
+function stopVoice(){voiceEnabled=false;voicePeers.forEach(pc=>pc.close());voicePeers.clear();voiceListeners.splice(0).forEach(fn=>{try{fn();}catch(e){}});localAudioStream?.getTracks().forEach(t=>t.stop());localAudioStream=null;document.getElementById('voiceJoinBtn').textContent='🎙️ JOIN VOICE';document.getElementById('voiceMuteBtn').disabled=true;document.getElementById('voiceMuteBtn').textContent='MIC MUTED';chatStatus('Voice chat off');}
+async function connectVoicePeer(peerUid){if(!voiceEnabled||!auth.currentUser||peerUid===auth.currentUser.uid||voicePeers.has(peerUid))return;const me=auth.currentUser.uid, pair=[me,peerUid].sort().join('_'), pairRef=ref(database,'rooms/'+activeRoomCode+'/voice/'+pair), offerer=me<peerUid;const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});voicePeers.set(peerUid,pc);localAudioStream.getTracks().forEach(t=>pc.addTrack(t,localAudioStream));pc.ontrack=e=>{let a=document.getElementById('voice-audio-'+peerUid);if(!a){a=document.createElement('audio');a.id='voice-audio-'+peerUid;a.autoplay=true;a.playsInline=true;document.getElementById('voiceAudioContainer').appendChild(a);}a.srcObject=e.streams[0];a.play().catch(()=>{});};pc.onicecandidate=e=>{if(e.candidate)push(ref(database,'rooms/'+activeRoomCode+'/voiceCandidates/'+pair+'/'+me),e.candidate.toJSON()).catch(console.warn);};voiceListeners.push(onChildAdded(query(ref(database,'rooms/'+activeRoomCode+'/voiceCandidates/'+pair+'/'+peerUid),limitToLast(50)),s=>{if(s.val())pc.addIceCandidate(new RTCIceCandidate(s.val())).catch(()=>{});}));voiceListeners.push(onValue(pairRef,async s=>{const v=s.val()||{};try{if(offerer&&!v.offer){const o=await pc.createOffer();await pc.setLocalDescription(o);await update(pairRef,{offer:{type:o.type,sdp:o.sdp}});}else if(!offerer&&v.offer&&!pc.currentRemoteDescription){await pc.setRemoteDescription(new RTCSessionDescription(v.offer));const a=await pc.createAnswer();await pc.setLocalDescription(a);await update(pairRef,{answer:{type:a.type,sdp:a.sdp}});}else if(offerer&&v.answer&&!pc.currentRemoteDescription){await pc.setRemoteDescription(new RTCSessionDescription(v.answer));}}catch(err){console.warn('Voice signaling',err);}}));}
+async function startVoice(){if(!activeRoomCode||!auth.currentUser){chatStatus('Pehle room join karein.');return;}if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){chatStatus('Is WebView/browser mein voice support available nahi.');return;}try{localAudioStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});voiceEnabled=true;voiceMuted=false;document.getElementById('voiceJoinBtn').textContent='🔴 LEAVE VOICE';document.getElementById('voiceMuteBtn').disabled=false;document.getElementById('voiceMuteBtn').textContent='🎙️ MUTE MIC';const s=await get(ref(database,'rooms/'+activeRoomCode+'/players'));for(const uid of Object.keys(s.val()||{}))await connectVoicePeer(uid);chatStatus('Mic live • voice connecting');}catch(e){chatStatus(e.name==='NotAllowedError'?'Microphone permission denied. App/browser settings mein allow karein.':'Voice start error: '+(e.message||'unknown'));stopVoice();}}
+window.toggleVoiceChat=async function(){if(voiceEnabled){stopVoice();return;}await startVoice();};
+window.toggleVoiceMute=function(){if(!localAudioStream)return;voiceMuted=!voiceMuted;localAudioStream.getAudioTracks().forEach(t=>t.enabled=!voiceMuted);document.getElementById('voiceMuteBtn').textContent=voiceMuted?'MIC MUTED':'🎙️ MUTE MIC';chatStatus(voiceMuted?'Microphone muted':'Microphone live');};
+\nonlineMessage('Firebase ready. Room create/join karke players ka wait karein.');
 </script>
 
 
