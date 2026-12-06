@@ -109,6 +109,8 @@ button{cursor:pointer;touch-action:manipulation}
  overflow:visible
 }
 .base .token{position:relative;width:90%;height:90%}
+.three-human-canvas{position:relative;width:100%;height:100%;min-width:10px;min-height:10px;overflow:visible;pointer-events:none}
+.three-human-canvas canvas{display:block;width:100%;height:100%}
 .person{position:relative;width:94%;height:98%;min-width:10px;min-height:10px;filter:drop-shadow(0 4px 3px #000a);transform-origin:50% 90%;overflow:visible;transform:translateZ(8px);perspective:260px;transform-style:preserve-3d}
 .person:after{content:'';position:absolute;left:20%;bottom:-2%;width:60%;height:9%;background:radial-gradient(ellipse,#0007,transparent 72%);border-radius:50%;z-index:0}
 
@@ -601,7 +603,9 @@ function render(){
 
   let btn=document.createElement('button');
   btn.className='token '+C[p];
-  btn.innerHTML=characterHTML();
+  btn.dataset.player=p;
+  btn.dataset.token=i;
+  btn.innerHTML=(p===0&&i===0)?'<div class="three-human-canvas" aria-label="3D red player character"></div>':characterHTML();
   btn.disabled=p!==turn||!diceValue||!canMove(p,i)||busy;
 
   if(!btn.disabled)btn.classList.add('movable');
@@ -1058,5 +1062,119 @@ window.startOnlineGame = async function(){
 
 onlineMessage('Firebase ready. Room create/join karke players ka wait karein.');
 </script>
+
+<!-- Lightweight Three.js proof-of-concept: one animated 3D red player token -->
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const mount=document.createElement('div');
+mount.style.cssText='position:fixed;left:-10000px;top:0;width:1px;height:1px;pointer-events:none';
+document.body.appendChild(mount);
+
+let renderer;
+try{
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+ renderer.setClearColor(0x000000,0);
+ renderer.outputColorSpace=THREE.SRGBColorSpace;
+}catch(error){
+ console.warn('Three.js WebGL unavailable; CSS character remains visible.',error);
+}
+
+if(renderer){
+ const scene=new THREE.Scene();
+ const camera=new THREE.PerspectiveCamera(32,1,.1,30);
+ camera.position.set(0,0,7.2);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x9b6c48,2.1));
+ const key=new THREE.DirectionalLight(0xffffff,2.2);
+ key.position.set(-3,5,6);scene.add(key);
+ const fill=new THREE.DirectionalLight(0xffb6a0,.8);
+ fill.position.set(4,1,3);scene.add(fill);
+
+ const red=new THREE.MeshStandardMaterial({color:0xe63243,roughness:.36,metalness:.02});
+ const skin=new THREE.MeshStandardMaterial({color:0xf0bd91,roughness:.72});
+ const hair=new THREE.MeshStandardMaterial({color:0x38251e,roughness:.9});
+ const dark=new THREE.MeshStandardMaterial({color:0x241b19,roughness:.5});
+ const white=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.35});
+ const gold=new THREE.MeshStandardMaterial({color:0xf2c66d,roughness:.4});
+ const shoeMat=new THREE.MeshStandardMaterial({color:0xf1f4fa,roughness:.35});
+
+ const person=new THREE.Group();scene.add(person);
+ function sphere(parent,mat,pos,scale){
+  const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),mat);
+  mesh.position.set(...pos);mesh.scale.set(...scale);parent.add(mesh);return mesh;
+ }
+ function capsule(parent,mat,r,len,pos){
+  const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,3,8),mat);
+  mesh.position.set(...pos);parent.add(mesh);return mesh;
+ }
+ // Head and hair
+ sphere(person,skin,[0,1.23,0],[.48,.53,.39]);
+ sphere(person,hair,[0,1.55,-.015],[.49,.29,.4]);
+ // Ears
+ sphere(person,skin,[-.46,1.22,0],[.13,.18,.12]);
+ sphere(person,skin,[.46,1.22,0],[.13,.18,.12]);
+ // Eyes, nose and smile
+ sphere(person,dark,[-.17,1.28,.355],[.045,.075,.035]);
+ sphere(person,dark,[.17,1.28,.355],[.045,.075,.035]);
+ sphere(person,skin,[0,1.16,.39],[.065,.09,.055]);
+ const smile=new THREE.Mesh(new THREE.TorusGeometry(.12,.018,5,16,Math.PI),dark);
+ smile.position.set(0,1.08,.37);smile.rotation.z=Math.PI;person.add(smile);
+ // Neck and bright shirt torso
+ capsule(person,skin,.12,.12,[0,.78,0]);
+ const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.48,4,12),red);
+ torso.position.set(0,.35,0);torso.scale.set(1,.9,.72);person.add(torso);
+ // Shirt buttons
+ sphere(person,gold,[0,.48,.25],[.035,.035,.025]);
+ sphere(person,gold,[0,.29,.25],[.035,.035,.025]);
+ // Swing pivots for arms and legs
+ const arms=[],legs=[];
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.36,.58,0);person.add(arm);
+  capsule(arm,skin,.105,.38,[0,-.23,0]);
+  sphere(arm,skin,[0,-.46,.01],[.12,.13,.12]);
+  arms.push(arm);
+  const leg=new THREE.Group();leg.position.set(side*.17,-.02,0);person.add(leg);
+  capsule(leg,skin,.115,.38,[0,-.22,0]);
+  sphere(leg,shoeMat,[0,-.46,.12],[.19,.12,.28]);
+  legs.push(leg);
+ }
+ // Slightly tilted red cap
+ const cap=sphere(person,red,[0,1.72,0],[.37,.12,.34]);
+ cap.position.y=1.67;
+ const shadow=new THREE.Mesh(new THREE.CircleGeometry(.55,24),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.16}));
+ shadow.rotation.x=0;shadow.position.set(0,-.57,-.1);person.add(shadow);
+
+ let attached=null,lastWidth=0,lastHeight=0,lastFrame=0;
+ const canvas=renderer.domElement;
+ canvas.style.cssText='width:100%;height:100%;display:block;pointer-events:none';
+ function animate(now){
+  requestAnimationFrame(animate);
+  const host=document.querySelector('.token[data-player="0"][data-token="0"] .three-human-canvas');
+  if(host&&canvas.parentElement!==host)host.appendChild(canvas);
+  if(!host||!canvas.parentElement)return;
+  const w=Math.max(16,Math.round(host.clientWidth));
+  const h=Math.max(16,Math.round(host.clientHeight));
+  if(w!==lastWidth||h!==lastHeight){
+   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+   lastWidth=w;lastHeight=h;
+  }
+  if(now-lastFrame<40)return;
+  lastFrame=now;
+  const walking=!!host.closest('.token')?.classList.contains('walking');
+  const speed=walking?now*.012:now*.002;
+  const swing=walking?.68:.07;
+  arms[0].rotation.z=Math.sin(speed)*swing;
+  arms[1].rotation.z=-Math.sin(speed)*swing;
+  legs[0].rotation.z=-Math.sin(speed)*swing*.85;
+  legs[1].rotation.z=Math.sin(speed)*swing*.85;
+  person.position.y=walking?Math.abs(Math.sin(speed*2))*.07:Math.sin(speed)*.015;
+  person.rotation.z=walking?Math.sin(speed)*.035:0;
+  renderer.render(scene,camera);
+ }
+ requestAnimationFrame(animate);
+}
+</script>
+
 </body>
 </html>
