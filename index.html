@@ -112,7 +112,7 @@ button{cursor:pointer;touch-action:manipulation}
 .three-human-canvas{position:relative;width:100%;height:100%;min-width:10px;min-height:10px;overflow:visible;pointer-events:none}
 .three-human-canvas canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
 .three-human-canvas.webgl-ready>.person{display:none}
-.person{position:relative;width:94%;height:98%;min-width:10px;min-height:10px;filter:drop-shadow(0 4px 3px #000a);transform-origin:50% 90%;overflow:visible;transform:translateZ(8px);perspective:260px;transform-style:preserve-3d}
+.person{position:relative;width:94%;height:98%;min-width:10px;min-height:10px;filter:drop-shadow(0 4px 3px #000a) drop-shadow(0 0 2px var(--color));transform-origin:50% 90%;overflow:visible;transform:translateZ(8px);perspective:260px;transform-style:preserve-3d}
 .person:after{content:'';position:absolute;left:20%;bottom:-2%;width:60%;height:9%;background:radial-gradient(ellipse,#0007,transparent 72%);border-radius:50%;z-index:0}
 
 .head{
@@ -173,10 +173,10 @@ button{cursor:pointer;touch-action:manipulation}
 .shoe.left{left:18%}
 .shoe.right{right:18%}
 
-.token.red{--color:#df303c;--light:#ff9999}
-.token.green{--color:#138747;--light:#75f3a2}
-.token.yellow{--color:#d39a05;--light:#fff08a}
-.token.blue{--color:#1766bd;--light:#83caff}
+.token.red{--color:#b51225;--light:#e43b4c}
+.token.green{--color:#087337;--light:#20bd65}
+.token.yellow{--color:#a96800;--light:#e6b323}
+.token.blue{--color:#084a9e;--light:#2478dc}
 
 .token.movable{
  outline:2px solid #ffdb3d;border-radius:8px;
@@ -1092,7 +1092,7 @@ if(renderer){
  const fill=new THREE.DirectionalLight(0xffb6a0,.8);
  fill.position.set(4,1,3);scene.add(fill);
 
- const red=new THREE.MeshStandardMaterial({color:0xe63243,roughness:.36,metalness:.02});
+ const red=new THREE.MeshStandardMaterial({color:0xb51225,roughness:.36,metalness:.02});
  const skin=new THREE.MeshStandardMaterial({color:0xf0bd91,roughness:.72});
  const hair=new THREE.MeshStandardMaterial({color:0x38251e,roughness:.9});
  const dark=new THREE.MeshStandardMaterial({color:0x241b19,roughness:.5});
