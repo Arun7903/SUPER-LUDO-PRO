@@ -927,8 +927,8 @@ window.prepareOnlineRoom=async function(action){
    }
    if(room.status!=='waiting')throw new Error('Ye room ab join nahi ho sakta.');
    if(Object.keys(players).length>=4)throw new Error('Room full hai (4/4).');
-   await update(ref(database,'rooms/'+code+'/players'),{
-    [user.uid]:{name,joinedAt:Date.now(),ready:false}
+   await set(ref(database,'rooms/'+code+'/players/'+user.uid),{
+    name,joinedAt:Date.now(),ready:false
    });
    onlineMessage('Room join ho gaya! Code '+code+'.');
    watchRoom(code);
