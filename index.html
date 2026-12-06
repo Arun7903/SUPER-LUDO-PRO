@@ -341,6 +341,7 @@ const LANES=[
 ];
 
 let players=4,turn=0,diceValue=0,busy=false,won=false,tokens=[];
+let onlineSeat=-1, onlineMode=false, applyingOnlineState=false;
 let sixCount=[0,0,0,0];
 let audioCtx=null,soundOn=true,musicOn=false;
 let musicTimer=null,musicNote=0,footstepIndex=0;
@@ -634,6 +635,7 @@ function render(){
 
 function rollDice(){
  if(busy||won||diceValue)return;
+ if(onlineMode&&onlineSeat!==turn){document.getElementById('log').textContent='Abhi doosre player ki baari hai.';return;}
 
  audioReady();
  playSound('dice');
@@ -685,6 +687,7 @@ function rollDice(){
     '. Character ko touch karein.';
 
     render();
+    if(window.publishOnlineState)window.publishOnlineState();
 
     if(!tokens[turn].some((t,i)=>canMove(turn,i))){
      document.getElementById('log').textContent=
@@ -698,6 +701,7 @@ function rollDice(){
 
 function moveToken(p,i){
  if(busy||p!==turn||!diceValue||!canMove(p,i))return;
+ if(onlineMode&&onlineSeat!==turn)return;
 
  busy=true;
  let t=tokens[p][i];
@@ -718,6 +722,7 @@ function moveToken(p,i){
   count++;
   playSound('step');
   render();
+  if(window.publishOnlineState)window.publishOnlineState();
 
   if(count>=roll){
    clearInterval(timer);
@@ -764,6 +769,7 @@ function finishMove(p,roll,i){
   C[p].toUpperCase()+' PLAYER WINS!';
   playSound('win');
   render();
+  if(window.publishOnlineState)window.publishOnlineState();
   return;
  }
 
@@ -773,6 +779,7 @@ function finishMove(p,roll,i){
 
  if(roll!==6)nextTurn();
  else render();
+ if(window.publishOnlineState)window.publishOnlineState();
 }
 
 function nextTurn(){
@@ -781,6 +788,7 @@ function nextTurn(){
  busy=false;
  turn=(turn+1)%players;
  render();
+ if(window.publishOnlineState)window.publishOnlineState();
 }
 
 function savePlayerName(){
@@ -864,6 +872,8 @@ const database = getDatabase(firebaseApp);
 let activeRoomListener = null;
 let activeRoomCode = null;
 let currentRoomHost = false;
+let onlineSeatMap = {};
+let lastOnlineWrite = 0;
 
 function onlineMessage(message){
  const el=document.getElementById('onlineStatus');
@@ -889,10 +899,19 @@ function watchRoom(code){
   const room=snapshot.val();
   const members=Object.values(room.players||{});
   const names=members.map(p=>p.name).join(', ');
+  onlineSeatMap={}; members.forEach(p=>{onlineSeatMap[p.uid]=p.seat;});
+  if(auth.currentUser && room.players && room.players[auth.currentUser.uid]){
+   onlineMode=true; onlineSeat=room.players[auth.currentUser.uid].seat;
+  }
   currentRoomHost=room.hostUid===auth.currentUser?.uid;
   const startBtn=document.getElementById('startOnlineBtn');
   if(startBtn)startBtn.style.display=currentRoomHost?'inline-block':'none';
+  if(room.game && room.status==='playing' && room.game.updatedBy!==auth.currentUser?.uid){
+   window.applyOnlineState && window.applyOnlineState(room.game);
+  }
   onlineMessage('Room '+code+' • '+members.length+'/4 players • '+(names||'Waiting for players')+(room.status==='playing'?' • Game started':' • Waiting for host'));
+  const startBtn2=document.getElementById('startOnlineBtn');
+  if(startBtn2 && room.status==='playing')startBtn2.style.display='none';
  });
 }
 window.prepareOnlineRoom=async function(action){
@@ -916,7 +935,7 @@ window.prepareOnlineRoom=async function(action){
     createdAt:Date.now(),
     status:'waiting',
     hostUid:user.uid,
-    players:{[user.uid]:{name,joinedAt:Date.now(),ready:false}}
+    players:{[user.uid]:{uid:user.uid,name,seat:0,joinedAt:Date.now(),ready:true}}
    });
    document.getElementById('roomCode').value=code;
    onlineMessage('Room created! Code '+code+' dost ko share karein.');
@@ -934,8 +953,11 @@ window.prepareOnlineRoom=async function(action){
    }
    if(room.status!=='waiting')throw new Error('Ye room ab join nahi ho sakta.');
    if(Object.keys(players).length>=4)throw new Error('Room full hai (4/4).');
+   const usedSeats=Object.values(players).map(p=>Number(p.seat));
+   const seat=[0,1,2,3].find(n=>!usedSeats.includes(n));
+   if(seat===undefined)throw new Error('Room full hai.');
    await set(ref(database,'rooms/'+code+'/players/'+user.uid),{
-    name,joinedAt:Date.now(),ready:false
+    uid:user.uid,name,seat,joinedAt:Date.now(),ready:true
    });
    onlineMessage('Room join ho gaya! Code '+code+'.');
    watchRoom(code);
@@ -951,6 +973,38 @@ window.prepareOnlineRoom=async function(action){
  }
 };
 
+
+window.publishOnlineState = async function(){
+ if(!onlineMode || !activeRoomCode || applyingOnlineState || !auth.currentUser)return;
+ const now=Date.now();
+ if(now-lastOnlineWrite<80)return;
+ lastOnlineWrite=now;
+ const game={
+  players,turn,diceValue,won,
+  tokens:tokens.map(arr=>arr.map(t=>({step:t.step}))),
+  sixCount,
+  updatedBy:auth.currentUser.uid,
+  updatedAt:now
+ };
+ try{await update(ref(database,'rooms/'+activeRoomCode+'/game'),game);}
+ catch(error){console.error('Game sync error:',error);onlineMessage('Game sync error: '+(error.message||'connection problem'));}
+};
+window.applyOnlineState = function(game){
+ if(!game || !Array.isArray(game.tokens))return;
+ applyingOnlineState=true;
+ players=Number(game.players)||players;
+ turn=Number(game.turn)||0;
+ diceValue=Number(game.diceValue)||0;
+ won=!!game.won;
+ sixCount=Array.isArray(game.sixCount)?game.sixCount:[0,0,0,0];
+ tokens=game.tokens.map(arr=>arr.map(t=>({step:Number(t.step),walking:false})));
+ showDice(diceValue||5);
+ busy=false;
+ render();
+ document.getElementById('log').textContent='Online game synced • '+C[turn].toUpperCase()+' player turn';
+ applyingOnlineState=false;
+};
+
 window.startOnlineGame = async function(){
  if(!activeRoomCode || !currentRoomHost){onlineMessage('Sirf room host game start kar sakta hai.');return;}
  try{
@@ -960,8 +1014,12 @@ window.startOnlineGame = async function(){
   const room=snapshot.val();
   const count=Object.keys(room.players||{}).length;
   if(count<2){onlineMessage('Game start karne ke liye kam se kam 2 players join karein.');return;}
-  await update(roomRef,{status:'playing',game:{players:4,turn:0,diceValue:0,startedAt:Date.now()}});
-  onlineMessage('Game start ho gaya! Agle step mein live board sync connect karenge.');
+  const ordered=Object.values(room.players||{}).sort((a,b)=>a.seat-b.seat);
+  const count=ordered.length;
+  onlineMode=true; onlineSeat=room.players[auth.currentUser.uid].seat;
+  players=count; turn=0; diceValue=0; busy=false; won=false; sixCount=[0,0,0,0]; initTokens(); buildBoard();
+  await update(roomRef,{status:'playing',game:{players:count,turn:0,diceValue:0,won:false,tokens:tokens.map(a=>a.map(t=>({step:t.step}))),sixCount,updatedBy:auth.currentUser.uid,startedAt:Date.now()}});
+  onlineMessage('Game start! Aap '+['Red','Green','Yellow','Blue'][onlineSeat]+' player hain.');
  }catch(error){onlineMessage(error.message||'Game start nahi hua.');}
 };
 
