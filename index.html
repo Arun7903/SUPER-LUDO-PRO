@@ -10,34 +10,33 @@
 *{box-sizing:border-box}
 body{
  margin:0;background:#101827;color:white;
- font-family:Arial,sans-serif;text-align:center
+ font-family:Arial,sans-serif;text-align:center;
 }
 header,.status,.score{display:none!important}
-
 .toolbar{padding:12px 3px}
 button{touch-action:manipulation}
 .toolbar button,.new{
  border:0;border-radius:13px;padding:13px 14px;
  margin:3px;background:#293d59;color:white;
- font-size:15px;font-weight:bold
+ font-size:15px;font-weight:bold;
 }
-.toolbar .active,.new{background:#ffd45a;color:#17243a}
-
+.toolbar .active,.new{
+ background:#ffd45a;color:#17243a;
+}
 .board{
  width:min(97vw,570px);aspect-ratio:1;
  margin:8px auto;background:#f5f1e6;
  border:6px solid #c9a85b;border-radius:13px;
  display:grid;grid-template-columns:repeat(15,1fr);
  grid-template-rows:repeat(15,1fr);
- position:relative;overflow:hidden
+ position:relative;overflow:hidden;
 }
-
 .yard{
  margin:2px;border:3px solid white;
  border-radius:10px;display:grid;
  grid-template-columns:1fr 1fr;
  grid-template-rows:1fr 1fr;
- gap:5px;padding:6px;z-index:2
+ gap:5px;padding:6px;z-index:2;
 }
 .red.yard{background:#df4545;grid-area:1/1/span 6/span 6}
 .green.yard{background:#249b57;grid-area:1/10/span 6/span 6}
@@ -46,25 +45,23 @@ button{touch-action:manipulation}
 
 .yard.active-turn{
  animation:turnBlink .65s infinite alternate;
- border:4px solid white;z-index:4
+ border:4px solid white;z-index:4;
 }
 @keyframes turnBlink{
  from{filter:brightness(1);box-shadow:0 0 4px white}
  to{filter:brightness(1.65);box-shadow:0 0 23px white}
 }
-
 .base{
  background:linear-gradient(145deg,#fff,#e5e5e5);
  border:3px solid #343434;border-radius:15px;
  display:flex;align-items:center;justify-content:center;
  position:relative;min-width:0;min-height:0;
- box-shadow:inset 0 0 8px #999,0 2px 3px #0005
+ box-shadow:inset 0 0 8px #999,0 2px 3px #0005;
 }
-
 .sq{
  border:1px solid #c8c6bc;background:#fff;
  display:flex;align-items:center;justify-content:center;
- position:relative;min-width:0;min-height:0
+ position:relative;min-width:0;min-height:0;
 }
 .sq.safe:after{content:"★";color:#c49a21;font-size:12px}
 .sq.red{background:#f4a1a1}
@@ -75,7 +72,6 @@ button{touch-action:manipulation}
 .sq.start.green{background:#249b57}
 .sq.start.yellow{background:#d7a923}
 .sq.start.blue{background:#347ac3}
-
 .lane-red{background:#f4b0b0}
 .lane-green{background:#a9e4bd}
 .lane-yellow{background:#f5e3a9}
@@ -87,10 +83,10 @@ button{touch-action:manipulation}
  border:2px solid white;z-index:3;
  display:flex;align-items:center;justify-content:center;
  font-size:clamp(11px,3vw,17px);
- font-weight:bold;text-shadow:0 2px 4px #333
+ font-weight:bold;text-shadow:0 2px 4px #333;
 }
 
-/* Tokens */
+/* Token sizing */
 .token{
  width:100%;height:100%;padding:0;
  border:0;background:transparent;
@@ -99,71 +95,76 @@ button{touch-action:manipulation}
 }
 .token:disabled{opacity:1}
 
+/* Small tokens on the path */
 .token.road-token{
  position:absolute;
- width:140%;height:140%;
- min-width:32px;min-height:32px;
- left:50%;top:50%;
+ width:76%;
+ height:76%;
+ min-width:0;
+ min-height:0;
+ left:50%;
+ top:50%;
+ overflow:visible;
+ z-index:8;
  transform:translate(-50%,-50%);
- overflow:visible;z-index:8
 }
+.road-token .person{
+ width:100%;
+ height:100%;
+ min-width:0;
+ min-height:0;
+}
+
 .token.movable{
  border-radius:9px;
- animation:tokenGlow .6s infinite alternate
+ animation:tokenGlow .6s infinite alternate;
 }
 @keyframes tokenGlow{
  to{filter:drop-shadow(0 0 7px #ffdb3d)}
 }
 
-/* 3D Cartoon Human */
+/* Cartoon Human */
 .person{
  position:relative;width:88%;height:96%;
- min-width:25px;min-height:27px;
  filter:drop-shadow(0 3px 2px #0006);
- transform-origin:50% 90%
-}
-.road-token .person{
- width:100%;height:100%;
- min-width:30px;min-height:32px
+ transform-origin:50% 90%;
 }
 .head{
- position:absolute;top:3%;left:23%;
- width:54%;height:36%;
+ position:absolute;top:3%;left:23%;width:54%;height:36%;
  border-radius:48% 48% 43% 43%;
  background:linear-gradient(140deg,#ffeacb,#d89461);
- border:1px solid #96603d;z-index:4
+ border:1px solid #96603d;z-index:4;
 }
 .hair{
- position:absolute;top:-7%;left:10%;
- width:80%;height:32%;
+ position:absolute;top:-7%;left:10%;width:80%;height:32%;
  border-radius:60% 60% 25% 25%;
- background:linear-gradient(#503326,#25160f);z-index:5
+ background:linear-gradient(#503326,#25160f);z-index:5;
 }
 .eyes{
- position:absolute;top:45%;left:20%;
- width:60%;display:flex;justify-content:space-around
+ position:absolute;top:45%;left:20%;width:60%;
+ display:flex;justify-content:space-around;
 }
 .eyes i{
  width:4px;height:6px;background:#171717;
- border-radius:50%
+ border-radius:50%;
 }
 .smile{
  position:absolute;top:68%;left:37%;
  width:26%;height:12%;
- border-bottom:2px solid #873f35;border-radius:50%
+ border-bottom:2px solid #873f35;border-radius:50%;
 }
 .torso{
- position:absolute;top:38%;left:27%;
- width:46%;height:34%;
+ position:absolute;top:38%;left:27%;width:46%;height:34%;
  border-radius:35% 35% 25% 25%;
  background:linear-gradient(120deg,var(--light),var(--color));
- z-index:3;box-shadow:inset -3px -3px 5px #0003
+ z-index:3;
+ box-shadow:inset -3px -3px 5px #0003;
 }
 .arm{
  position:absolute;top:40%;width:18%;height:29%;
  border-radius:15px;
  background:linear-gradient(90deg,#ffe0b5,#bd8055);
- transform-origin:top center
+ transform-origin:top center;
 }
 .arm.left{left:12%}
 .arm.right{right:12%}
@@ -171,14 +172,14 @@ button{touch-action:manipulation}
  position:absolute;top:67%;width:19%;height:25%;
  border-radius:8px;
  background:linear-gradient(90deg,#ffe0b5,#bd8055);
- transform-origin:top center
+ transform-origin:top center;
 }
 .leg.left{left:29%}
 .leg.right{right:29%}
 .shoe{
  position:absolute;top:88%;width:27%;height:11%;
  background:linear-gradient(#fff,#b8c1d0);
- border-radius:50%
+ border-radius:50%;
 }
 .shoe.left{left:20%}
 .shoe.right{right:20%}
@@ -195,7 +196,7 @@ button{touch-action:manipulation}
 .token.walking .leg.right{animation:legWalk .24s infinite alternate-reverse}
 
 @keyframes walk{
- to{transform:translateY(-5px) rotate(5deg)}
+ to{transform:translateY(-4px) rotate(5deg)}
 }
 @keyframes armWalk{
  to{transform:rotate(25deg)}
@@ -207,11 +208,11 @@ button{touch-action:manipulation}
 .dicebox{padding:14px}
 .dice{
  width:90px;height:90px;margin:8px auto;
- position:relative;cursor:pointer
+ position:relative;cursor:pointer;
 }
 .cube{
  width:76px;height:76px;position:absolute;
- left:7px;top:4px
+ left:7px;top:4px;
 }
 .face{
  width:76px;height:76px;
@@ -219,7 +220,7 @@ button{touch-action:manipulation}
  background:linear-gradient(145deg,#fff,#e5eaf2);
  color:#17243a;display:flex;
  align-items:center;justify-content:center;
- font-size:48px;font-weight:bold
+ font-size:48px;font-weight:bold;
 }
 .dice.rolling .cube{animation:tumble .7s}
 @keyframes tumble{
@@ -227,14 +228,13 @@ button{touch-action:manipulation}
  50%{transform:rotate(200deg) translateY(-15px)}
  100%{transform:rotate(720deg)}
 }
-
 .log{font-size:14px;color:#bdc9d8;margin:10px}
 .new{margin:10px 0 20px}
 
 @media(max-width:370px){
  .yard{padding:4px;gap:3px}
  .toolbar button{padding:11px 9px;font-size:13px}
- .token.road-token{width:150%;height:150%}
+ .token.road-token{width:72%;height:72%}
 }
 </style>
 </head>
@@ -262,7 +262,6 @@ button{touch-action:manipulation}
 
 <script>
 const C=['red','green','yellow','blue'];
-
 const START=[0,13,26,39];
 
 const TRACK=[
@@ -318,10 +317,7 @@ function characterHTML(){
 
 function getPosition(p,t){
  if(t.step<0||t.step===57)return null;
-
- if(t.step<=51)
-  return TRACK[(START[p]+t.step)%52];
-
+ if(t.step<=51)return TRACK[(START[p]+t.step)%52];
  return LANES[p][t.step-52]||null;
 }
 
@@ -345,9 +341,7 @@ function buildBoard(){
   e.className='sq';
   e.style.gridArea=`${pos[0]+1}/${pos[1]+1}`;
   e.dataset.pos=pos.join('-');
-
   if(SAFE.includes(i))e.classList.add('safe');
-
   b.appendChild(e);
  });
 
@@ -364,14 +358,12 @@ function buildBoard(){
  C.forEach((color,p)=>{
   let y=document.createElement('div');
   y.className='yard '+color;
-
   for(let i=0;i<4;i++){
    let base=document.createElement('div');
    base.className='base';
    base.id=`base-${p}-${i}`;
    y.appendChild(base);
   }
-
   b.appendChild(y);
  });
 
@@ -395,21 +387,18 @@ function render(){
   y.classList.remove('active-turn')
  );
 
- let activeColor=C[active[turn]];
-
- document.querySelector('.yard.'+activeColor)
+ document.querySelector('.yard.'+C[active[turn]])
   ?.classList.add('active-turn');
 
- // Count tokens occupying the same road cell
- let stackCounts={};
-
+ // Find tokens sharing each square
+ let stacks={};
  tokens.forEach((arr,p)=>{
   arr.forEach((t,i)=>{
-   if(t.step<0||t.step===57)return;
    let pos=getPosition(p,t);
    if(!pos)return;
    let key=pos.join('-');
-   stackCounts[key]=(stackCounts[key]||0)+1;
+   if(!stacks[key])stacks[key]=[];
+   stacks[key].push({p,i});
   });
  });
 
@@ -418,7 +407,6 @@ function render(){
  tokens.forEach((arr,p)=>{
   arr.forEach((t,i)=>{
    let pos=getPosition(p,t);
-
    let host=pos
     ?cellAt(pos[0],pos[1])
     :document.getElementById(`base-${p}-${i}`);
@@ -433,30 +421,23 @@ function render(){
     diceValue>0&&canMove(p,i)&&!busy;
 
    btn.disabled=!enabled;
-
    if(enabled)btn.classList.add('movable');
-
    if(t.walking)btn.classList.add('walking');
 
    if(pos){
     btn.classList.add('road-token');
-
     let key=pos.join('-');
     let index=stackIndex[key]||0;
     stackIndex[key]=index+1;
 
+    // Keep shared tokens inside their square
     let offsets=[
-     [0,0],[-9,-9],[9,9],[-9,9],
-     [9,-9],[0,-12],[0,12]
+     [0,0],[-17,-17],[17,17],[-17,17]
     ];
+    let off=offsets[index%4];
 
-    let offset=offsets[index%offsets.length];
-
-    btn.style.setProperty('--ox',offset[0]+'px');
-    btn.style.setProperty('--oy',offset[1]+'px');
-
-    btn.style.transform=
-     `translate(calc(-50% + ${offset[0]}px),calc(-50% + ${offset[1]}px))`;
+    btn.style.left=`calc(50% + ${off[0]}%)`;
+    btn.style.top=`calc(50% + ${off[1]}%)`;
    }
 
    btn.onclick=()=>moveToken(p,i);
@@ -469,7 +450,6 @@ function rollDice(){
  if(busy||won||diceValue)return;
 
  busy=true;
-
  const d=document.getElementById('dice');
  const f=document.getElementById('face');
 
@@ -478,7 +458,6 @@ function rollDice(){
  d.classList.add('rolling');
 
  let count=0;
-
  let timer=setInterval(()=>{
   f.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅']
    [1+Math.floor(Math.random()*6)];
@@ -487,9 +466,7 @@ function rollDice(){
 
   if(count>=10){
    clearInterval(timer);
-
    diceValue=1+Math.floor(Math.random()*6);
-
    f.textContent=['','⚀','⚁','⚂','⚃','⚄','⚅'][diceValue];
 
    setTimeout(()=>{
@@ -497,7 +474,6 @@ function rollDice(){
     busy=false;
 
     let p=active[turn];
-
     document.getElementById('log').textContent=
      C[p].toUpperCase()+' PLAYER ROLLED '+diceValue;
 
@@ -506,10 +482,8 @@ function rollDice(){
     if(!tokens[p].some((t,i)=>canMove(p,i))){
      document.getElementById('log').textContent=
       'Valid move nahi hai. Turn skip.';
-
      setTimeout(nextTurn,1000);
     }
-
    },500);
   }
  },70);
@@ -520,14 +494,11 @@ function moveToken(p,i){
     !canMove(p,i))return;
 
  busy=true;
-
  let t=tokens[p][i];
  let roll=diceValue;
 
- // Six brings token out of home
  if(t.step===-1){
   t.step=0;
-  t.walking=false;
   render();
   finishMove(p,roll,i);
   return;
@@ -552,21 +523,17 @@ function moveToken(p,i){
 
 function captureEnemy(p,i){
  let t=tokens[p][i];
-
  if(t.step<0||t.step>51)return false;
 
  let absolute=(START[p]+t.step)%52;
-
  if(SAFE.includes(absolute))return false;
 
  let captured=false;
 
  tokens.forEach((arr,op)=>{
   if(op===p)return;
-
   arr.forEach(enemy=>{
    if(enemy.step<0||enemy.step>51)return;
-
    let enemyAbsolute=(START[op]+enemy.step)%52;
 
    if(enemyAbsolute===absolute){
@@ -582,7 +549,6 @@ function captureEnemy(p,i){
 
 function finishMove(p,roll,i){
  let t=tokens[p][i];
-
  t.walking=false;
 
  let captured=captureEnemy(p,i);
@@ -592,38 +558,28 @@ function finishMove(p,roll,i){
 
  if(tokens[p].every(x=>x.step===57)){
   won=true;
-
   document.getElementById('log').textContent=
    C[p].toUpperCase()+' PLAYER WINS!';
-
   render();
   return;
  }
 
  if(t.step===57){
-  document.getElementById('log').textContent=
-   'TOKEN HOME! Great move!';
+  document.getElementById('log').textContent='TOKEN HOME!';
  }else if(captured){
-  document.getElementById('log').textContent=
-   'Opponent token captured!';
+  document.getElementById('log').textContent='Opponent token captured!';
  }else{
-  document.getElementById('log').textContent=
-   'Token moved successfully.';
+  document.getElementById('log').textContent='Token moved successfully.';
  }
 
- if(roll!==6&&!captured){
-  nextTurn();
- }else{
-  render();
- }
+ if(roll!==6&&!captured)nextTurn();
+ else render();
 }
 
 function nextTurn(){
  diceValue=0;
  busy=false;
-
  turn=(turn+1)%active.length;
-
  render();
 
  document.getElementById('log').textContent=
@@ -632,10 +588,7 @@ function nextTurn(){
 
 function startGame(n){
  players=n;
-
- active=n===2?[0,2]:
-        n===3?[0,1,2]:
-        [0,1,2,3];
+ active=n===2?[0,2]:n===3?[0,1,2]:[0,1,2,3];
 
  turn=0;
  diceValue=0;
@@ -647,11 +600,9 @@ function startGame(n){
  document.querySelectorAll('.toolbar button').forEach(b=>
   b.classList.remove('active')
  );
-
  document.getElementById('m'+n).classList.add('active');
 
  document.getElementById('face').textContent='⚄';
-
  document.getElementById('log').textContent=
   'New game! Red Player ki turn. Dice roll karein.';
 
@@ -660,6 +611,5 @@ function startGame(n){
 
 startGame(4);
 </script>
-
 </body>
 </html>
