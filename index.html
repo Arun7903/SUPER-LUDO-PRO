@@ -705,6 +705,7 @@ function buildBoard(){
  C.forEach((c,p)=>{
   let y=document.createElement('div');
   y.className='yard '+c;
+  if(p>=players)y.style.display='none';
 
   for(let i=0;i<4;i++){
    let base=document.createElement('div');
@@ -738,7 +739,7 @@ function render(){
  if(activeYard)activeYard.classList.add('active-turn');
 
  let occupied=new Map();
- tokens.forEach((arr,p)=>arr.forEach((t,i)=>{
+ tokens.slice(0,players).forEach((arr,p)=>arr.forEach((t,i)=>{
   let pos=posFor(p,t);
   if(!pos||t.step===57)return;
   let host=cellAt(...pos);
@@ -747,7 +748,7 @@ function render(){
   occupied.get(host).push({p,i,t});
  }));
 
- tokens.forEach((arr,p)=>arr.forEach((t,i)=>{
+ tokens.slice(0,players).forEach((arr,p)=>arr.forEach((t,i)=>{
   let pos=posFor(p,t);
   let host=pos?cellAt(...pos):document.getElementById('base-'+p+'-'+i);
   if(!host||t.step===57)return;
