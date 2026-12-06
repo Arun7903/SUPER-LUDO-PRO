@@ -801,7 +801,7 @@ function prepareOnlineRoom(action){
   status.textContent='Pehle apna nickname likhein aur SAVE NAME dabayein.';
   return;
  }
- if(action==='join'&&!/^\\d{6}$/.test(code)){
+ if(action==='join'&&!/^\d{6}$/.test(code)){
   status.textContent='Join karne ke liye 6-digit room code daalein.';
   return;
  }
