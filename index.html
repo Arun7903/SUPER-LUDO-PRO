@@ -12,7 +12,6 @@ body{
  margin:0;background:#101827;color:white;
  font-family:Arial,sans-serif;text-align:center;
 }
-header,.status,.score{display:none!important}
 .toolbar{padding:12px 3px}
 button{touch-action:manipulation}
 .toolbar button,.new{
@@ -20,9 +19,8 @@ button{touch-action:manipulation}
  margin:3px;background:#293d59;color:white;
  font-size:15px;font-weight:bold;
 }
-.toolbar .active,.new{
- background:#ffd45a;color:#17243a;
-}
+.toolbar .active,.new{background:#ffd45a;color:#17243a}
+
 .board{
  width:min(97vw,570px);aspect-ratio:1;
  margin:8px auto;background:#f5f1e6;
@@ -51,6 +49,7 @@ button{touch-action:manipulation}
  from{filter:brightness(1);box-shadow:0 0 4px white}
  to{filter:brightness(1.65);box-shadow:0 0 23px white}
 }
+
 .base{
  background:linear-gradient(145deg,#fff,#e5e5e5);
  border:3px solid #343434;border-radius:15px;
@@ -58,12 +57,19 @@ button{touch-action:manipulation}
  position:relative;min-width:0;min-height:0;
  box-shadow:inset 0 0 8px #999,0 2px 3px #0005;
 }
+
+/* IMPORTANT: each token is positioned relative to its own square */
 .sq{
  border:1px solid #c8c6bc;background:#fff;
  display:flex;align-items:center;justify-content:center;
- position:relative;min-width:0;min-height:0;
+ position:relative;
+ overflow:hidden;
+ min-width:0;min-height:0;
 }
-.sq.safe:after{content:"★";color:#c49a21;font-size:12px}
+.sq.safe:after{
+ content:"★";color:#c49a21;font-size:12px;
+ pointer-events:none;
+}
 .sq.red{background:#f4a1a1}
 .sq.green{background:#a6dfb8}
 .sq.yellow{background:#f5dfa0}
@@ -72,6 +78,7 @@ button{touch-action:manipulation}
 .sq.start.green{background:#249b57}
 .sq.start.yellow{background:#d7a923}
 .sq.start.blue{background:#347ac3}
+
 .lane-red{background:#f4b0b0}
 .lane-green{background:#a9e4bd}
 .lane-yellow{background:#f5e3a9}
@@ -86,7 +93,7 @@ button{touch-action:manipulation}
  font-weight:bold;text-shadow:0 2px 4px #333;
 }
 
-/* Token sizing */
+/* HOME TOKENS */
 .token{
  width:100%;height:100%;padding:0;
  border:0;background:transparent;
@@ -95,18 +102,19 @@ button{touch-action:manipulation}
 }
 .token:disabled{opacity:1}
 
-/* Small tokens on the path */
+/* ROAD TOKENS: contained inside one square */
 .token.road-token{
  position:absolute;
- width:76%;
- height:76%;
+ width:62%;
+ height:62%;
  min-width:0;
  min-height:0;
  left:50%;
  top:50%;
- overflow:visible;
- z-index:8;
  transform:translate(-50%,-50%);
+ overflow:hidden;
+ z-index:8;
+ padding:0;
 }
 .road-token .person{
  width:100%;
@@ -115,28 +123,37 @@ button{touch-action:manipulation}
  min-height:0;
 }
 
+/* Stacked tokens become smaller */
+.token.road-token.stacked{
+ width:47%;
+ height:47%;
+}
+
 .token.movable{
  border-radius:9px;
  animation:tokenGlow .6s infinite alternate;
 }
 @keyframes tokenGlow{
- to{filter:drop-shadow(0 0 7px #ffdb3d)}
+ to{filter:drop-shadow(0 0 5px #ffdb3d)}
 }
 
-/* Cartoon Human */
+/* CARTOON HUMAN */
 .person{
  position:relative;width:88%;height:96%;
- filter:drop-shadow(0 3px 2px #0006);
+ overflow:hidden;
+ filter:drop-shadow(0 2px 2px #0005);
  transform-origin:50% 90%;
 }
 .head{
- position:absolute;top:3%;left:23%;width:54%;height:36%;
+ position:absolute;top:3%;left:23%;
+ width:54%;height:36%;
  border-radius:48% 48% 43% 43%;
  background:linear-gradient(140deg,#ffeacb,#d89461);
  border:1px solid #96603d;z-index:4;
 }
 .hair{
- position:absolute;top:-7%;left:10%;width:80%;height:32%;
+ position:absolute;top:-7%;left:10%;
+ width:80%;height:32%;
  border-radius:60% 60% 25% 25%;
  background:linear-gradient(#503326,#25160f);z-index:5;
 }
@@ -154,11 +171,11 @@ button{touch-action:manipulation}
  border-bottom:2px solid #873f35;border-radius:50%;
 }
 .torso{
- position:absolute;top:38%;left:27%;width:46%;height:34%;
+ position:absolute;top:38%;left:27%;
+ width:46%;height:34%;
  border-radius:35% 35% 25% 25%;
  background:linear-gradient(120deg,var(--light),var(--color));
- z-index:3;
- box-shadow:inset -3px -3px 5px #0003;
+ z-index:3;box-shadow:inset -3px -3px 5px #0003;
 }
 .arm{
  position:absolute;top:40%;width:18%;height:29%;
@@ -189,6 +206,7 @@ button{touch-action:manipulation}
 .token.yellow{--color:#d39a05;--light:#fff08a}
 .token.blue{--color:#1766bd;--light:#83caff}
 
+/* WALKING */
 .token.walking .person{animation:walk .24s infinite alternate}
 .token.walking .arm.left{animation:armWalk .24s infinite alternate}
 .token.walking .arm.right{animation:armWalk .24s infinite alternate-reverse}
@@ -196,13 +214,13 @@ button{touch-action:manipulation}
 .token.walking .leg.right{animation:legWalk .24s infinite alternate-reverse}
 
 @keyframes walk{
- to{transform:translateY(-4px) rotate(5deg)}
+ to{transform:translateY(-2px)}
 }
 @keyframes armWalk{
- to{transform:rotate(25deg)}
+ to{transform:rotate(12deg)}
 }
 @keyframes legWalk{
- to{transform:rotate(18deg)}
+ to{transform:rotate(10deg)}
 }
 
 .dicebox{padding:14px}
@@ -234,7 +252,8 @@ button{touch-action:manipulation}
 @media(max-width:370px){
  .yard{padding:4px;gap:3px}
  .toolbar button{padding:11px 9px;font-size:13px}
- .token.road-token{width:72%;height:72%}
+ .token.road-token{width:58%;height:58%}
+ .token.road-token.stacked{width:44%;height:44%}
 }
 </style>
 </head>
@@ -390,8 +409,9 @@ function render(){
  document.querySelector('.yard.'+C[active[turn]])
   ?.classList.add('active-turn');
 
- // Find tokens sharing each square
+ // Group tokens sharing a square
  let stacks={};
+
  tokens.forEach((arr,p)=>{
   arr.forEach((t,i)=>{
    let pos=getPosition(p,t);
@@ -402,11 +422,10 @@ function render(){
   });
  });
 
- let stackIndex={};
-
  tokens.forEach((arr,p)=>{
   arr.forEach((t,i)=>{
    let pos=getPosition(p,t);
+
    let host=pos
     ?cellAt(pos[0],pos[1])
     :document.getElementById(`base-${p}-${i}`);
@@ -426,18 +445,24 @@ function render(){
 
    if(pos){
     btn.classList.add('road-token');
+
     let key=pos.join('-');
-    let index=stackIndex[key]||0;
-    stackIndex[key]=index+1;
+    let stack=stacks[key]||[];
+    let index=stack.findIndex(x=>x.p===p&&x.i===i);
 
-    // Keep shared tokens inside their square
-    let offsets=[
-     [0,0],[-17,-17],[17,17],[-17,17]
-    ];
-    let off=offsets[index%4];
+    if(stack.length>1){
+     btn.classList.add('stacked');
 
-    btn.style.left=`calc(50% + ${off[0]}%)`;
-    btn.style.top=`calc(50% + ${off[1]}%)`;
+     const offsets=[
+      [-5,-5],[5,-5],[-5,5],[5,5]
+     ];
+
+     let off=offsets[index%4];
+     btn.style.setProperty('--ox',off[0]+'px');
+     btn.style.setProperty('--oy',off[1]+'px');
+     btn.style.transform=
+      `translate(calc(-50% + ${off[0]}px),calc(-50% + ${off[1]}px))`;
+    }
    }
 
    btn.onclick=()=>moveToken(p,i);
@@ -532,8 +557,10 @@ function captureEnemy(p,i){
 
  tokens.forEach((arr,op)=>{
   if(op===p)return;
+
   arr.forEach(enemy=>{
    if(enemy.step<0||enemy.step>51)return;
+
    let enemyAbsolute=(START[op]+enemy.step)%52;
 
    if(enemyAbsolute===absolute){
