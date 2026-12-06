@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" type="image/svg+xml" href="assets/super-ludo-pro-app-icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="assets/super-ludo-pro-app-icon.svg">
 <link rel="apple-touch-icon" href="assets/super-ludo-pro-app-icon.svg">
 <meta name="theme-color" content="#071c55">
 <title>SUPER LUDO PRO</title>
@@ -1104,6 +1105,16 @@ function startGame(n){
 }
 
 showDice(5);
+// Explicitly expose welcome/player controls for Android WebView inline handlers.
+window.chooseMode = chooseMode;
+window.backToModes = backToModes;
+window.startOfflineWithPlayers = startOfflineWithPlayers;
+window.startGame = startGame;
+// Bind the player-count controls directly as a WebView-safe fallback.
+document.querySelectorAll('#playerCountPanel .count-options button').forEach((button,index)=>{
+ button.addEventListener('click',()=>startOfflineWithPlayers(index+2));
+});
+document.querySelector('#playerCountPanel .back-mode')?.addEventListener('click',backToModes);
 </script>
 
 <script type="module">
