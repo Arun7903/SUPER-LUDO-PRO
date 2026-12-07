@@ -418,6 +418,32 @@ body{background:radial-gradient(ellipse at 50% 15%,#253d60 0%,#101b30 52%,#070d1
 .welcome-poster{width:min(86vw,410px)!important;max-height:32svh!important;object-fit:contain!important}
 @media(max-height:700px){.brand-logo-image{max-height:68px!important;margin-bottom:4px!important}.welcome-poster{max-height:27svh!important}}
 
+
+/* SUPER_LUDO_HOME_ALL_OPTIONS_FULLSCREEN_V1 */
+.welcome-screen{height:100svh;min-height:100svh;padding:10px 14px max(10px,env(safe-area-inset-bottom));gap:8px;justify-content:space-evenly;overflow:hidden}
+.welcome-poster,.app-brand-icon,.welcome-footer{display:none!important}
+.brand-logo-image{width:min(66vw,260px)!important;max-height:76px!important;margin:0 auto 2px!important}
+.mode-cards{width:min(94vw,440px);margin:0 auto;gap:10px}
+.mode-card{min-height:86px;padding:8px 5px;gap:3px;border-radius:15px}
+.mode-icon{font-size:25px}
+.mode-name{font-size:16px}
+.mode-desc{font-size:10px}
+.home-options{position:relative;z-index:2;width:min(94vw,440px);padding:10px 12px;border:1px solid #e8c36b;border-radius:16px;background:#172943dd;box-shadow:0 7px 20px #0007}
+.home-section-title{font-size:13px;font-weight:900;letter-spacing:1.5px;color:#ffe18a;margin-bottom:8px}
+.home-player-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.home-player-options button{min-height:43px;border:0;border-radius:10px;padding:8px 3px;background:linear-gradient(135deg,#ffe18a,#d59d32);color:#17243a;font-size:12px;font-weight:1000;touch-action:manipulation}
+.home-audio-controls{display:flex!important;justify-content:center;gap:8px;margin:9px auto 0}
+.home-audio-controls .audio-btn{min-height:38px;padding:7px 12px;font-size:11px}
+.mode-card.selected-mode{outline:2px solid #ffe18a;outline-offset:2px}
+@media(max-height:650px){
+ .welcome-screen{gap:4px;padding-top:5px;padding-bottom:5px}
+ .brand-logo-image{max-height:56px!important;width:min(58vw,220px)!important}
+ .mode-card{min-height:70px}
+ .home-options{padding:7px 9px}
+ .home-player-options button{min-height:37px}
+ .home-audio-controls{margin-top:5px}
+}
+
 </style>
 </head>
 
@@ -443,6 +469,18 @@ body{background:radial-gradient(ellipse at 50% 15%,#253d60 0%,#101b30 52%,#070d1
    <span class="mode-desc">Play on this device</span>
    <span class="mode-arrow">➜</span>
   </button>
+ </div>
+ <div class="home-options">
+  <div class="home-section-title">OFFLINE PLAYERS</div>
+  <div class="home-player-options">
+   <button type="button" onclick="startOfflineWithPlayers(2)">2 PLAYERS</button>
+   <button type="button" onclick="startOfflineWithPlayers(3)">3 PLAYERS</button>
+   <button type="button" onclick="startOfflineWithPlayers(4)">4 PLAYERS</button>
+  </div>
+  <div class="audio-controls home-audio-controls">
+   <button class="audio-btn on" id="homeSoundBtn" type="button" onclick="toggleSound()">🔊 SOUND ON</button>
+   <button class="audio-btn" id="homeMusicBtn" type="button" onclick="toggleMusic()">🎵 MUSIC OFF</button>
+  </div>
  </div>
  <div id="playerCountPanel" class="player-count-panel">
   <div class="count-title">SELECT PLAYERS</div>
@@ -556,10 +594,8 @@ function chooseMode(mode){
  const game=document.getElementById('gameUI');
  document.body.classList.remove('mode-online','mode-offline','online-playing','count-select');
  if(mode==='offline'){
-  welcome.style.display='flex';
-  game.style.display='none';
-  document.body.classList.add('count-select');
-  document.getElementById('playerCountPanel').style.display='block';
+  document.querySelectorAll('.mode-card').forEach(b=>b.classList.remove('selected-mode'));
+  document.querySelector('.offline-choice').classList.add('selected-mode');
   return;
  }
  welcome.style.display='none';
@@ -687,18 +723,22 @@ function playSound(kind){
 
 function toggleSound(){
  soundOn=!soundOn;
- document.getElementById('soundBtn').textContent=
- soundOn?'🔊 SOUND ON':'🔇 SOUND OFF';
- document.getElementById('soundBtn').classList.toggle('on',soundOn);
+ ['soundBtn','homeSoundBtn'].forEach(id=>{
+  const b=document.getElementById(id);if(!b)return;
+  b.textContent=soundOn?'🔊 SOUND ON':'🔇 SOUND OFF';
+  b.classList.toggle('on',soundOn);
+ });
  if(soundOn){audioReady();playSound('dice')}
 }
 
 function toggleMusic(){
  audioReady();
  musicOn=!musicOn;
- document.getElementById('musicBtn').textContent=
- musicOn?'🎵 MUSIC ON':'🎵 MUSIC OFF';
- document.getElementById('musicBtn').classList.toggle('on',musicOn);
+ ['musicBtn','homeMusicBtn'].forEach(id=>{
+  const b=document.getElementById(id);if(!b)return;
+  b.textContent=musicOn?'🎵 MUSIC ON':'🎵 MUSIC OFF';
+  b.classList.toggle('on',musicOn);
+ });
  if(musicOn)startMusic();else stopMusic();
 }
 
