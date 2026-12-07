@@ -29,10 +29,10 @@ The Editor setup script sets the Android package ID, landscape orientation and m
 - A Node.js WebSocket room/turn relay MVP is in `server/` and has a Render blueprint.
 - A Unity WebSocket client wrapper is in `Assets/Scripts/LudoOnlineClient.cs`; it uses NativeWebSocket from the Unity Package Manager.
 - Before connecting, deploy `server/` to Render and replace the placeholder URL in the client with the service's `wss://` URL.
-- The online client is a transport/API scaffold only; it is not yet wired into the Ludo game UI or local board state.
+- Online room creation/joining and authoritative dice/token state synchronization are wired into the Unity game script. The lobby displays the server-reported player list.
 
 ## Not yet complete / must not be represented as finished
-- Online multiplayer: room server and WebSocket transport scaffolding exist, but the game is not end-to-end playable online yet. Authoritative dice/token validation, board-state synchronization, UI integration, player identity, matchmaking and reconnect/resume remain.
+- Online multiplayer still needs end-to-end testing on two or more Android devices. Player identity, reconnect/resume, matchmaking, and safe handling of a player disconnecting during an active game are not implemented.
 - Art is procedural prototype geometry, not final polished 3D character models.
 - Movement is a simple hop, not a full walk-cycle animation.
 - Audio is generated UI tones, not a complete sound/music pack.
