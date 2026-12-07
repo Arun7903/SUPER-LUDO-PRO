@@ -135,15 +135,35 @@ public class PrototypeBootstrap : MonoBehaviour
         return new Vector3(x+dx,.65f,z+dz);
     }
 
+    GameObject MakeTokenPart(Transform parent,string partName,PrimitiveType shape,Vector3 localPosition,Vector3 localScale,Color color)
+    {
+        var part=GameObject.CreatePrimitive(shape);
+        part.name=partName;
+        part.transform.SetParent(parent,false);
+        part.transform.localPosition=localPosition;
+        part.transform.localScale=localScale;
+        part.GetComponent<Renderer>().material.color=color;
+        var collider=part.GetComponent<Collider>();
+        if(collider!=null)Destroy(collider);
+        return part;
+    }
+
     void BuildTokens()
     {
         for(int t=0;t<4;t++) for(int p=0;p<4;p++)
         {
-            var token=GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            token.name=names[t]+" Token "+(p+1);
-            token.transform.position=HomePosition(t,p); token.transform.localScale=Vector3.one*.58f;
-            token.GetComponent<Renderer>().material.color=colors[t];
-            tokens[t,p]=token.transform;
+            var root=new GameObject(names[t]+" Character "+(p+1));
+            root.transform.position=HomePosition(t,p);
+            tokens[t,p]=root.transform;
+            MakeTokenPart(root.transform,"Body",PrimitiveType.Capsule,new Vector3(0,.42f,0),new Vector3(.48f,.58f,.42f),colors[t]);
+            MakeTokenPart(root.transform,"Head",PrimitiveType.Sphere,new Vector3(0,.94f,0),new Vector3(.42f,.42f,.42f),new Color(1f,.82f,.66f));
+            MakeTokenPart(root.transform,"Left Arm",PrimitiveType.Capsule,new Vector3(-.31f,.48f,0),new Vector3(.17f,.38f,.17f),colors[t]);
+            MakeTokenPart(root.transform,"Right Arm",PrimitiveType.Capsule,new Vector3(.31f,.48f,0),new Vector3(.17f,.38f,.17f),colors[t]);
+            MakeTokenPart(root.transform,"Left Foot",PrimitiveType.Sphere,new Vector3(-.17f,.08f,.08f),new Vector3(.25f,.16f,.34f),new Color(.12f,.13f,.16f));
+            MakeTokenPart(root.transform,"Right Foot",PrimitiveType.Sphere,new Vector3(.17f,.08f,.08f),new Vector3(.25f,.16f,.34f),new Color(.12f,.13f,.16f));
+            Color eyeColor=new Color(.08f,.08f,.08f);
+            MakeTokenPart(root.transform,"Left Eye",PrimitiveType.Sphere,new Vector3(-.085f,1.0f,.18f),new Vector3(.055f,.07f,.035f),eyeColor);
+            MakeTokenPart(root.transform,"Right Eye",PrimitiveType.Sphere,new Vector3(.085f,1.0f,.18f),new Vector3(.055f,.07f,.035f),eyeColor);
         }
     }
 
