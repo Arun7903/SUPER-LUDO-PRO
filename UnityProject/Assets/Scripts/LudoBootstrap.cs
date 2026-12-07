@@ -273,6 +273,37 @@ public class LudoBootstrap : MonoBehaviour
         for(int p=0;p<4;p++) active[p]=(p==0||p==2);
         ResetGame(); showMenu=false;
     }
+    int EvaluateComputerMove(int p,int token) {
+        int old=progress[p,token];
+        int next=old<0?0:old+dice;
+        int score=0;
+        // Prefer bringing a pawn onto the track, then making useful progress.
+        if(old<0) score+=18;
+        score+=next*2;
+        if(next==58) score+=120;
+        // Captures are valuable and send the opposing pawn back to its yard.
+        if(next<52) {
+            int landed=GlobalIndex(p,next);
+            if(IsSafe(landed)) score+=8;
+            else for(int op=0;op<4;op++) if(op!=p)
+                for(int j=0;j<4;j++)
+                    if(progress[op,j]>=0 && progress[op,j]<52 && GlobalIndex(op,progress[op,j])==landed)
+                        score+=55;
+        }
+        // A six gives another move; prioritize a move that uses it productively.
+        if(dice==6) score+=5;
+        // Small deterministic variety avoids always selecting the first pawn.
+        score+=Random.Range(0,4);
+        return score;
+    }
+    int ChooseComputerMove(List<int> legal) {
+        int best=legal[0], bestScore=int.MinValue;
+        foreach(int token in legal) {
+            int score=EvaluateComputerMove(turn,token);
+            if(score>bestScore) { bestScore=score; best=token; }
+        }
+        return best;
+    }
     IEnumerator ComputerTurn() {
         computerBusy=true;
         while(vsComputer && turn==2 && !gameOver && !onlineGame) {
@@ -282,7 +313,7 @@ public class LudoBootstrap : MonoBehaviour
             List<int> legal=new List<int>();
             for(int i=0;i<4;i++) if(CanMove(turn,i)) legal.Add(i);
             if(legal.Count==0) { rolled=false; NextTurn(); break; }
-            int choice=legal[Random.Range(0,legal.Count)];
+            int choice=ChooseComputerMove(legal);
             MovePawnLocal(choice);
             yield return new WaitForSeconds(.38f);
             if(turn!=2 || gameOver) break;
