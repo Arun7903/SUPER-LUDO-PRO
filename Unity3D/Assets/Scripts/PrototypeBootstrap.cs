@@ -40,37 +40,84 @@ public class PrototypeBootstrap : MonoBehaviour
 
     void BuildTrack()
     {
+        // 52 unique cells around the four arms of a standard 15x15 Ludo cross.
+        int[,] cells = {
+            {6,1},{6,2},{6,3},{6,4},{6,5},
+            {5,6},{4,6},{3,6},{2,6},{1,6},{0,6},
+            {0,7},{0,8},{1,8},{2,8},{3,8},{4,8},{5,8},
+            {6,9},{6,10},{6,11},{6,12},{6,13},{6,14},
+            {7,14},{8,14},{8,13},{8,12},{8,11},{8,10},{8,9},
+            {9,8},{10,8},{11,8},{12,8},{13,8},{14,8},
+            {14,7},{14,6},{13,6},{12,6},{11,6},{10,6},{9,6},
+            {8,5},{8,4},{8,3},{8,2},{8,1},{8,0},
+            {7,0},{6,0}
+        };
         for(int i=0;i<52;i++)
-        {
-            float a=(90f-i*360f/52f)*Mathf.Deg2Rad;
-            track[i]=new Vector3(Mathf.Cos(a)*5.65f,.27f,Mathf.Sin(a)*5.65f);
-        }
+            track[i]=new Vector3(cells[i,1]-7f,.28f,7f-cells[i,0]);
     }
-
     void BuildBoard()
     {
         var baseBoard=GameObject.CreatePrimitive(PrimitiveType.Cube);
-        baseBoard.name="Board Base"; baseBoard.transform.position=new Vector3(0,-.18f,0);
-        baseBoard.transform.localScale=new Vector3(15.4f,.35f,15.4f);
+        baseBoard.name="15x15 Ludo Board Base";
+        baseBoard.transform.position=new Vector3(0,-.2f,0);
+        baseBoard.transform.localScale=new Vector3(15.5f,.35f,15.5f);
         baseBoard.GetComponent<Renderer>().material.color=new Color(.12f,.14f,.18f);
-        int[,] centers={{-4,-4},{4,-4},{-4,4},{4,4}};
+
+        // Light tile grid keeps the board readable on low-memory phones.
+        for(int row=0;row<15;row++) for(int col=0;col<15;col++)
+        {
+            var tile=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            tile.name="Board Cell "+row+"-"+col;
+            tile.transform.position=new Vector3(col-7f,.015f,7f-row);
+            tile.transform.localScale=new Vector3(.96f,.06f,.96f);
+            tile.GetComponent<Renderer>().material.color=new Color(.91f,.91f,.87f);
+        }
+
+        int[,] homeCenters={{2,2},{2,12},{12,2},{12,12}};
         for(int t=0;t<4;t++)
         {
             var home=GameObject.CreatePrimitive(PrimitiveType.Cube);
-            home.name=names[t]+" Home Zone"; home.transform.position=new Vector3(centers[t,0],.12f,centers[t,1]);
-            home.transform.localScale=new Vector3(5.1f,.2f,5.1f);
+            home.name=names[t]+" Home Zone";
+            home.transform.position=new Vector3(homeCenters[t,1]-7f,.12f,7f-homeCenters[t,0]);
+            home.transform.localScale=new Vector3(5.85f,.16f,5.85f);
             home.GetComponent<Renderer>().material.color=colors[t];
+            var inner=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            inner.name=names[t]+" Token Yard";
+            inner.transform.position=home.transform.position+new Vector3(0,.13f,0);
+            inner.transform.localScale=new Vector3(3.65f,.12f,3.65f);
+            inner.GetComponent<Renderer>().material.color=new Color(.94f,.93f,.88f);
         }
+
+        // Shared track cells.
         for(int i=0;i<52;i++)
         {
-            var tile=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            tile.name="Track "+i; tile.transform.position=track[i]-new Vector3(0,.08f,0);
-            tile.transform.localScale=new Vector3(.48f,.07f,.48f);
-            tile.GetComponent<Renderer>().material.color=(i%13==0)?colors[i/13]:new Color(.94f,.93f,.86f);
+            var tile=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            tile.name="Track "+i;
+            tile.transform.position=track[i]+new Vector3(0,.08f,0);
+            tile.transform.localScale=new Vector3(.91f,.12f,.91f);
+            tile.GetComponent<Renderer>().material.color=(i%13==0)?colors[i/13]:new Color(.98f,.97f,.91f);
         }
-        var center=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        center.name="Finish Center"; center.transform.position=new Vector3(0,.18f,0);
-        center.transform.localScale=new Vector3(1.7f,.12f,1.7f);
+
+        // Six-cell colored home lanes leading toward the center.
+        Vector3[][] lanes = {
+            new Vector3[]{new Vector3(-1,.34f,5),new Vector3(-1,.34f,4),new Vector3(-1,.34f,3),new Vector3(-1,.34f,2),new Vector3(-1,.34f,1),new Vector3(-1,.34f,0)},
+            new Vector3[]{new Vector3(-5,.34f,1),new Vector3(-4,.34f,1),new Vector3(-3,.34f,1),new Vector3(-2,.34f,1),new Vector3(-1,.34f,1),new Vector3(0,.34f,1)},
+            new Vector3[]{new Vector3(1,.34f,-5),new Vector3(1,.34f,-4),new Vector3(1,.34f,-3),new Vector3(1,.34f,-2),new Vector3(1,.34f,-1),new Vector3(1,.34f,0)},
+            new Vector3[]{new Vector3(5,.34f,-1),new Vector3(4,.34f,-1),new Vector3(3,.34f,-1),new Vector3(2,.34f,-1),new Vector3(1,.34f,-1),new Vector3(0,.34f,-1)}
+        };
+        for(int t=0;t<4;t++) for(int i=0;i<6;i++)
+        {
+            var lane=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            lane.name=names[t]+" Home Lane "+i;
+            lane.transform.position=lanes[t][i];
+            lane.transform.localScale=new Vector3(.91f,.12f,.91f);
+            lane.GetComponent<Renderer>().material.color=colors[t];
+        }
+
+        var center=GameObject.CreatePrimitive(PrimitiveType.Cube);
+        center.name="Finish Center";
+        center.transform.position=new Vector3(0,.22f,0);
+        center.transform.localScale=new Vector3(1.8f,.18f,1.8f);
         center.GetComponent<Renderer>().material.color=new Color(.96f,.78f,.18f);
     }
 
