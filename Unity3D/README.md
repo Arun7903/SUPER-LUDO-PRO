@@ -1,16 +1,20 @@
 # SUPER LUDO PRO — Unity 3D Prototype
 
-This is a separate Unity project scaffold on the `unity-3d-prototype` branch. The existing HTML game and APK branch are untouched.
+This prototype is isolated on the `unity-3d-prototype` branch. The existing HTML game and its APK branch remain unchanged.
 
 ## Open in Unity
-1. Install Unity Hub and a Unity 2022.3 LTS (or newer LTS) editor with Android Build Support, Android SDK & NDK Tools, and OpenJDK.
-2. In Unity Hub, choose **Add project from disk** and select the `Unity3D` folder.
-3. Create a new scene named `Main`, add an empty GameObject named `Game`, and attach `Assets/Scripts/PrototypeBootstrap.cs`.
-4. Press Play. The prototype generates a low-poly board, four colored home zones, tokens, and a simple dice/turn control.
+1. Install Unity Hub and Unity 2022.3 LTS with Android Build Support, Android SDK & NDK Tools, and OpenJDK.
+2. Add this `Unity3D` folder as a project in Unity Hub.
+3. Create a scene named `Main`, add an empty GameObject named `Game`, and attach `Assets/Scripts/PrototypeBootstrap.cs`.
+4. Press Play to generate the 3D board and test the prototype.
 
-## Prototype scope
-- Procedural low-poly 3D board and four token groups
-- Tap/click dice roll and step-by-step token movement demo
-- Optimized primitive meshes and simple materials for modest Android devices
+## Implemented prototype rules
+- Four teams with four tokens each.
+- Dice roll and turn rotation; a six is required to leave the home area.
+- Tokens move one animated step at a time.
+- Exact roll required to reach the finish.
+- Basic safe-square protection and token capture/reset.
+- A simple win state when one token reaches the finish lane endpoint.
 
-This is a starting prototype, not a finished Ludo rules engine, online multiplayer build, or installable APK. Those require further implementation and a Unity Android build environment.
+## Still required
+The board path and home lanes are simplified prototype geometry, not a fully verified traditional Ludo board. The remaining work includes correct standard 15×15 Ludo path geometry, all-four-token victory rules, six-extra-turn/capture bonus refinements, player-count selection, audio, polished character models/animations, online multiplayer, full device testing, and an Android APK build. This source scaffold is not yet an installable APK.
