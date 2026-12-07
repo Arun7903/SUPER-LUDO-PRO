@@ -161,7 +161,14 @@ public class LudoBootstrap : MonoBehaviour
         }
         for(int p=0;p<4;p++) for(int i=0;i<6;i++)
             Cube(Names[p]+" lane "+i,homeLane[p,i],new Vector3(.58f,.15f,.58f),playerMats[p]);
-        Cube("Finish center",new Vector3(0,.30f,0),new Vector3(1.45f,.18f,1.45f),whiteMat);
+        // Raised gold trim and decorative center medallion make the board easier to read.
+        Material goldMat=Mat(new Color(.96f,.68f,.16f));
+        Cube("Outer gold trim north",new Vector3(0,.25f,-6.52f),new Vector3(13.15f,.12f,.12f),goldMat);
+        Cube("Outer gold trim south",new Vector3(0,.25f,6.52f),new Vector3(13.15f,.12f,.12f),goldMat);
+        Cube("Outer gold trim east",new Vector3(6.52f,.25f,0),new Vector3(.12f,.12f,13.15f),goldMat);
+        Cube("Outer gold trim west",new Vector3(-6.52f,.25f,0),new Vector3(.12f,.12f,13.15f),goldMat);
+        Cube("Finish center",new Vector3(0,.30f,0),new Vector3(1.45f,.18f,1.45f),goldMat);
+        Sphere("Center jewel",new Vector3(0,.55f,0),new Vector3(.58f,.22f,.58f),whiteMat);
         for(int p=0;p<4;p++) {
             Vector3 c=p==0?new Vector3(-.35f,.43f,-.35f):p==1?new Vector3(.35f,.43f,-.35f):p==2?new Vector3(.35f,.43f,.35f):new Vector3(-.35f,.43f,.35f);
             Cube("Finish "+Names[p],c,new Vector3(.55f,.12f,.55f),playerMats[p]);
@@ -177,7 +184,7 @@ public class LudoBootstrap : MonoBehaviour
         cube.transform.localScale=Vector3.one*.92f;
         cube.GetComponent<Renderer>().material=diceMat;
         // Top-face pips are repositioned for the rolled value.
-        for(int i=0;i<5;i++) {
+        for(int i=0;i<6;i++) {
             var pip=GameObject.CreatePrimitive(PrimitiveType.Sphere);
             pip.name="Dice pip "+i; pip.transform.SetParent(diceObject.transform,false);
             pip.transform.localScale=Vector3.one*.13f;
@@ -187,14 +194,14 @@ public class LudoBootstrap : MonoBehaviour
         SetDiceFace(1);
     }
     void SetDiceFace(int value) {
-        Vector2[] positions=new Vector2[5];
+        Vector2[] positions=new Vector2[6];
         int count=0;
         if(value==1) { positions[0]=Vector2.zero; count=1; }
         if(value==2) { positions[0]=new Vector2(-.22f,-.22f); positions[1]=new Vector2(.22f,.22f); count=2; }
         if(value==3) { positions[0]=new Vector2(-.22f,-.22f); positions[1]=Vector2.zero; positions[2]=new Vector2(.22f,.22f); count=3; }
         if(value==4) { positions[0]=new Vector2(-.22f,-.22f); positions[1]=new Vector2(-.22f,.22f); positions[2]=new Vector2(.22f,-.22f); positions[3]=new Vector2(.22f,.22f); count=4; }
         if(value==5) { positions[0]=new Vector2(-.22f,-.22f); positions[1]=new Vector2(-.22f,.22f); positions[2]=Vector2.zero; positions[3]=new Vector2(.22f,-.22f); positions[4]=new Vector2(.22f,.22f); count=5; }
-        if(value==6) { positions[0]=new Vector2(-.22f,-.22f); positions[1]=new Vector2(-.22f,0); positions[2]=new Vector2(-.22f,.22f); positions[3]=new Vector2(.22f,-.22f); positions[4]=new Vector2(.22f,0); count=5; }
+        if(value==6) { positions[0]=new Vector2(-.22f,-.22f); positions[1]=new Vector2(-.22f,0); positions[2]=new Vector2(-.22f,.22f); positions[3]=new Vector2(.22f,-.22f); positions[4]=new Vector2(.22f,0); positions[5]=new Vector2(.22f,.22f); count=6; }
         for(int i=0;i<dicePips.Count;i++) {
             dicePips[i].SetActive(i<count);
             if(i<count) dicePips[i].transform.localPosition=new Vector3(positions[i].x,.49f,positions[i].y);
