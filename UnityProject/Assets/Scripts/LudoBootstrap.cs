@@ -58,7 +58,7 @@ public class LudoBootstrap : MonoBehaviour
             var evt=JsonUtility.FromJson<LudoNetServerEvent>(text);
             if(evt==null) return;
             if(!string.IsNullOrEmpty(evt.roomCode)) { roomCode=evt.roomCode; onlineStatus=evt.type+": room "+roomCode; }
-            if(evt.players!=null) for(int n=0;n<evt.players.Length;n++) if(evt.players[n].name==playerName) onlineSeat=evt.players[n].seat;
+            if(evt.type=="created" || evt.type=="joined") onlineSeat=evt.seat;
             if(evt.type=="game_started") {
                 onlineGame=true; showOnline=false; showMenu=false;
                 playerCount=evt.players==null?2:evt.players.Length;
