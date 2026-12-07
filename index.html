@@ -1119,16 +1119,32 @@ window.chooseMode = chooseMode;
 window.backToModes = backToModes;
 window.startOfflineWithPlayers = startOfflineWithPlayers;
 window.startGame = startGame;
-// Bind player controls directly (avoids delegated/capture click handlers).
-document.addEventListener('DOMContentLoaded',()=>{
- const ids=['2','3','4'];
- ids.forEach(n=>{
-  const b=Array.from(document.querySelectorAll('#playerCountPanel button')).find(x=>x.textContent.trim().startsWith(n+' PLAYERS'));
-  if(b){b.removeAttribute('onclick');b.addEventListener('click',()=>window.startOfflineWithPlayers(Number(n)));}
+// Bind player controls immediately: the panel is already in the parsed DOM here.
+(()=>{
+ const panel=document.getElementById('playerCountPanel');
+ if(!panel)return;
+ const buttons=panel.querySelectorAll('.count-options button');
+ [2,3,4].forEach((n,index)=>{
+  const b=buttons[index];
+  if(!b)return;
+  b.type='button';
+  b.onclick=null;
+  b.addEventListener('click',function(ev){
+   ev.preventDefault();ev.stopPropagation();
+   window.startOfflineWithPlayers(n);
+  },{passive:false});
+  b.addEventListener('touchend',function(ev){
+   ev.preventDefault();
+   window.startOfflineWithPlayers(n);
+  },{passive:false});
  });
- const back=Array.from(document.querySelectorAll('#playerCountPanel button')).find(x=>x.textContent.includes('BACK TO MODES'));
- if(back){back.removeAttribute('onclick');back.addEventListener('click',()=>window.backToModes());}
-});
+ const back=panel.querySelector('.back-mode');
+ if(back){
+  back.type='button';back.onclick=null;
+  back.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();window.backToModes();});
+  back.addEventListener('touchend',ev=>{ev.preventDefault();window.backToModes();},{passive:false});
+ }
+})();
 
 
 </script>
