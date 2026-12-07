@@ -1,0 +1,60 @@
+name: Unity 3D Source Check
+
+on:
+  push:
+    branches:
+      - unity-3d-prototype
+    paths:
+      - 'Unity3D/**'
+      - '.github/workflows/unity-source-check.yml'
+  pull_request:
+    branches:
+      - unity-3d-prototype
+    paths:
+      - 'Unity3D/**'
+      - '.github/workflows/unity-source-check.yml'
+  workflow_dispatch:
+
+jobs:
+  source-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate Unity source scaffold
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path("Unity3D")
+          script = (root / "Assets/Scripts/PrototypeBootstrap.cs").read_text()
+          editor = (root / "Assets/Editor/SuperLudoEditorTools.cs").read_text()
+          manifest = (root / "Packages/manifest.json").read_text()
+
+          for left, right, label in [("{", "}", "braces"), ("(", ")", "parentheses")]:
+              if script.count(left) != script.count(right):
+                  raise SystemExit(f"C# {label} are unbalanced")
+          if len(re.findall(r"\bvoid\s+(?:Start|BuildTrack|BuildBoard|BuildTokens|BuildUI|RollDice|EndTurn)\s*\(", script)) < 7:
+              raise SystemExit("Required game methods are missing")
+          if "StandaloneInputModule" not in script or "TokenTapSelector" not in script:
+              raise SystemExit("UI input or token tap selection is missing")
+          if "com.unity.modules.ui" not in manifest:
+              raise SystemExit("Unity UI module dependency is missing")
+          if "CreateMainScene" not in editor or "BuildAndroidApk" not in editor:
+              raise SystemExit("Editor setup/build menu actions are missing")
+
+          match = re.search(r"int\[,]\s*cells\s*=\s*\{(.*?)\};", script, re.S)
+          if not match:
+              raise SystemExit("Track coordinate array not found")
+          cells = [(int(a), int(b)) for a, b in re.findall(r"\{\s*(\d+)\s*,\s*(\d+)\s*\}", match.group(1))]
+          if len(cells) != 52:
+              raise SystemExit(f"Expected 52 track cells, found {len(cells)}")
+          if len(set(cells)) != 52:
+              raise SystemExit("Track contains duplicate coordinates")
+          if any(not (0 <= row < 15 and 0 <= col < 15) for row, col in cells):
+              raise SystemExit("Track coordinate is outside the 15x15 board")
+
+          print("PASS: source structure, 52 unique track cells, UI hooks, and Android build helper.")
+          print("NOTE: This is static validation only; it does not compile Unity or create an APK.")
+          PY
