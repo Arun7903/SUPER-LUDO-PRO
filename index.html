@@ -473,6 +473,27 @@ body.mode-offline .new{flex:0 0 auto;margin:2px auto 4px;padding:10px 22px;font-
  body.mode-offline .log{font-size:11px}
 }
 
+
+/* SUPER LUDO PRO — enhanced 3D board presentation */
+.board{
+ transform:perspective(1100px) rotateX(7deg);
+ transform-style:preserve-3d;
+ box-shadow:0 28px 38px #0009,0 12px 0 #8a6429,inset 0 0 0 3px #fff8,inset 0 0 22px #9c783b88;
+}
+.board:before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:8;
+ border:2px solid #fff8;border-radius:10px;
+ box-shadow:inset 0 0 18px #fff6,inset 0 -12px 18px #0002;
+}
+.yard{
+ box-shadow:inset 0 5px 10px #fff5,inset 0 -8px 12px #0005,0 3px 5px #0005;
+ transform:translateZ(3px);
+}
+.base,.sq{box-shadow:inset 0 2px 3px #fff, inset 0 -2px 3px #8888,0 1px 1px #0003;}
+.center{transform:translateZ(7px);box-shadow:inset 0 0 14px #fff9,0 5px 8px #0007;}
+.token .person{filter:drop-shadow(0 5px 3px #0009);}
+@media(max-width:480px){.board{transform:perspective(900px) rotateX(5deg);}}
+
 </style>
 </head>
 
