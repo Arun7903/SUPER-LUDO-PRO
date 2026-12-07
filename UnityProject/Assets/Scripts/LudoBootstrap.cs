@@ -177,6 +177,22 @@ public class LudoBootstrap : MonoBehaviour
                 head.transform.localPosition=new Vector3(0,1.10f,0); head.transform.localScale=Vector3.one*.43f; head.GetComponent<Renderer>().material=skinMat;
                 var hat=GameObject.CreatePrimitive(PrimitiveType.Sphere); hat.transform.SetParent(root.transform,false);
                 hat.transform.localPosition=new Vector3(0,1.36f,0); hat.transform.localScale=new Vector3(.48f,.17f,.48f); hat.GetComponent<Renderer>().material=playerMats[p];
+                // Simple low-poly cartoon face and limbs; all parts are children so the pawn animates as one character.
+                var eyeMat=darkMat;
+                for(int eye=0;eye<2;eye++) {
+                    var e=GameObject.CreatePrimitive(PrimitiveType.Sphere); e.transform.SetParent(root.transform,false);
+                    e.transform.localPosition=new Vector3(eye==0?-.105f:.105f,1.12f,.185f);
+                    e.transform.localScale=new Vector3(.065f,.085f,.045f); e.GetComponent<Renderer>().material=eyeMat;
+                }
+                for(int side=0;side<2;side++) {
+                    var arm=GameObject.CreatePrimitive(PrimitiveType.Capsule); arm.transform.SetParent(root.transform,false);
+                    arm.transform.localPosition=new Vector3(side==0?-.29f:.29f,.58f,0);
+                    arm.transform.localRotation=Quaternion.Euler(0,0,side==0?24f:-24f);
+                    arm.transform.localScale=new Vector3(.14f,.30f,.14f); arm.GetComponent<Renderer>().material=playerMats[p];
+                    var leg=GameObject.CreatePrimitive(PrimitiveType.Capsule); leg.transform.SetParent(root.transform,false);
+                    leg.transform.localPosition=new Vector3(side==0?-.12f:.12f,.13f,0);
+                    leg.transform.localScale=new Vector3(.15f,.24f,.15f); leg.GetComponent<Renderer>().material=darkMat;
+                }
                 root.transform.position=HomePos(p,i); pawns[p].Add(root);
             }
         }
@@ -242,7 +258,11 @@ public class LudoBootstrap : MonoBehaviour
         if(won) { gameOver=true; winner=p; message=Names[p]+" WINS!"; PlayTone(880f,.45f); return; }
         if(dice!=6) NextTurn(); else message=Names[p]+" rolled a six — play again";
     }
-    void NextTurn() { for(int n=0;n<4;n++) { turn=(turn+1)%4; if(active[turn]) break; } if(!gameOver) message=Names[turn]+" player: roll the dice"; }
+    void NextTurn() {
+        consecutiveSix=0; // consecutive sixes belong to one player's turn only
+        for(int n=0;n<4;n++) { turn=(turn+1)%4; if(active[turn]) break; }
+        if(!gameOver) message=Names[turn]+" player: roll the dice";
+    }
     void SetPlayers(int count) {
         playerCount=count; for(int p=0;p<4;p++) active[p]=count==4||(count==3&&p<3)||(count==2&&(p==0||p==2));
         ResetGame(); showMenu=false;
@@ -252,7 +272,16 @@ public class LudoBootstrap : MonoBehaviour
         for(int p=0;p<4;p++) for(int i=0;i<4;i++) { progress[p,i]=-1; pawns[p][i].transform.position=HomePos(p,i); }
         message="RED player: roll the dice";
     }
-    void Update() { if(Input.GetKeyDown(KeyCode.Space)) RollDice(); }
+    void Update() {
+        if(Input.GetKeyDown(KeyCode.Space)) RollDice();
+        // A subtle idle bob keeps the cartoon pawns lively without expensive animation rigs.
+        if(!busy && !showMenu && !gameOver) {
+            float bob=Mathf.Sin(Time.time*2.2f)*.035f;
+            for(int p=0;p<4;p++) for(int i=0;i<4;i++) {
+                if(progress[p,i]<0) pawns[p][i].transform.position=HomePos(p,i)+Vector3.up*bob;
+            }
+        }
+    }
     void DrawOnlineLobby(float x,float y,float w) {
         float h=Screen.height*.66f;
         GUI.Box(new Rect(x,y,w,h),"ONLINE LOBBY");

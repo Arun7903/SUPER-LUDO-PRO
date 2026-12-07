@@ -6,36 +6,31 @@
 - Android application ID: `com.superludopro.game`
 - Orientation: Landscape
 
-## Current offline game features
-- Procedurally generated 3D square board and four colored cartoon-style characters
+## Offline gameplay in this upgrade branch
+- Procedural 3D board with four colored home yards, a 52-space outer track and six-space home lanes
+- Four cartoon-style player pawns per color, with head, face, arms and legs built from lightweight primitives
 - 2-player (Red vs Yellow), 3-player and 4-player local pass-and-play modes
-- Dice roll and token selection
-- A maximum of two consecutive sixes; after two sixes the next dice result is limited to 1–5
-- Six required to leave home, safe squares, token capture, home lanes, exact finish and winner detection
-- Basic token hop movement animation
+- Dice roll and individual token selection
+- Six required to leave the yard, safe squares, captures, home lanes, exact finish and winner detection
+- A maximum of two consecutive sixes for the same player; the next roll is restricted to 1–5
+- Lightweight hop movement and subtle idle animation
 - Procedural UI sound tones with a sound toggle
 - Main menu, settings panel and new-game/reset flow
 
 ## Build setup
-Unity Cloud Build:
-- Repository: `Arun7903/SUPER-LUDO-PRO`
-- Branch: `main`
-- Project subfolder: `UnityProject`
+- Unity project root: `UnityProject/`
+- Android application ID: `com.superludopro.game`
 - Build target: Android
+- Orientation: Landscape
 
-The Editor setup script sets the Android package ID, landscape orientation and main build scene when Unity loads the project.
+The Editor setup script configures the Android package ID, landscape orientation and main build scene. The upgrade branch must still be compiled in Unity 6.6 and tested on a physical Android device before release.
 
-## Online multiplayer development
-- A Node.js WebSocket room/turn relay MVP is in `server/` and has a Render blueprint.
-- A Unity WebSocket client wrapper is in `Assets/Scripts/LudoOnlineClient.cs`; it uses NativeWebSocket from the Unity Package Manager.
-- Before connecting, deploy `server/` to Render and replace the placeholder URL in the client with the service's `wss://` URL.
-- The online client is a transport/API scaffold only; it is not yet wired into the Ludo game UI or local board state.
+## Online multiplayer status
+A Node.js WebSocket room/turn relay and Unity WebSocket client are present. They are still a development scaffold and are not yet a complete, verified online game. Production-authoritative state validation, full Unity UI integration, matchmaking, reconnect/resume and multi-device gameplay QA remain.
 
-## Not yet complete / must not be represented as finished
-- Online multiplayer: room server and WebSocket transport scaffolding exist, but the game is not end-to-end playable online yet. Authoritative dice/token validation, board-state synchronization, UI integration, player identity, matchmaking and reconnect/resume remain.
-- Art is procedural prototype geometry, not final polished 3D character models.
-- Movement is a simple hop, not a full walk-cycle animation.
-- Audio is generated UI tones, not a complete sound/music pack.
-- The project has not yet passed a successful Unity Cloud compile or on-device gameplay test.
-
-Build only after reviewing the Unity Cloud logs. After a successful build, install the APK and test every player mode and game rule on Android before release.
+## Remaining polish and release checks
+- Replace procedural character primitives with final optimized character assets and full walk/victory animations
+- Add a polished 3D dice model and complete sound/music pack
+- Add and test a computer opponent
+- Compile the Unity project, inspect logs, install the APK and test all local player modes and rules on Android
+- Complete and security-test online multiplayer before advertising it as playable
