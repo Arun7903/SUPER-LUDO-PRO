@@ -1,5 +1,5 @@
 const http = require("http");
-const { WebSocketServer } = require("ws");
+const { WebSocket, WebSocketServer } = require("ws");
 const crypto = require("crypto");
 
 const PORT = Number(process.env.PORT || 3000);
@@ -14,13 +14,13 @@ const server = http.createServer((req, res) => {
 const wss = new WebSocketServer({ server, maxPayload: 16 * 1024 });
 
 function send(ws, type, data = {}) {
-  if (ws.readyState === ws.OPEN) ws.send(JSON.stringify({ type, ...data }));
+  if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type, ...data }));
 }
 function roomSnapshot(room) {
   return {
     roomCode: room.code,
-    status: room.players.length >= 2 ? "ready" : "waiting",
-    players: room.players.map((p, index) => ({ seat: index, name: p.name, connected: p.ws.readyState === p.ws.OPEN })),
+    status: room.status,
+    players: room.players.map((p, index) => ({ seat: index, name: p.name, connected: p.ws.readyState === WebSocket.OPEN })),
     maxPlayers: room.maxPlayers,
     gameState: room.gameState
   };
@@ -81,10 +81,22 @@ function handle(ws, msg) {
     if (seat !== room.gameState.turn) return send(ws, "error", { code: "NOT_YOUR_TURN", message: "Wait for your turn" });
     const action = msg.action;
     if (!action || !["roll","move"].includes(action.kind)) return send(ws, "error", { code: "BAD_ACTION", message: "Unsupported action" });
-    // Server relays bounded action payloads; authoritative Ludo rule validation is a required next hardening step.
-    room.gameState.moves.push({ seat, action: { kind: action.kind, token: Number.isInteger(action.token) ? action.token : null, dice: Number.isInteger(action.dice) ? action.dice : null }, at: Date.now() });
-    if (action.kind === "move" && action.nextSeat === true) room.gameState.turn = (room.gameState.turn + 1) % room.players.length;
-    broadcast(room, "game_action", { seat, action: room.gameState.moves[room.gameState.moves.length - 1].action, state: room.gameState });
+    if (action.kind === "roll") {
+      if (room.gameState.dice !== null) return send(ws, "error", { code: "ROLL_ALREADY_DONE", message: "Move a token before rolling again" });
+      const dice = crypto.randomInt(1, 7);
+      room.gameState.dice = dice;
+      const event = { kind: "roll", dice };
+      room.gameState.moves.push({ seat, action: event, at: Date.now() });
+      return broadcast(room, "game_action", { seat, action: event, state: room.gameState });
+    }
+    if (room.gameState.dice === null) return send(ws, "error", { code: "ROLL_FIRST", message: "Roll the dice first" });
+    if (!Number.isInteger(action.token) || action.token < 0 || action.token > 3) return send(ws, "error", { code: "BAD_TOKEN", message: "Token must be between 0 and 3" });
+    const rolledValue = room.gameState.dice;
+    const event = { kind: "move", token: action.token, dice: rolledValue };
+    room.gameState.moves.push({ seat, action: event, at: Date.now() });
+    room.gameState.dice = null;
+    if (rolledValue !== 6) room.gameState.turn = (room.gameState.turn + 1) % room.players.length;
+    broadcast(room, "game_action", { seat, action: event, state: room.gameState });
   }
 }
 wss.on("connection", ws => {
