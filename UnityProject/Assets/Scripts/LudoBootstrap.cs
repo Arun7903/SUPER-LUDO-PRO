@@ -17,13 +17,15 @@ public class LudoBootstrap : MonoBehaviour
     readonly Vector3[,] homeLane = new Vector3[4,6];
     readonly bool[] active = { true,true,true,true };
     int playerCount=4, turn=0, dice=0, consecutiveSix=0;
-    bool rolled=false, gameOver=false, busy=false, soundOn=true, showMenu=true, showSettings=false;
+    bool rolled=false, gameOver=false, busy=false, soundOn=true, showMenu=true, showSettings=false, showOnline=false;
     int winner=-1;
     Camera cam;
     AudioSource audioSource;
     Material[] playerMats = new Material[4];
     Material boardMat, tileMat, whiteMat, darkMat, skinMat;
     string message="Choose players and start the game";
+    string playerName="Player", roomCode="", onlineStatus="Not connected";
+    LudoOnlineClient onlineClient;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Boot() {
@@ -39,8 +41,12 @@ public class LudoBootstrap : MonoBehaviour
         skinMat=Mat(new Color(1f,.78f,.60f));
         for(int p=0;p<4;p++) playerMats[p]=Mat(Colors[p]);
         BuildTrackCoordinates(); SetupCamera(); SetupAudio(); BuildBoard(); BuildPawns();
+        onlineClient=GetComponent<LudoOnlineClient>();
+        if(onlineClient==null) onlineClient=gameObject.AddComponent<LudoOnlineClient>();
+        onlineClient.OnServerMessage += HandleOnlineMessage;
         message="RED player: roll the dice";
     }
+    void HandleOnlineMessage(string text) { onlineStatus=text; }
     void SetupAudio() {
         audioSource=gameObject.AddComponent<AudioSource>();
         audioSource.playOnAwake=false;
@@ -201,6 +207,22 @@ public class LudoBootstrap : MonoBehaviour
         message="RED player: roll the dice";
     }
     void Update() { if(Input.GetKeyDown(KeyCode.Space)) RollDice(); }
+    void DrawOnlineLobby(float x,float y,float w) {
+        GUI.Box(new Rect(x-18,y-8,w+36,220),"ONLINE LOBBY");
+        GUI.Label(new Rect(x,y+18,w,22),"Player name");
+        playerName=GUI.TextField(new Rect(x,y+40,w,30),playerName,18);
+        GUI.Label(new Rect(x,y+72,w,22),"Room code (to join)");
+        roomCode=GUI.TextField(new Rect(x,y+94,w,30),roomCode,6).ToUpperInvariant();
+        if(!onlineClient.Connected) {
+            if(GUI.Button(new Rect(x,y+132,w,34),"CONNECT TO SERVER")) onlineClient.Connect();
+        } else {
+            if(GUI.Button(new Rect(x,y+132,w,34),"CREATE ROOM (4 PLAYERS)")) onlineClient.CreateRoom(playerName,4);
+            if(GUI.Button(new Rect(x,y+170,w*.48f,34),"JOIN ROOM")) onlineClient.JoinRoom(playerName,roomCode);
+            if(GUI.Button(new Rect(x+w*.52f,y+170,w*.48f,34),"START (HOST)")) onlineClient.StartRoom();
+        }
+        GUI.Label(new Rect(x,y+204,w,32),onlineStatus);
+        if(GUI.Button(new Rect(x+w-72,y-2,72,26),"CLOSE")) showOnline=false;
+    }
     void OnGUI() {
         GUI.skin.label.fontSize=Mathf.Max(14,Screen.height/42);
         GUI.skin.button.fontSize=Mathf.Max(13,Screen.height/48);
@@ -209,12 +231,13 @@ public class LudoBootstrap : MonoBehaviour
         GUI.Box(new Rect(margin,margin,panelW,92),"SUPER LUDO PRO");
         GUI.Label(new Rect(margin+16,margin+34,panelW-32,26),message);
         if(showMenu) {
-            GUI.Box(new Rect(Screen.width*.15f,Screen.height*.28f,Screen.width*.70f,Screen.height*.43f),"SELECT GAME MODE");
-            float x=Screen.width*.22f,w=Screen.width*.56f,y=Screen.height*.38f,h=48;
+            GUI.Box(new Rect(Screen.width*.10f,Screen.height*.12f,Screen.width*.80f,Screen.height*.78f),"SELECT GAME MODE");
+            float x=Screen.width*.22f,w=Screen.width*.56f,y=Screen.height*.25f,h=40;
             if(GUI.Button(new Rect(x,y,w,h),"2 PLAYERS (RED vs YELLOW)")) SetPlayers(2);
-            if(GUI.Button(new Rect(x,y+58,w,h),"3 PLAYERS")) SetPlayers(3);
-            if(GUI.Button(new Rect(x,y+116,w,h),"4 PLAYERS")) SetPlayers(4);
-            if(GUI.Button(new Rect(x,y+174,w,h),"SOUND: "+(soundOn?"ON":"OFF"))) soundOn=!soundOn;
+            if(GUI.Button(new Rect(x,y+46,w,h),"3 PLAYERS")) SetPlayers(3);
+            if(GUI.Button(new Rect(x,y+92,w,h),"4 PLAYERS")) SetPlayers(4);
+            if(GUI.Button(new Rect(x,y+138,w,h),"SOUND: "+(soundOn?"ON":"OFF"))) soundOn=!soundOn;
+            if(showOnline) DrawOnlineLobby(x,y+232,w);
             return;
         }
         float bottom=Screen.height-190, bw=(Screen.width-50)/2f;
