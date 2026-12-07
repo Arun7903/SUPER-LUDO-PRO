@@ -1,19 +1,28 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class LudoBootstrap : MonoBehaviour
 {
-    static readonly Color[] PlayerColors = {
-        new Color(0.92f, 0.16f, 0.18f), new Color(0.12f, 0.68f, 0.32f),
-        new Color(1f, 0.78f, 0.12f), new Color(0.12f, 0.42f, 0.92f)
+    static readonly Color[] Colors = {
+        new Color(.91f,.16f,.18f), new Color(.12f,.66f,.31f),
+        new Color(1f,.76f,.12f), new Color(.12f,.40f,.91f)
     };
+    static readonly string[] Names = { "RED", "GREEN", "YELLOW", "BLUE" };
+    static readonly int[] Starts = { 0, 13, 26, 39 };
+    static readonly int[] Safe = { 0, 8, 13, 21, 26, 34, 39, 47 };
     readonly List<GameObject>[] pawns = new List<GameObject>[4];
-    readonly int[] progress = { -1, -1, -1, -1 };
-    readonly int[] pawnProgress = new int[16];
-    int players = 4, currentPlayer, diceValue, selectedPawn;
-    bool hasRolled, soundOn = true;
+    readonly int[,] progress = new int[4,4];
+    readonly Vector3[] track = new Vector3[52];
+    readonly Vector3[,] homeLane = new Vector3[4,6];
+    readonly bool[] active = { true,true,true,true };
+    int playerCount=4, turn=0, dice=0, consecutiveSix=0;
+    bool rolled=false, gameOver=false, busy=false, soundOn=true, showMenu=true;
+    int winner=-1;
     Camera cam;
-    Material boardMat, tileMat, whiteMat, darkMat;
+    Material[] playerMats = new Material[4];
+    Material boardMat, tileMat, whiteMat, darkMat, skinMat;
+    string message="Choose players and start the game";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Boot() {
@@ -22,113 +31,178 @@ public class LudoBootstrap : MonoBehaviour
     }
 
     void Start() {
-        Application.targetFrameRate = 60;
-        boardMat = Mat(new Color(.12f,.15f,.22f));
-        tileMat = Mat(new Color(.94f,.92f,.84f));
-        whiteMat = Mat(Color.white);
-        darkMat = Mat(new Color(.12f,.14f,.2f));
-        SetupCamera();
-        BuildBoard();
-        BuildPawns();
+        Application.targetFrameRate=60;
+        for(int p=0;p<4;p++) for(int i=0;i<4;i++) progress[p,i]=-1;
+        boardMat=Mat(new Color(.10f,.13f,.20f)); tileMat=Mat(new Color(.94f,.93f,.87f));
+        whiteMat=Mat(Color.white); darkMat=Mat(new Color(.12f,.15f,.22f));
+        skinMat=Mat(new Color(1f,.78f,.60f));
+        for(int p=0;p<4;p++) playerMats[p]=Mat(Colors[p]);
+        BuildTrackCoordinates(); SetupCamera(); BuildBoard(); BuildPawns();
+        message="RED player: roll the dice";
     }
-
-    Material Mat(Color c) { var m = new Material(Shader.Find("Standard")); m.color=c; return m; }
+    Material Mat(Color c) { var m=new Material(Shader.Find("Standard")); m.color=c; return m; }
     void SetupCamera() {
-        var go = new GameObject("Main Camera"); cam=go.AddComponent<Camera>();
-        go.tag="MainCamera"; go.transform.position=new Vector3(0,15,-11);
-        go.transform.rotation=Quaternion.Euler(52,0,0); cam.orthographic=true; cam.orthographicSize=9.4f;
-        cam.backgroundColor=new Color(.055f,.075f,.12f);
-        var lightGo=new GameObject("Sun"); var light=lightGo.AddComponent<Light>();
-        light.type=LightType.Directional; light.intensity=1.25f;
-        lightGo.transform.rotation=Quaternion.Euler(50,-30,0);
+        var go=new GameObject("Main Camera"); cam=go.AddComponent<Camera>(); go.tag="MainCamera";
+        go.transform.position=new Vector3(0,16,-11); go.transform.rotation=Quaternion.Euler(55,0,0);
+        cam.orthographic=true; cam.orthographicSize=9.2f; cam.backgroundColor=new Color(.035f,.055f,.095f);
+        var lightGo=new GameObject("Board Light"); var l=lightGo.AddComponent<Light>();
+        l.type=LightType.Directional; l.intensity=1.25f; lightGo.transform.rotation=Quaternion.Euler(48,-28,0);
     }
-    GameObject Cube(string n, Vector3 p, Vector3 s, Material m) {
-        var g=GameObject.CreatePrimitive(PrimitiveType.Cube); g.name=n; g.transform.position=p; g.transform.localScale=s; g.GetComponent<Renderer>().material=m; return g;
+    GameObject Cube(string n,Vector3 p,Vector3 s,Material m) {
+        var g=GameObject.CreatePrimitive(PrimitiveType.Cube); g.name=n; g.transform.position=p; g.transform.localScale=s;
+        g.GetComponent<Renderer>().material=m; return g;
     }
-    GameObject Sphere(string n, Vector3 p, float scale, Material m) {
-        var g=GameObject.CreatePrimitive(PrimitiveType.Sphere); g.name=n; g.transform.position=p; g.transform.localScale=Vector3.one*scale; g.GetComponent<Renderer>().material=m; return g;
+    GameObject Sphere(string n,Vector3 p,Vector3 s,Material m) {
+        var g=GameObject.CreatePrimitive(PrimitiveType.Sphere); g.name=n; g.transform.position=p; g.transform.localScale=s;
+        g.GetComponent<Renderer>().material=m; return g;
     }
-    void BuildBoard() {
-        Cube("Board Base",Vector3.zero,new Vector3(13,.35f,13),boardMat);
-        Cube("Center",new Vector3(0,.22f,0),new Vector3(2.6f,.12f,2.6f),whiteMat);
-        Vector3[] homes={new Vector3(-4.4f,.25f,-4.4f),new Vector3(4.4f,.25f,-4.4f),new Vector3(4.4f,.25f,4.4f),new Vector3(-4.4f,.25f,4.4f)};
-        for(int p=0;p<4;p++){
-            var home=Cube("Player Home "+p,homes[p],new Vector3(3.2f,.16f,3.2f),Mat(PlayerColors[p]));
-            home.GetComponent<Renderer>().material.color=PlayerColors[p];
-            for(int i=0;i<4;i++){
-                float x=homes[p].x+((i%2)*1.05f-.52f), z=homes[p].z+((i/2)*1.05f-.52f);
-                var pad=Sphere("Home Pad",new Vector3(x,.43f,z),.78f,whiteMat);
-            }
+    void BuildTrackCoordinates() {
+        // 13 spaces per side, arranged as a square loop.
+        for(int i=0;i<13;i++) {
+            float t=i/12f;
+            track[i]=new Vector3(-5.4f+t*10.8f,.30f,-2.35f);
+            track[13+i]=new Vector3(2.35f,.30f,-5.4f+t*10.8f);
+            track[26+i]=new Vector3(5.4f-t*10.8f,.30f,2.35f);
+            track[39+i]=new Vector3(-2.35f,.30f,5.4f-t*10.8f);
         }
-        for(int i=0;i<52;i++){
-            float a=(i/13)*Mathf.PI*.5f;
-            float t=(i%13)/13f;
-            float x,z;
-            if(i<13){x=-5.4f+t*10.8f;z=-2.35f;}
-            else if(i<26){x=2.35f;z=-5.4f+t*10.8f;}
-            else if(i<39){x=5.4f-t*10.8f;z=2.35f;}
-            else{x=-2.35f;z=5.4f-t*10.8f;}
-            Cube("Track "+i,new Vector3(x,.27f,z),new Vector3(.68f,.13f,.68f),tileMat);
-        }
-        for(int i=-1;i<=1;i++){
-            Cube("Center Red",new Vector3(i*.42f,.32f,-.42f),new Vector3(.38f,.12f,.38f),Mat(PlayerColors[0]));
-            Cube("Center Green",new Vector3(.42f,.32f,i*.42f),new Vector3(.38f,.12f,.38f),Mat(PlayerColors[1]));
-            Cube("Center Yellow",new Vector3(i*.42f,.32f,.42f),new Vector3(.38f,.12f,.38f),Mat(PlayerColors[2]));
-            Cube("Center Blue",new Vector3(-.42f,.32f,i*.42f),new Vector3(.38f,.12f,.38f),Mat(PlayerColors[3]));
-        }
-    }
-    void BuildPawns() {
-        for(int p=0;p<4;p++){
-            pawns[p]=new List<GameObject>();
-            for(int i=0;i<4;i++){
-                var root=new GameObject("Player "+p+" Pawn "+i);
-                var body=GameObject.CreatePrimitive(PrimitiveType.Capsule); body.transform.SetParent(root.transform);
-                body.transform.localPosition=new Vector3(0,.58f,0); body.transform.localScale=new Vector3(.48f,.55f,.48f);
-                body.GetComponent<Renderer>().material=Mat(PlayerColors[p]);
-                var head=GameObject.CreatePrimitive(PrimitiveType.Sphere); head.transform.SetParent(root.transform);
-                head.transform.localPosition=new Vector3(0,1.22f,0); head.transform.localScale=Vector3.one*.48f; head.GetComponent<Renderer>().material=Mat(new Color(1f,.78f,.58f));
-                var hat=GameObject.CreatePrimitive(PrimitiveType.Sphere); hat.transform.SetParent(root.transform);
-                hat.transform.localPosition=new Vector3(0,1.48f,0); hat.transform.localScale=new Vector3(.5f,.2f,.5f); hat.GetComponent<Renderer>().material=Mat(PlayerColors[p]);
-                var pos=HomePos(p,i); root.transform.position=pos; pawns[p].Add(root);
-            }
+        // Dedicated colored home lanes lead toward the center.
+        for(int p=0;p<4;p++) for(int i=0;i<6;i++) {
+            float d=1.95f-i*.65f;
+            if(p==0) homeLane[p,i]=new Vector3(-d,.40f,-.65f);
+            if(p==1) homeLane[p,i]=new Vector3(.65f,.40f,-d);
+            if(p==2) homeLane[p,i]=new Vector3(d,.40f,.65f);
+            if(p==3) homeLane[p,i]=new Vector3(-.65f,.40f,d);
         }
     }
     Vector3 HomePos(int p,int i) {
-        float cx=(p==0||p==3)?-4.4f:4.4f, cz=(p==0||p==1)?-4.4f:4.4f;
-        return new Vector3(cx+((i%2)*1.05f-.52f),.42f,cz+((i/2)*1.05f-.52f));
+        float cx=(p==0||p==3)?-4.35f:4.35f, cz=(p==0||p==1)?-4.35f:4.35f;
+        return new Vector3(cx+(i%2)*1.05f-.52f,.42f,cz+(i/2)*1.05f-.52f);
     }
-    Vector3 TrackPos(int p,int step) {
-        int index=(p*13+step)%52; float x,z;
-        if(index<13){x=-5.4f+(index%13)*.83f;z=-2.35f;}
-        else if(index<26){x=2.35f;z=-5.4f+(index-13)*.83f;}
-        else if(index<39){x=5.4f-(index-26)*.83f;z=2.35f;}
-        else{x=-2.35f;z=5.4f-(index-39)*.83f;}
-        return new Vector3(x,.42f,z);
+    void BuildBoard() {
+        Cube("Board base",Vector3.zero,new Vector3(13,.38f,13),boardMat);
+        Vector3[] centers={new Vector3(-4.35f,.24f,-4.35f),new Vector3(4.35f,.24f,-4.35f),new Vector3(4.35f,.24f,4.35f),new Vector3(-4.35f,.24f,4.35f)};
+        for(int p=0;p<4;p++) {
+            Cube(Names[p]+" home",centers[p],new Vector3(3.35f,.18f,3.35f),playerMats[p]);
+            for(int i=0;i<4;i++) Sphere("Home socket",HomePos(p,i)+Vector3.up*.03f,new Vector3(.78f,.12f,.78f),whiteMat);
+        }
+        for(int i=0;i<52;i++) {
+            Material m=tileMat;
+            for(int p=0;p<4;p++) if(i==Starts[p]) m=playerMats[p];
+            bool safe=false; foreach(int s in Safe) if(i==s) safe=true;
+            Cube(safe?"Safe star":"Track "+i,track[i],new Vector3(.68f,.14f,.68f),m);
+        }
+        for(int p=0;p<4;p++) for(int i=0;i<6;i++)
+            Cube(Names[p]+" lane "+i,homeLane[p,i],new Vector3(.58f,.15f,.58f),playerMats[p]);
+        Cube("Finish center",new Vector3(0,.30f,0),new Vector3(1.45f,.18f,1.45f),whiteMat);
+        for(int p=0;p<4;p++) {
+            Vector3 c=p==0?new Vector3(-.35f,.43f,-.35f):p==1?new Vector3(.35f,.43f,-.35f):p==2?new Vector3(.35f,.43f,.35f):new Vector3(-.35f,.43f,.35f);
+            Cube("Finish "+Names[p],c,new Vector3(.55f,.12f,.55f),playerMats[p]);
+        }
     }
-    void Update() {
-        if(Input.GetKeyDown(KeyCode.Space) && !hasRolled) Roll();
+    void BuildPawns() {
+        for(int p=0;p<4;p++) {
+            pawns[p]=new List<GameObject>();
+            for(int i=0;i<4;i++) {
+                var root=new GameObject(Names[p]+" pawn "+(i+1));
+                var body=GameObject.CreatePrimitive(PrimitiveType.Capsule); body.transform.SetParent(root.transform,false);
+                body.transform.localPosition=new Vector3(0,.48f,0); body.transform.localScale=new Vector3(.48f,.48f,.48f);
+                body.GetComponent<Renderer>().material=playerMats[p];
+                var head=GameObject.CreatePrimitive(PrimitiveType.Sphere); head.transform.SetParent(root.transform,false);
+                head.transform.localPosition=new Vector3(0,1.10f,0); head.transform.localScale=Vector3.one*.43f; head.GetComponent<Renderer>().material=skinMat;
+                var hat=GameObject.CreatePrimitive(PrimitiveType.Sphere); hat.transform.SetParent(root.transform,false);
+                hat.transform.localPosition=new Vector3(0,1.36f,0); hat.transform.localScale=new Vector3(.48f,.17f,.48f); hat.GetComponent<Renderer>().material=playerMats[p];
+                root.transform.position=HomePos(p,i); pawns[p].Add(root);
+            }
+        }
     }
-    void Roll() { diceValue=Random.Range(1,7); hasRolled=true; selectedPawn=-1; }
-    void MovePawn(int pawn) {
-        if(!hasRolled)return;
-        int idx=currentPlayer*4+pawn;
-        if(pawnProgress[idx]<0){if(diceValue==6)pawnProgress[idx]=0;}
-        else pawnProgress[idx]+=diceValue;
-        if(pawnProgress[idx]>=51)pawnProgress[idx]=51;
-        pawns[currentPlayer][pawn].transform.position=TrackPos(currentPlayer,Mathf.Max(0,pawnProgress[idx]));
-        hasRolled=false;
-        if(diceValue!=6) currentPlayer=(currentPlayer+1)%players;
+    int GlobalIndex(int p,int step) { return (Starts[p]+step)%52; }
+    Vector3 PawnPosition(int p,int i) {
+        int s=progress[p,i];
+        if(s<0) return HomePos(p,i);
+        if(s<51) return track[GlobalIndex(p,s)];
+        if(s<57) return homeLane[p,s-51];
+        return homeLane[p,5]+new Vector3((i%2)*.18f,0,(i/2)*.18f);
     }
+    bool IsSafe(int index) { foreach(int s in Safe) if(s==index) return true; return false; }
+    bool CanMove(int p,int i) {
+        int s=progress[p,i];
+        if(s==-1) return dice==6;
+        if(s>=57) return false;
+        return s+dice<=57;
+    }
+    void RollDice() {
+        if(rolled||gameOver||busy) return;
+        dice=Random.Range(1,7); rolled=true;
+        consecutiveSix=dice==6?consecutiveSix+1:0;
+        if(consecutiveSix==3) { rolled=false; consecutiveSix=0; NextTurn(); message="Three sixes! Turn passed"; return; }
+        bool any=false; for(int i=0;i<4;i++) if(CanMove(turn,i)) any=true;
+        message=Names[turn]+" rolled "+dice+(any?" — choose a token":" — no valid move");
+        if(!any) { rolled=false; if(dice!=6) NextTurn(); }
+    }
+    IEnumerator AnimateMove(int p,int i,Vector3 destination) {
+        busy=true; Vector3 start=pawns[p][i].transform.position; float elapsed=0;
+        while(elapsed<.28f) {
+            elapsed+=Time.deltaTime; float t=Mathf.Clamp01(elapsed/.28f);
+            pawns[p][i].transform.position=Vector3.Lerp(start,destination,t)+Vector3.up*(Mathf.Sin(t*Mathf.PI)*.35f);
+            yield return null;
+        }
+        pawns[p][i].transform.position=destination; busy=false;
+    }
+    void MovePawn(int i) {
+        if(!rolled||busy||!CanMove(turn,i)) return;
+        int p=turn; int old=progress[p,i];
+        progress[p,i]=old<0?0:old+dice;
+        StartCoroutine(AnimateMove(p,i,PawnPosition(p,i)));
+        if(progress[p,i]<51) {
+            int landed=GlobalIndex(p,progress[p,i]);
+            if(!IsSafe(landed)) for(int op=0;op<4;op++) if(op!=p)
+                for(int j=0;j<4;j++) if(progress[op,j]>=0&&progress[op,j]<51&&GlobalIndex(op,progress[op,j])==landed) {
+                    progress[op,j]=-1; pawns[op][j].transform.position=HomePos(op,j);
+                    message="Captured "+Names[op]+" token!";
+                }
+        }
+        bool won=true; for(int j=0;j<4;j++) if(progress[p,j]!=57) won=false;
+        rolled=false;
+        if(won) { gameOver=true; winner=p; message=Names[p]+" WINS!"; return; }
+        if(dice!=6) NextTurn(); else message=Names[p]+" rolled a six — play again";
+    }
+    void NextTurn() { for(int n=0;n<4;n++) { turn=(turn+1)%4; if(active[turn]) break; } if(!gameOver) message=Names[turn]+" player: roll the dice"; }
+    void SetPlayers(int count) {
+        playerCount=count; for(int p=0;p<4;p++) active[p]=count==4||(count==3&&p<3)||(count==2&&(p==0||p==2));
+        ResetGame(); showMenu=false;
+    }
+    void ResetGame() {
+        StopAllCoroutines(); busy=false; rolled=false; dice=0; turn=0; gameOver=false; winner=-1; consecutiveSix=0;
+        for(int p=0;p<4;p++) for(int i=0;i<4;i++) { progress[p,i]=-1; pawns[p][i].transform.position=HomePos(p,i); }
+        message="RED player: roll the dice";
+    }
+    void Update() { if(Input.GetKeyDown(KeyCode.Space)) RollDice(); }
     void OnGUI() {
-        GUI.skin.label.fontSize=Mathf.RoundToInt(Screen.height*.027f);
-        GUI.skin.button.fontSize=Mathf.RoundToInt(Screen.height*.025f);
-        GUI.Box(new Rect(12,12,Screen.width-24,82),"SUPER LUDO PRO  •  LOCAL PASS & PLAY");
-        GUI.Label(new Rect(25,42,Screen.width-50,35),"Turn: "+new[]{"RED","GREEN","YELLOW","BLUE"}[currentPlayer]+"     "+(hasRolled?"Dice: "+diceValue:"Roll the dice"));
-        float w=(Screen.width-60)/2f, y=Screen.height-150;
-        if(GUI.Button(new Rect(20,y,w,58),hasRolled?"DICE: "+diceValue:"ROLL DICE")) {if(!hasRolled)Roll();}
-        if(GUI.Button(new Rect(40+w,y,w,58),"MOVE TOKEN 1")) {if(hasRolled)MovePawn(0);}
-        if(GUI.Button(new Rect(20,y+68,w,48),"2 PLAYERS")) {players=2;currentPlayer%=players;}
-        if(GUI.Button(new Rect(40+w,y+68,w,48),"4 PLAYERS")) {players=4;}
-        if(GUI.Button(new Rect(20,y+124,Screen.width-40,42),"RESET GAME")) {for(int i=0;i<16;i++)pawnProgress[i]=-1;currentPlayer=0;hasRolled=false;BuildPawns();}
+        GUI.skin.label.fontSize=Mathf.Max(14,Screen.height/42);
+        GUI.skin.button.fontSize=Mathf.Max(13,Screen.height/48);
+        GUI.skin.box.fontSize=Mathf.Max(16,Screen.height/40);
+        float margin=12, panelW=Mathf.Min(Screen.width-24,520);
+        GUI.Box(new Rect(margin,margin,panelW,92),"SUPER LUDO PRO");
+        GUI.Label(new Rect(margin+16,margin+34,panelW-32,26),message);
+        if(showMenu) {
+            GUI.Box(new Rect(Screen.width*.15f,Screen.height*.28f,Screen.width*.70f,Screen.height*.43f),"SELECT GAME MODE");
+            float x=Screen.width*.22f,w=Screen.width*.56f,y=Screen.height*.38f,h=48;
+            if(GUI.Button(new Rect(x,y,w,h),"2 PLAYERS (RED vs YELLOW)")) SetPlayers(2);
+            if(GUI.Button(new Rect(x,y+58,w,h),"3 PLAYERS")) SetPlayers(3);
+            if(GUI.Button(new Rect(x,y+116,w,h),"4 PLAYERS")) SetPlayers(4);
+            if(GUI.Button(new Rect(x,y+174,w,h),"SOUND: "+(soundOn?"ON":"OFF"))) soundOn=!soundOn;
+            return;
+        }
+        float bottom=Screen.height-190, bw=(Screen.width-50)/2f;
+        if(GUI.Button(new Rect(15,bottom,bw,52),rolled?"DICE: "+dice:"ROLL DICE")) RollDice();
+        if(GUI.Button(new Rect(25+bw,bottom,bw,52),"NEW GAME")) { ResetGame(); showMenu=true; }
+        for(int i=0;i<4;i++) {
+            bool legal=rolled&&CanMove(turn,i);
+            GUI.enabled=legal&&!busy;
+            if(GUI.Button(new Rect(15+(i%2)*(bw+10),bottom+60+(i/2)*48,bw,42),"MOVE TOKEN "+(i+1))) MovePawn(i);
+        }
+        GUI.enabled=true;
+        if(gameOver&&GUI.Button(new Rect(Screen.width*.25f,Screen.height*.42f,Screen.width*.5f,60),Names[winner]+" WINS — PLAY AGAIN")) { ResetGame(); showMenu=true; }
+        if(GUI.Button(new Rect(Screen.width-125,18,110,38),"MENU")) showMenu=true;
     }
 }
