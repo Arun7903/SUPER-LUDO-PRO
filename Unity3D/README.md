@@ -9,7 +9,8 @@ This prototype is isolated on the `unity-3d-prototype` branch. The existing HTML
 4. Press Play to generate the 3D board and test the prototype.
 
 ## Implemented prototype rules
-- Four teams with four tokens each.
+- Two-, three-, and four-player local modes (2: RED/YELLOW; 3: RED/BLUE/YELLOW; 4: all teams).
+- Four tokens per active team.
 - Dice roll and turn rotation; a six is required to leave the home area.
 - Tokens move one animated step at a time.
 - Exact roll required to reach the finish.
@@ -18,4 +19,4 @@ This prototype is isolated on the `unity-3d-prototype` branch. The existing HTML
 - A six or a successful capture grants the current team another turn.
 
 ## Still required
-The board path and home lanes are simplified prototype geometry, not a fully verified traditional Ludo board. The remaining work includes correct standard 15×15 Ludo path geometry, all-four-token victory rules, six-extra-turn/capture bonus refinements, player-count selection, audio, polished character models/animations, online multiplayer, full device testing, and an Android APK build. This source scaffold is not yet an installable APK.
+The board path and home lanes are simplified prototype geometry, not a fully verified traditional Ludo board. The remaining work includes correct standard 15×15 Ludo path geometry, all-four-token victory rules, six-extra-turn/capture bonus refinements, audio, polished character models/animations, online multiplayer, full device testing, and an Android APK build. This source scaffold is not yet an installable APK.
