@@ -100,10 +100,10 @@ public class PrototypeBootstrap : MonoBehaviour
 
         // Six-cell colored home lanes leading toward the center.
         Vector3[][] lanes = {
-            new Vector3[]{new Vector3(-1,.34f,5),new Vector3(-1,.34f,4),new Vector3(-1,.34f,3),new Vector3(-1,.34f,2),new Vector3(-1,.34f,1),new Vector3(-1,.34f,0)},
-            new Vector3[]{new Vector3(-5,.34f,-1),new Vector3(-4,.34f,-1),new Vector3(-3,.34f,-1),new Vector3(-2,.34f,-1),new Vector3(-1,.34f,-1),new Vector3(0,.34f,-1)},
-            new Vector3[]{new Vector3(5,.34f,-1),new Vector3(4,.34f,-1),new Vector3(3,.34f,-1),new Vector3(2,.34f,-1),new Vector3(1,.34f,-1),new Vector3(0,.34f,-1)},
-            new Vector3[]{new Vector3(5,.34f,1),new Vector3(4,.34f,1),new Vector3(3,.34f,1),new Vector3(2,.34f,1),new Vector3(1,.34f,1),new Vector3(0,.34f,1)}
+            new Vector3[]{new Vector3(-6,.34f,0),new Vector3(-5,.34f,0),new Vector3(-4,.34f,0),new Vector3(-3,.34f,0),new Vector3(-2,.34f,0),new Vector3(-1,.34f,0)},
+            new Vector3[]{new Vector3(0,.34f,6),new Vector3(0,.34f,5),new Vector3(0,.34f,4),new Vector3(0,.34f,3),new Vector3(0,.34f,2),new Vector3(0,.34f,1)},
+            new Vector3[]{new Vector3(6,.34f,0),new Vector3(5,.34f,0),new Vector3(4,.34f,0),new Vector3(3,.34f,0),new Vector3(2,.34f,0),new Vector3(1,.34f,0)},
+            new Vector3[]{new Vector3(0,.34f,-6),new Vector3(0,.34f,-5),new Vector3(0,.34f,-4),new Vector3(0,.34f,-3),new Vector3(0,.34f,-2),new Vector3(0,.34f,-1)}
         };
         for(int t=0;t<4;t++) for(int i=0;i<6;i++)
         {
@@ -263,8 +263,10 @@ public class PrototypeBootstrap : MonoBehaviour
             progress[team,selectedToken]++;
             Vector3 target=PositionFor(team,progress[team,selectedToken]);
             yield return Animate(tokens[team,selectedToken],target);
-            if(progress[team,selectedToken]<52) CaptureOpponents();
         }
+        // Capture only on the final landing square, never while passing over a token.
+        if(progress[team,selectedToken]>=0 && progress[team,selectedToken]<52)
+            CaptureOpponents();
         busy=false;
         if(AllTokensFinished(team)){gameWon=true;statusText.text=names[team]+" WINS!";diceText.text="GAME OVER";rolled=false;yield break;}
         if(dice!=6 && !capturedThisMove) EndTurn(); else {rolled=false;RefreshStatus();}
@@ -301,11 +303,10 @@ public class PrototypeBootstrap : MonoBehaviour
     {
         if(step<52)return track[(starts[t]+step)%52];
         int laneStep=step-52;
-        float laneCoordinate=5f-laneStep;
-        if(t==0)return new Vector3(-1f,.65f,laneCoordinate);
-        if(t==1)return new Vector3(-laneCoordinate,.65f,-1f);
-        if(t==2)return new Vector3(laneCoordinate,.65f,-1f);
-        return new Vector3(laneCoordinate,.65f,1f);
+        if(t==0)return new Vector3(-6f+laneStep,.65f,0f);
+        if(t==1)return new Vector3(0f,.65f,6f-laneStep);
+        if(t==2)return new Vector3(6f-laneStep,.65f,0f);
+        return new Vector3(0f,.65f,-6f+laneStep);
     }
 
     IEnumerator Animate(Transform item,Vector3 target)
