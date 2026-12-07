@@ -1502,14 +1502,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
    const alive=new Set(Array.from(board.querySelectorAll('.token')).map(el=>el.dataset.player+'-'+el.dataset.token));
    for(const [key,model] of pawns){if(!alive.has(key))model.visible=false;}
   }
-  const resize=()=>{
-   const w=Math.max(1,board.clientWidth),h=Math.max(1,board.clientHeight);
-   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();syncPawns();
-  };
-  const observer=new ResizeObserver(resize);observer.observe(board);
-  const mutations=new MutationObserver(()=>syncPawns());mutations.observe(board,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
   let raf=0;
+  const boardVisible=()=>!document.hidden&&board.getClientRects().length>0&&board.clientWidth>0&&board.clientHeight>0;
   const animate=()=>{
+   if(!boardVisible()){raf=0;return;}
    raf=requestAnimationFrame(animate);const t=performance.now()*.001;
    for(const model of pawns.values()){
     if(!model.visible)continue;
@@ -1527,9 +1523,18 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
    }
    renderer.render(scene,camera);
   };
-  resize();animate();
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else animate();});
-  window.addEventListener('pagehide',()=>{cancelAnimationFrame(raf);observer.disconnect();mutations.disconnect();renderer.dispose();});
+  const startAnimation=()=>{if(!raf&&boardVisible())animate();};
+  const resize=()=>{
+   if(!boardVisible())return;
+   const w=Math.max(1,board.clientWidth),h=Math.max(1,board.clientHeight);
+   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();syncPawns();startAnimation();
+  };
+  const observer=new ResizeObserver(resize);observer.observe(board);
+  // Only watch DOM additions/removals. Watching style/class mutations caused repeated work on mobile.
+  const mutations=new MutationObserver(()=>{if(boardVisible()){syncPawns();startAnimation();}});
+  mutations.observe(board,{childList:true,subtree:true});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}else resize();});
+  window.addEventListener('pagehide',()=>{if(raf)cancelAnimationFrame(raf);raf=0;observer.disconnect();mutations.disconnect();renderer.dispose();});
  }catch(error){console.warn('3D board unavailable; CSS game remains active.',error);}
 })();
 </script>
