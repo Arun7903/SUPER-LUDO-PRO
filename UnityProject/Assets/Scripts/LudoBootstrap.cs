@@ -76,7 +76,7 @@ public class LudoBootstrap : MonoBehaviour
                 } else if(evt.action.kind=="move") {
                     rolled=false;
                     if(evt.state!=null) ApplyOnlineState(evt.state);
-                    if(evt.action.won) { gameOver=true; winner=evt.seat; message=Names[winner]+" WINS!"; }
+                    if(evt.action.won) { gameOver=true; winner=evt.seat; message=Names[winner]+" WINS!"; StartCoroutine(VictoryCelebration(winner)); }
                 }
             }
             if(evt.type=="error" && !string.IsNullOrEmpty(evt.message)) onlineStatus=evt.message;
@@ -235,6 +235,24 @@ public class LudoBootstrap : MonoBehaviour
         }
         pawns[p][i].transform.position=destination; busy=false;
     }
+    IEnumerator VictoryCelebration(int p) {
+        float elapsed=0f;
+        Vector3[] bases=new Vector3[4];
+        for(int i=0;i<4;i++) bases[i]=PawnPosition(p,i);
+        while(elapsed<2.4f) {
+            elapsed+=Time.deltaTime;
+            for(int i=0;i<4;i++) {
+                Transform t=pawns[p][i].transform;
+                t.position=bases[i]+Vector3.up*(.16f+Mathf.Abs(Mathf.Sin(elapsed*8f+i*.7f))*.42f);
+                t.rotation=Quaternion.Euler(0f,elapsed*240f,0f);
+            }
+            yield return null;
+        }
+        for(int i=0;i<4;i++) {
+            pawns[p][i].transform.position=bases[i];
+            pawns[p][i].transform.rotation=Quaternion.identity;
+        }
+    }
     void MovePawn(int i) {
         if(onlineGame) { if(onlineSeat==turn && rolled && !busy && CanMove(turn,i)) onlineClient.SendAction("move",i); return; }
         MovePawnLocal(i);
@@ -255,7 +273,7 @@ public class LudoBootstrap : MonoBehaviour
         }
         bool won=true; for(int j=0;j<4;j++) if(progress[p,j]!=58) won=false;
         rolled=false;
-        if(won) { gameOver=true; winner=p; message=Names[p]+" WINS!"; PlayTone(880f,.45f); return; }
+        if(won) { gameOver=true; winner=p; message=Names[p]+" WINS!"; PlayTone(880f,.45f); StartCoroutine(VictoryCelebration(p)); return; }
         if(dice!=6) NextTurn(); else message=Names[p]+" rolled a six — play again";
     }
     void NextTurn() {
