@@ -10,7 +10,7 @@
 - Procedural 3D board with four colored home yards, a 52-space outer track and six-space home lanes
 - Four cartoon-style player pawns per color, with head, face, arms and legs built from lightweight primitives
 - 2-player (Red vs Yellow), 3-player and 4-player local pass-and-play modes
-- Basic single-player vs computer mode (computer chooses randomly from legal moves; strategic AI is not implemented)
+- Single-player vs computer mode with a lightweight move evaluator that prioritizes leaving the yard, captures, safe squares, progress and finishing
 - Dice roll and individual token selection
 - Six required to leave the yard, safe squares, captures, home lanes, exact finish and winner detection
 - A maximum of two consecutive sixes for the same player; the next roll is restricted to 1–5
