@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-[System.Serializable] public class LudoNetServerEvent { public string type; public string roomCode; public string message; public int maxPlayers; public int seat; public LudoNetServerAction action; public LudoNetServerState gameState; public LudoNetPlayer[] players; }
+[System.Serializable] public class LudoNetServerEvent { public string type; public string roomCode; public string message; public int maxPlayers; public int seat; public LudoNetServerAction action; public LudoNetServerState gameState; public LudoNetServerState state; public LudoNetPlayer[] players; }
 [System.Serializable] public class LudoNetServerAction { public string kind; public int token; public int dice; }
 [System.Serializable] public class LudoNetServerState { public int turn; public int dice; }
 [System.Serializable] public class LudoNetPlayer { public int seat; public string name; public bool connected; }
@@ -62,7 +62,7 @@ public class LudoBootstrap : MonoBehaviour
             if(evt.type=="game_started") { onlineGame=true; showOnline=false; showMenu=false; if(evt.gameState!=null) turn=evt.gameState.turn; message="ONLINE GAME STARTED"; }
             if(evt.type=="game_action" && evt.action!=null) {
                 if(evt.action.kind=="roll") { turn=evt.seat; dice=evt.action.dice; rolled=true; message=Names[Mathf.Clamp(turn,0,3)]+" rolled "+dice; }
-                else if(evt.action.kind=="move") { turn=evt.seat; dice=evt.action.dice; rolled=true; MovePawnLocal(evt.action.token); if(evt.gameState!=null) turn=evt.gameState.turn; rolled=false; }
+                else if(evt.action.kind=="move") { turn=evt.seat; dice=evt.action.dice; rolled=true; MovePawnLocal(evt.action.token); if(evt.state!=null) turn=evt.state.turn; rolled=false; }
             }
             if(evt.type=="error" && !string.IsNullOrEmpty(evt.message)) onlineStatus=evt.message;
         } catch(Exception e) { onlineStatus="Message parse error: "+e.Message; }
