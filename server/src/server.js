@@ -52,7 +52,7 @@ function join(ws, msg) {
   leave(ws);
   room.players.push({ ws, name: safeName(msg.name) });
   ws.roomCode = code;
-  send(ws, "joined", roomSnapshot(room));
+  send(ws, "joined", { ...roomSnapshot(room), seat: room.players.length - 1 });
   broadcast(room, "room_update", roomSnapshot(room));
 }
 function create(ws, msg) {
@@ -62,7 +62,7 @@ function create(ws, msg) {
   do { code = crypto.randomBytes(3).toString("hex").toUpperCase(); } while (rooms.has(code));
   const room = { code, maxPlayers, status: "waiting", players: [{ ws, name: safeName(msg.name) }], currentSeat: 0, gameState: { version: 1, turn: 0, dice: null, consecutiveSix: 0, tokens: Array(16).fill(-1), moves: [] } };
   rooms.set(code, room); ws.roomCode = code;
-  send(ws, "created", roomSnapshot(room));
+  send(ws, "created", { ...roomSnapshot(room), seat: 0 });
 }
 function handle(ws, msg) {
   if (!msg || typeof msg.type !== "string") return send(ws, "error", { code: "BAD_MESSAGE", message: "Invalid message" });
