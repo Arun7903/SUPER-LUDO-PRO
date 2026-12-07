@@ -119,16 +119,16 @@ public class LudoBootstrap : MonoBehaviour
     Vector3 PawnPosition(int p,int i) {
         int s=progress[p,i];
         if(s<0) return HomePos(p,i);
-        if(s<51) return track[GlobalIndex(p,s)];
-        if(s<57) return homeLane[p,s-51];
-        return homeLane[p,5]+new Vector3((i%2)*.18f,0,(i/2)*.18f);
+        if(s<52) return track[GlobalIndex(p,s)];
+        if(s<58) return homeLane[p,s-52];
+        return new Vector3(0,.48f,0)+new Vector3((i%2)*.18f,0,(i/2)*.18f);
     }
     bool IsSafe(int index) { foreach(int s in Safe) if(s==index) return true; return false; }
     bool CanMove(int p,int i) {
         int s=progress[p,i];
         if(s==-1) return dice==6;
         if(s>=57) return false;
-        return s+dice<=57;
+        return s+dice<=58;
     }
     void RollDice() {
         if(rolled||gameOver||busy) return;
@@ -153,15 +153,15 @@ public class LudoBootstrap : MonoBehaviour
         int p=turn; int old=progress[p,i];
         progress[p,i]=old<0?0:old+dice;
         StartCoroutine(AnimateMove(p,i,PawnPosition(p,i)));
-        if(progress[p,i]<51) {
+        if(progress[p,i]<52) {
             int landed=GlobalIndex(p,progress[p,i]);
             if(!IsSafe(landed)) for(int op=0;op<4;op++) if(op!=p)
-                for(int j=0;j<4;j++) if(progress[op,j]>=0&&progress[op,j]<51&&GlobalIndex(op,progress[op,j])==landed) {
+                for(int j=0;j<4;j++) if(progress[op,j]>=0&&progress[op,j]<52&&GlobalIndex(op,progress[op,j])==landed) {
                     progress[op,j]=-1; pawns[op][j].transform.position=HomePos(op,j);
                     message="Captured "+Names[op]+" token!";
                 }
         }
-        bool won=true; for(int j=0;j<4;j++) if(progress[p,j]!=57) won=false;
+        bool won=true; for(int j=0;j<4;j++) if(progress[p,j]!=58) won=false;
         rolled=false;
         if(won) { gameOver=true; winner=p; message=Names[p]+" WINS!"; return; }
         if(dice!=6) NextTurn(); else message=Names[p]+" rolled a six — play again";
