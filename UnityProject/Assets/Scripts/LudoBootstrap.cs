@@ -32,6 +32,7 @@ public class LudoBootstrap : MonoBehaviour
     string message="Choose players and start the game";
     string playerName="Player", roomCode="", onlineStatus="Not connected";
     bool onlineGame=false; int onlineSeat=-1;
+    LudoNetPlayer[] lobbyPlayers = new LudoNetPlayer[0];
     LudoOnlineClient onlineClient;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -54,12 +55,17 @@ public class LudoBootstrap : MonoBehaviour
         message="RED player: roll the dice";
     }
     void HandleOnlineMessage(string text) {
-        onlineStatus=text;
+        if(string.IsNullOrWhiteSpace(text)) return;
+        if(text=="Connected") { onlineStatus="Connected to server"; return; }
+        if(text=="Disconnected") { onlineStatus="Disconnected from server"; onlineGame=false; return; }
+        if(text.StartsWith("Network error:") || text.StartsWith("Message parse error:") || text=="Not connected to online server") { onlineStatus=text; return; }
         try {
             var evt=JsonUtility.FromJson<LudoNetServerEvent>(text);
             if(evt==null) return;
             if(!string.IsNullOrEmpty(evt.roomCode)) { roomCode=evt.roomCode; onlineStatus=evt.type+": room "+roomCode; }
+            if(evt.players!=null) lobbyPlayers=evt.players;
             if(evt.type=="created" || evt.type=="joined") onlineSeat=evt.seat;
+            if(evt.type=="room_update") onlineStatus="Room "+roomCode+" — "+lobbyPlayers.Length+" player(s)";
             if(evt.type=="game_started") {
                 onlineGame=true; showOnline=false; showMenu=false;
                 playerCount=evt.players==null?2:evt.players.Length;
@@ -269,6 +275,10 @@ public class LudoBootstrap : MonoBehaviour
             if(GUI.Button(new Rect(x+18+(w-30)*.5f,y+180,(w-30)*.5f,32),"START (HOST)")) onlineClient.StartRoom();
         }
         GUI.Label(new Rect(x+12,y+216,w-24,36),onlineStatus);
+        for(int i=0;i<lobbyPlayers.Length && i<4;i++) {
+            var lp=lobbyPlayers[i];
+            GUI.Label(new Rect(x+12,y+250+i*22,w-24,20),(lp==null?"":("Seat "+(lp.seat+1)+": "+lp.name+(lp.connected?"":" (offline)"))));
+        }
         if(GUI.Button(new Rect(x+w-82,y+8,70,24),"CLOSE")) showOnline=false;
     }
     void OnGUI() {
