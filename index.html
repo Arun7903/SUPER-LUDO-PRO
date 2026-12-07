@@ -808,13 +808,27 @@ function buildBoard(){
 
  // Always draw all four coloured home yards. Inactive players keep empty coloured bases.
  [0,1,2,3].forEach(color=>{
-  let y=document.createElement('div');
+  const y=document.createElement('div');
   y.className='yard '+C[color];
   const playerSlot=activeColors.indexOf(color);
+  const yardStyles=[
+   {background:'#b51225',gridArea:'1 / 1 / span 6 / span 6'},
+   {background:'#087337',gridArea:'1 / 10 / span 6 / span 6'},
+   {background:'#a96800',gridArea:'10 / 10 / span 6 / span 6'},
+   {background:'#084a9e',gridArea:'10 / 1 / span 6 / span 6'}
+  ][color];
+  y.style.background=yardStyles.background;
+  y.style.gridArea=yardStyles.gridArea;
+  y.style.minWidth='0';y.style.minHeight='0';
   for(let i=0;i<4;i++){
-   let base=document.createElement('div');
-   base.className='base';
+   const base=document.createElement('div');
+   base.className='base'+(playerSlot<0?' empty-base':'');
    base.id=playerSlot>=0?'base-'+playerSlot+'-'+i:'empty-base-'+color+'-'+i;
+   if(playerSlot<0){
+    base.style.background='linear-gradient(145deg,#fff,#e8e6dc)';
+    base.style.border='2px solid #333';
+    base.style.boxShadow='inset 0 0 5px #999';
+   }
    y.appendChild(base);
   }
   b.appendChild(y);
