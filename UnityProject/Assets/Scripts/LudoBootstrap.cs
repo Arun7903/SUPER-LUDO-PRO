@@ -2,6 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
+[System.Serializable] public class LudoNetServerEvent { public string type; public string roomCode; public string message; public int maxPlayers; }
+
 public class LudoBootstrap : MonoBehaviour
 {
     static readonly Color[] Colors = {
@@ -46,7 +48,16 @@ public class LudoBootstrap : MonoBehaviour
         onlineClient.OnServerMessage += HandleOnlineMessage;
         message="RED player: roll the dice";
     }
-    void HandleOnlineMessage(string text) { onlineStatus=text; }
+    void HandleOnlineMessage(string text) {
+        onlineStatus=text;
+        try {
+            var evt=JsonUtility.FromJson<LudoNetServerEvent>(text);
+            if(evt!=null && !string.IsNullOrEmpty(evt.roomCode)) {
+                roomCode=evt.roomCode;
+                onlineStatus=evt.type+": room "+roomCode;
+            } else if(evt!=null && !string.IsNullOrEmpty(evt.message)) onlineStatus=evt.message;
+        } catch { }
+    }
     void SetupAudio() {
         audioSource=gameObject.AddComponent<AudioSource>();
         audioSource.playOnAwake=false;
