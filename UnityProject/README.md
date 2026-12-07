@@ -14,7 +14,7 @@
 - Dice roll and individual token selection
 - Six required to leave the yard, safe squares, captures, home lanes, exact finish and winner detection
 - A maximum of two consecutive sixes for the same player; the next roll is restricted to 1–5
-- Lightweight hop movement and subtle idle animation
+- Lightweight hop movement, subtle idle animation and a procedural winner celebration
 - Procedural UI sound tones with a sound toggle
 - Main menu, settings panel and new-game/reset flow
 
