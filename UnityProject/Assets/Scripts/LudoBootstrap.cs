@@ -184,6 +184,18 @@ public class LudoBootstrap : MonoBehaviour
                 head.transform.localPosition=new Vector3(0,1.10f,0); head.transform.localScale=Vector3.one*.43f; head.GetComponent<Renderer>().material=skinMat;
                 var hat=GameObject.CreatePrimitive(PrimitiveType.Sphere); hat.transform.SetParent(root.transform,false);
                 hat.transform.localPosition=new Vector3(0,1.36f,0); hat.transform.localScale=new Vector3(.48f,.17f,.48f); hat.GetComponent<Renderer>().material=playerMats[p];
+                var leftArm=GameObject.CreatePrimitive(PrimitiveType.Capsule); leftArm.transform.SetParent(root.transform,false);
+                leftArm.transform.localPosition=new Vector3(-.30f,.48f,0); leftArm.transform.localRotation=Quaternion.Euler(0,0,-38); leftArm.transform.localScale=new Vector3(.15f,.27f,.15f); leftArm.GetComponent<Renderer>().material=playerMats[p];
+                var rightArm=GameObject.CreatePrimitive(PrimitiveType.Capsule); rightArm.transform.SetParent(root.transform,false);
+                rightArm.transform.localPosition=new Vector3(.30f,.48f,0); rightArm.transform.localRotation=Quaternion.Euler(0,0,38); rightArm.transform.localScale=new Vector3(.15f,.27f,.15f); rightArm.GetComponent<Renderer>().material=playerMats[p];
+                var leftLeg=GameObject.CreatePrimitive(PrimitiveType.Capsule); leftLeg.transform.SetParent(root.transform,false);
+                leftLeg.transform.localPosition=new Vector3(-.13f,.15f,0); leftLeg.transform.localScale=new Vector3(.17f,.25f,.17f); leftLeg.GetComponent<Renderer>().material=darkMat;
+                var rightLeg=GameObject.CreatePrimitive(PrimitiveType.Capsule); rightLeg.transform.SetParent(root.transform,false);
+                rightLeg.transform.localPosition=new Vector3(.13f,.15f,0); rightLeg.transform.localScale=new Vector3(.17f,.25f,.17f); rightLeg.GetComponent<Renderer>().material=darkMat;
+                var leftEye=GameObject.CreatePrimitive(PrimitiveType.Sphere); leftEye.transform.SetParent(root.transform,false);
+                leftEye.transform.localPosition=new Vector3(-.09f,1.12f,.19f); leftEye.transform.localScale=Vector3.one*.055f; leftEye.GetComponent<Renderer>().material=darkMat;
+                var rightEye=GameObject.CreatePrimitive(PrimitiveType.Sphere); rightEye.transform.SetParent(root.transform,false);
+                rightEye.transform.localPosition=new Vector3(.09f,1.12f,.19f); rightEye.transform.localScale=Vector3.one*.055f; rightEye.GetComponent<Renderer>().material=darkMat;
                 root.transform.position=HomePos(p,i); pawns[p].Add(root);
             }
         }
@@ -222,9 +234,24 @@ public class LudoBootstrap : MonoBehaviour
         while(elapsed<.28f) {
             elapsed+=Time.deltaTime; float t=Mathf.Clamp01(elapsed/.28f);
             pawns[p][i].transform.position=Vector3.Lerp(start,destination,t)+Vector3.up*(Mathf.Sin(t*Mathf.PI)*.35f);
+            Transform root=pawns[p][i].transform;
+            float swing=Mathf.Sin(elapsed*24f)*28f;
+            if(root.childCount>5) {
+                root.GetChild(3).localRotation=Quaternion.Euler(0,0,-38f+swing);
+                root.GetChild(4).localRotation=Quaternion.Euler(0,0,38f-swing);
+                root.GetChild(5).localRotation=Quaternion.Euler(0,0,swing*.65f);
+                root.GetChild(6).localRotation=Quaternion.Euler(0,0,-swing*.65f);
+            }
             yield return null;
         }
-        pawns[p][i].transform.position=destination; busy=false;
+        pawns[p][i].transform.position=destination;
+        if(pawns[p][i].transform.childCount>6) {
+            pawns[p][i].transform.GetChild(3).localRotation=Quaternion.Euler(0,0,-38f);
+            pawns[p][i].transform.GetChild(4).localRotation=Quaternion.Euler(0,0,38f);
+            pawns[p][i].transform.GetChild(5).localRotation=Quaternion.identity;
+            pawns[p][i].transform.GetChild(6).localRotation=Quaternion.identity;
+        }
+        busy=false;
     }
     void MovePawn(int i) {
         if(onlineGame) { if(onlineSeat==turn && rolled && !busy && CanMove(turn,i)) onlineClient.SendAction("move",i); return; }
