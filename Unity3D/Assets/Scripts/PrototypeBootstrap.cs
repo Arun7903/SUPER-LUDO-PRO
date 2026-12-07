@@ -155,9 +155,7 @@ public class PrototypeBootstrap : MonoBehaviour
             var root=new GameObject(names[t]+" Character "+(p+1));
             root.transform.position=HomePosition(t,p);
             tokens[t,p]=root.transform;
-            var body=MakeTokenPart(root.transform,"Body",PrimitiveType.Capsule,new Vector3(0,.42f,0),new Vector3(.48f,.58f,.42f),colors[t]);
-            var selector=body.AddComponent<TokenTapSelector>();
-            selector.owner=this; selector.teamIndex=t; selector.tokenIndex=p;
+            MakeTokenPart(root.transform,"Body",PrimitiveType.Capsule,new Vector3(0,.42f,0),new Vector3(.48f,.58f,.42f),colors[t]);
             MakeTokenPart(root.transform,"Head",PrimitiveType.Sphere,new Vector3(0,.94f,0),new Vector3(.42f,.42f,.42f),new Color(1f,.82f,.66f));
             MakeTokenPart(root.transform,"Left Arm",PrimitiveType.Capsule,new Vector3(-.31f,.48f,0),new Vector3(.17f,.38f,.17f),colors[t]);
             MakeTokenPart(root.transform,"Right Arm",PrimitiveType.Capsule,new Vector3(.31f,.48f,0),new Vector3(.17f,.38f,.17f),colors[t]);
@@ -166,6 +164,11 @@ public class PrototypeBootstrap : MonoBehaviour
             Color eyeColor=new Color(.08f,.08f,.08f);
             MakeTokenPart(root.transform,"Left Eye",PrimitiveType.Sphere,new Vector3(-.085f,1.0f,.18f),new Vector3(.055f,.07f,.035f),eyeColor);
             MakeTokenPart(root.transform,"Right Eye",PrimitiveType.Sphere,new Vector3(.085f,1.0f,.18f),new Vector3(.055f,.07f,.035f),eyeColor);
+            foreach(Collider hitArea in root.GetComponentsInChildren<Collider>())
+            {
+                var selector=hitArea.gameObject.AddComponent<TokenTapSelector>();
+                selector.owner=this; selector.teamIndex=t; selector.tokenIndex=p;
+            }
         }
     }
 
