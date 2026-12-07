@@ -132,7 +132,7 @@ public class PrototypeBootstrap : MonoBehaviour
         float x=(t==0||t==2)?-4f:4f;
         float z=(t==0||t==1)?4f:-4f;
         float dx=(p%2==0)?-.75f:.75f, dz=(p<2)?-.75f:.75f;
-        return new Vector3(x+dx,.65f,z+dz);
+        return new Vector3(x+dx,.28f,z+dz);
     }
 
     GameObject MakeTokenPart(Transform parent,string partName,PrimitiveType shape,Vector3 localPosition,Vector3 localScale,Color color)
@@ -182,6 +182,13 @@ public class PrototypeBootstrap : MonoBehaviour
         canvas.renderMode=RenderMode.ScreenSpaceOverlay;
         root.AddComponent<CanvasScaler>().uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
         root.AddComponent<GraphicRaycaster>();
+        // UI buttons require an EventSystem with the legacy input module.
+        if(FindObjectOfType<UnityEngine.EventSystems.EventSystem>()==null)
+        {
+            var eventSystem=new GameObject("EventSystem");
+            eventSystem.AddComponent<UnityEngine.EventSystems.EventSystem>();
+            eventSystem.AddComponent<UnityEngine.EventSystems.StandaloneInputModule>();
+        }
         statusText=MakeText(canvas.transform,"Turn Status",new Vector2(.08f,.88f),new Vector2(.92f,.98f),24);
         diceText=MakeText(canvas.transform,"Dice Result",new Vector2(.35f,.75f),new Vector2(.65f,.86f),34);
         MakeButton(canvas.transform,"2 PLAYERS",new Vector2(.04f,.04f),new Vector2(.32f,.12f),delegate{SetPlayerCount(2);});
@@ -329,10 +336,10 @@ public class PrototypeBootstrap : MonoBehaviour
     {
         if(step<52)return track[(starts[t]+step)%52];
         int laneStep=step-52;
-        if(t==0)return new Vector3(-6f+laneStep,.65f,0f);
-        if(t==1)return new Vector3(0f,.65f,6f-laneStep);
-        if(t==2)return new Vector3(6f-laneStep,.65f,0f);
-        return new Vector3(0f,.65f,-6f+laneStep);
+        if(t==0)return new Vector3(-6f+laneStep,.28f,0f);
+        if(t==1)return new Vector3(0f,.28f,6f-laneStep);
+        if(t==2)return new Vector3(6f-laneStep,.28f,0f);
+        return new Vector3(0f,.28f,-6f+laneStep);
     }
 
     IEnumerator Animate(Transform item,Vector3 target)
