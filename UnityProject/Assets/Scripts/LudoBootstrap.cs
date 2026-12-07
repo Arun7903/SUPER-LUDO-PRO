@@ -17,7 +17,7 @@ public class LudoBootstrap : MonoBehaviour
     readonly Vector3[,] homeLane = new Vector3[4,6];
     readonly bool[] active = { true,true,true,true };
     int playerCount=4, turn=0, dice=0, consecutiveSix=0;
-    bool rolled=false, gameOver=false, busy=false, soundOn=true, showMenu=true;
+    bool rolled=false, gameOver=false, busy=false, soundOn=true, showMenu=true, showSettings=false;
     int winner=-1;
     Camera cam;
     Material[] playerMats = new Material[4];
@@ -67,7 +67,7 @@ public class LudoBootstrap : MonoBehaviour
         }
         // Dedicated colored home lanes lead toward the center.
         for(int p=0;p<4;p++) for(int i=0;i<6;i++) {
-            float d=1.95f-i*.65f;
+            float d=1.95f-i*.39f;
             if(p==0) homeLane[p,i]=new Vector3(-d,.40f,-.65f);
             if(p==1) homeLane[p,i]=new Vector3(.65f,.40f,-d);
             if(p==2) homeLane[p,i]=new Vector3(d,.40f,.65f);
@@ -137,7 +137,7 @@ public class LudoBootstrap : MonoBehaviour
         if(consecutiveSix==3) { rolled=false; consecutiveSix=0; NextTurn(); message="Three sixes! Turn passed"; return; }
         bool any=false; for(int i=0;i<4;i++) if(CanMove(turn,i)) any=true;
         message=Names[turn]+" rolled "+dice+(any?" — choose a token":" — no valid move");
-        if(!any) { rolled=false; if(dice!=6) NextTurn(); }
+        if(!any) { rolled=false; NextTurn(); }
     }
     IEnumerator AnimateMove(int p,int i,Vector3 destination) {
         busy=true; Vector3 start=pawns[p][i].transform.position; float elapsed=0;
@@ -204,5 +204,11 @@ public class LudoBootstrap : MonoBehaviour
         GUI.enabled=true;
         if(gameOver&&GUI.Button(new Rect(Screen.width*.25f,Screen.height*.42f,Screen.width*.5f,60),Names[winner]+" WINS — PLAY AGAIN")) { ResetGame(); showMenu=true; }
         if(GUI.Button(new Rect(Screen.width-125,18,110,38),"MENU")) showMenu=true;
+        if(GUI.Button(new Rect(Screen.width-125,62,110,38),"SETTINGS")) showSettings=!showSettings;
+        if(showSettings) {
+            GUI.Box(new Rect(Screen.width*.18f,Screen.height*.34f,Screen.width*.64f,150),"GAME SETTINGS");
+            if(GUI.Button(new Rect(Screen.width*.25f,Screen.height*.42f,Screen.width*.50f,42),"SOUND: "+(soundOn?"ON":"OFF"))) soundOn=!soundOn;
+            if(GUI.Button(new Rect(Screen.width*.25f,Screen.height*.49f,Screen.width*.50f,42),"CLOSE")) showSettings=false;
+        }
     }
 }
