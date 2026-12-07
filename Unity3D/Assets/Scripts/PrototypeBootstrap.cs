@@ -101,8 +101,8 @@ public class PrototypeBootstrap : MonoBehaviour
         // Six-cell colored home lanes leading toward the center.
         Vector3[][] lanes = {
             new Vector3[]{new Vector3(-1,.34f,5),new Vector3(-1,.34f,4),new Vector3(-1,.34f,3),new Vector3(-1,.34f,2),new Vector3(-1,.34f,1),new Vector3(-1,.34f,0)},
-            new Vector3[]{new Vector3(-5,.34f,1),new Vector3(-4,.34f,1),new Vector3(-3,.34f,1),new Vector3(-2,.34f,1),new Vector3(-1,.34f,1),new Vector3(0,.34f,1)},
-            new Vector3[]{new Vector3(1,.34f,-5),new Vector3(1,.34f,-4),new Vector3(1,.34f,-3),new Vector3(1,.34f,-2),new Vector3(1,.34f,-1),new Vector3(1,.34f,0)},
+            new Vector3[]{new Vector3(-5,.34f,-1),new Vector3(-4,.34f,-1),new Vector3(-3,.34f,-1),new Vector3(-2,.34f,-1),new Vector3(-1,.34f,-1),new Vector3(0,.34f,-1)},
+            new Vector3[]{new Vector3(5,.34f,1),new Vector3(4,.34f,1),new Vector3(3,.34f,1),new Vector3(2,.34f,1),new Vector3(1,.34f,1),new Vector3(0,.34f,1)},
             new Vector3[]{new Vector3(5,.34f,-1),new Vector3(4,.34f,-1),new Vector3(3,.34f,-1),new Vector3(2,.34f,-1),new Vector3(1,.34f,-1),new Vector3(0,.34f,-1)}
         };
         for(int t=0;t<4;t++) for(int i=0;i<6;i++)
@@ -300,9 +300,12 @@ public class PrototypeBootstrap : MonoBehaviour
     Vector3 PositionFor(int t,int step)
     {
         if(step<52)return track[(starts[t]+step)%52];
-        float lane=step-51;
-        Vector3 start=track[starts[t]];
-        return Vector3.Lerp(start,new Vector3(0,.65f,0),lane/7f);
+        int laneStep=step-52;
+        float laneCoordinate=5f-laneStep;
+        if(t==0)return new Vector3(-1f,.65f,laneCoordinate);
+        if(t==1)return new Vector3(-laneCoordinate,.65f,-1f);
+        if(t==2)return new Vector3(laneCoordinate,.65f,-1f);
+        return new Vector3(laneCoordinate,.65f,1f);
     }
 
     IEnumerator Animate(Transform item,Vector3 target)
