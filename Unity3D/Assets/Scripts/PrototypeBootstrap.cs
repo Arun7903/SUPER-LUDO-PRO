@@ -22,6 +22,8 @@ public class PrototypeBootstrap : MonoBehaviour
     private bool gameWon;
     private bool capturedThisMove;
     private int selectedToken;
+    private bool[] activeTeams = { true, true, true, true };
+    private int playerCount = 4;
 
     void Start()
     {
@@ -33,7 +35,7 @@ public class PrototypeBootstrap : MonoBehaviour
         var light=lightObject.AddComponent<Light>();
         light.type=LightType.Directional; light.intensity=1.15f;
         light.transform.rotation=Quaternion.Euler(48,-32,0);
-        BuildBoard(); BuildTokens(); BuildCamera(); BuildUI(); RefreshStatus();
+        BuildBoard(); BuildTokens(); BuildCamera(); BuildUI(); SetPlayerCount(4); RefreshStatus();
     }
 
     void BuildTrack()
@@ -109,8 +111,11 @@ public class PrototypeBootstrap : MonoBehaviour
         root.AddComponent<GraphicRaycaster>();
         statusText=MakeText(canvas.transform,"Turn Status",new Vector2(.08f,.88f),new Vector2(.92f,.98f),24);
         diceText=MakeText(canvas.transform,"Dice Result",new Vector2(.35f,.75f),new Vector2(.65f,.86f),34);
-        MakeButton(canvas.transform,"ROLL DICE",new Vector2(.3f,.04f),new Vector2(.7f,.15f),RollDice);
-        MakeButton(canvas.transform,"NEXT TOKEN",new Vector2(.32f,.17f),new Vector2(.68f,.25f),SelectNextToken);
+        MakeButton(canvas.transform,"2 PLAYERS",new Vector2(.04f,.04f),new Vector2(.32f,.12f),delegate{SetPlayerCount(2);});
+        MakeButton(canvas.transform,"3 PLAYERS",new Vector2(.36f,.04f),new Vector2(.64f,.12f),delegate{SetPlayerCount(3);});
+        MakeButton(canvas.transform,"4 PLAYERS",new Vector2(.68f,.04f),new Vector2(.96f,.12f),delegate{SetPlayerCount(4);});
+        MakeButton(canvas.transform,"ROLL DICE",new Vector2(.3f,.15f),new Vector2(.7f,.25f),RollDice);
+        MakeButton(canvas.transform,"NEXT TOKEN",new Vector2(.32f,.28f),new Vector2(.68f,.36f),SelectNextToken);
     }
 
     Text MakeText(Transform parent,string objectName,Vector2 min,Vector2 max,int size)
@@ -133,6 +138,37 @@ public class PrototypeBootstrap : MonoBehaviour
         label.fontStyle=FontStyle.Bold;label.alignment=TextAnchor.MiddleCenter;
         label.color=Color.black;label.text=caption;
         var lr=label.rectTransform;lr.anchorMin=Vector2.zero;lr.anchorMax=Vector2.one;lr.offsetMin=Vector2.zero;lr.offsetMax=Vector2.zero;
+    }
+
+    void SetPlayerCount(int count)
+    {
+        if(busy)return;
+        playerCount=count;
+        // Two-player mode uses opposite seats; three-player mode omits GREEN.
+        activeTeams[0]=true; activeTeams[1]=count>=3;
+        activeTeams[2]=count==4; activeTeams[3]=true;
+        team=0; selectedToken=0; dice=0; rolled=false; busy=false; gameWon=false;
+        for(int t=0;t<4;t++) for(int p=0;p<4;p++)
+        {
+            progress[t,p]=-1;
+            if(tokens[t,p]!=null)
+            {
+                tokens[t,p].gameObject.SetActive(activeTeams[t]);
+                tokens[t,p].position=HomePosition(t,p);
+            }
+        }
+        if(diceText!=null)diceText.text=""+count+" PLAYERS";
+        RefreshStatus();
+    }
+
+    int NextActiveTeam(int current)
+    {
+        for(int offset=1;offset<=4;offset++)
+        {
+            int candidate=(current+offset)%4;
+            if(activeTeams[candidate])return candidate;
+        }
+        return current;
     }
 
     void RefreshStatus()
@@ -193,7 +229,7 @@ public class PrototypeBootstrap : MonoBehaviour
         if(landed==0||landed==8||landed==13||landed==21||landed==26||landed==34||landed==39||landed==47)return;
         for(int other=0;other<4;other++)
         {
-            if(other==team)continue;
+            if(other==team || !activeTeams[other])continue;
             for(int p=0;p<4;p++)
             {
                 if(progress[other,p]<0||progress[other,p]>=52)continue;
@@ -236,7 +272,7 @@ public class PrototypeBootstrap : MonoBehaviour
 
     void EndTurn()
     {
-        rolled=false;team=(team+1)%4;selectedToken=0;
+        rolled=false;team=NextActiveTeam(team);selectedToken=0;
         diceText.text="";RefreshStatus();
     }
 }
