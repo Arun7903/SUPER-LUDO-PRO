@@ -22,7 +22,7 @@ public class LudoBootstrap : MonoBehaviour
     readonly Vector3[,] homeLane = new Vector3[4,6];
     readonly bool[] active = { true,true,true,true };
     int playerCount=4, turn=0, dice=0, consecutiveSix=0;
-    bool rolled=false, gameOver=false, busy=false, soundOn=true, showMenu=true, showSettings=false, showOnline=false;
+    bool rolled=false, gameOver=false, busy=false, soundOn=true, showMenu=true, showSettings=false, showOnline=false, vsComputer=false, computerBusy=false;
     int winner=-1;
     Camera cam;
     AudioSource audioSource;
@@ -264,8 +264,30 @@ public class LudoBootstrap : MonoBehaviour
         if(!gameOver) message=Names[turn]+" player: roll the dice";
     }
     void SetPlayers(int count) {
-        playerCount=count; for(int p=0;p<4;p++) active[p]=count==4||(count==3&&p<3)||(count==2&&(p==0||p==2));
+        vsComputer=false; playerCount=count;
+        for(int p=0;p<4;p++) active[p]=count==4||(count==3&&p<3)||(count==2&&(p==0||p==2));
         ResetGame(); showMenu=false;
+    }
+    void SetComputerMode() {
+        vsComputer=true; playerCount=2;
+        for(int p=0;p<4;p++) active[p]=(p==0||p==2);
+        ResetGame(); showMenu=false;
+    }
+    IEnumerator ComputerTurn() {
+        computerBusy=true;
+        while(vsComputer && turn==2 && !gameOver && !onlineGame) {
+            yield return new WaitForSeconds(.65f);
+            if(!rolled) RollDice();
+            if(!rolled || turn!=2) break;
+            List<int> legal=new List<int>();
+            for(int i=0;i<4;i++) if(CanMove(turn,i)) legal.Add(i);
+            if(legal.Count==0) { rolled=false; NextTurn(); break; }
+            int choice=legal[Random.Range(0,legal.Count)];
+            MovePawnLocal(choice);
+            yield return new WaitForSeconds(.38f);
+            if(turn!=2 || gameOver) break;
+        }
+        computerBusy=false;
     }
     void ResetGame() {
         StopAllCoroutines(); busy=false; rolled=false; dice=0; turn=0; gameOver=false; winner=-1; consecutiveSix=0;
@@ -273,7 +295,9 @@ public class LudoBootstrap : MonoBehaviour
         message="RED player: roll the dice";
     }
     void Update() {
-        if(Input.GetKeyDown(KeyCode.Space)) RollDice();
+        if(Input.GetKeyDown(KeyCode.Space) && !(vsComputer && turn==2)) RollDice();
+        if(vsComputer && turn==2 && !computerBusy && !gameOver && !showMenu)
+            StartCoroutine(ComputerTurn());
         // A subtle idle bob keeps the cartoon pawns lively without expensive animation rigs.
         if(!busy && !showMenu && !gameOver) {
             float bob=Mathf.Sin(Time.time*2.2f)*.035f;
@@ -308,12 +332,13 @@ public class LudoBootstrap : MonoBehaviour
         GUI.Label(new Rect(margin+16,margin+34,panelW-32,26),message);
         if(showMenu) {
             GUI.Box(new Rect(Screen.width*.10f,Screen.height*.12f,Screen.width*.80f,Screen.height*.78f),"SELECT GAME MODE");
-            float x=Screen.width*.22f,w=Screen.width*.56f,y=Screen.height*.25f,h=40;
+            float x=Screen.width*.22f,w=Screen.width*.56f,y=Screen.height*.20f,h=40;
             if(GUI.Button(new Rect(x,y,w,h),"2 PLAYERS (RED vs YELLOW)")) SetPlayers(2);
-            if(GUI.Button(new Rect(x,y+46,w,h),"3 PLAYERS")) SetPlayers(3);
-            if(GUI.Button(new Rect(x,y+92,w,h),"4 PLAYERS")) SetPlayers(4);
-            if(GUI.Button(new Rect(x,y+138,w,h),"SOUND: "+(soundOn?"ON":"OFF"))) soundOn=!soundOn;
-            if(GUI.Button(new Rect(x,y+184,w,h),"ONLINE MULTIPLAYER")) showOnline=true;
+            if(GUI.Button(new Rect(x,y+42,w,h),"PLAY VS COMPUTER")) SetComputerMode();
+            if(GUI.Button(new Rect(x,y+84,w,h),"3 PLAYERS")) SetPlayers(3);
+            if(GUI.Button(new Rect(x,y+126,w,h),"4 PLAYERS")) SetPlayers(4);
+            if(GUI.Button(new Rect(x,y+168,w,h),"SOUND: "+(soundOn?"ON":"OFF"))) soundOn=!soundOn;
+            if(GUI.Button(new Rect(x,y+210,w,h),"ONLINE MULTIPLAYER")) showOnline=true;
             if(showOnline) DrawOnlineLobby(Screen.width*.18f,Screen.height*.18f,Screen.width*.64f);
             return;
         }
@@ -322,7 +347,7 @@ public class LudoBootstrap : MonoBehaviour
         if(GUI.Button(new Rect(25+bw,bottom,bw,52),"NEW GAME")) { ResetGame(); showMenu=true; }
         for(int i=0;i<4;i++) {
             bool legal=rolled&&CanMove(turn,i);
-            GUI.enabled=legal&&!busy;
+            GUI.enabled=legal&&!busy&&!(vsComputer&&turn==2);
             if(GUI.Button(new Rect(15+(i%2)*(bw+10),bottom+60+(i/2)*48,bw,42),"MOVE TOKEN "+(i+1))) MovePawn(i);
         }
         GUI.enabled=true;
