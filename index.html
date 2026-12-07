@@ -33,7 +33,7 @@ header,.status,.score{display:none!important}
  box-shadow:0 0 45px #e6bd5c12,inset 0 0 45px #e6bd5c0d;
 }
 .welcome-screen:after{width:110vw;height:110vw;max-width:680px;max-height:680px}
-.welcome-glow{position:absolute;top:12%;width:250px;height:250px;border-radius:50%;background:#ffd45a18;filter:blur(55px)}
+.welcome-glow{pointer-events:none;position:absolute;top:12%;width:250px;height:250px;border-radius:50%;background:#ffd45a18;filter:blur(55px)}
 .brand-mark{
  position:relative;z-index:1;width:min(88vw,390px);padding:27px 18px 24px;
  border:2px solid #e9c66e;border-radius:28px;
@@ -76,12 +76,12 @@ header,.status,.score{display:none!important}
 .mode-name{font-size:19px;font-weight:1000;letter-spacing:2px;color:#ffe18a}
 .mode-desc{font-size:11px;color:#d3dfef;line-height:1.3}
 .mode-arrow{position:absolute;right:12px;bottom:9px;color:#ffe18a;font-size:20px}
-.player-count-panel{display:none;position:relative;z-index:1;width:min(92vw,410px);margin-top:16px;padding:17px;
+.player-count-panel{display:none;position:relative;z-index:9999;pointer-events:auto;width:min(92vw,410px);margin-top:16px;padding:17px;
  border:1px solid #e8c36b;border-radius:18px;background:#172943;box-shadow:0 8px 25px #0008}
 .count-title{font-size:15px;font-weight:900;letter-spacing:2px;color:#ffe18a;margin-bottom:13px}
 .count-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.count-options button{border:0;border-radius:11px;padding:13px 5px;background:linear-gradient(135deg,#ffe18a,#d59d32);color:#17243a;font-weight:900;font-size:12px}
-.back-mode{border:1px solid #7188a6;border-radius:10px;padding:10px 14px;margin:14px auto 8px;background:#263d5b;color:#fff;font-weight:bold}
+.count-options button{position:relative;z-index:10000;pointer-events:auto;touch-action:manipulation;border:0;border-radius:11px;padding:13px 5px;background:linear-gradient(135deg,#ffe18a,#d59d32);color:#17243a;font-weight:900;font-size:12px}
+.back-mode{position:relative;z-index:10000;pointer-events:auto;touch-action:manipulation;border:1px solid #7188a6;border-radius:10px;padding:10px 14px;margin:14px auto 8px;background:#263d5b;color:#fff;font-weight:bold}
 .welcome-footer{position:relative;z-index:1;margin-top:25px;font-size:10px;letter-spacing:2px;color:#a9bad0}
 body.count-select .brand-mark,body.count-select .welcome-tagline,body.count-select .mode-cards,body.count-select .welcome-footer,body.count-select .poster-crown,body.count-select .poster-board,body.count-select .poster-characters{display:none}
 body.count-select .player-count-panel{display:block!important}
@@ -431,13 +431,13 @@ body{background:radial-gradient(ellipse at 50% 15%,#253d60 0%,#101b30 52%,#070d1
   <img class="brand-logo-image" src="assets/super-ludo-pro-logo.svg" alt="SUPER LUDO PRO logo">
  <img class="app-brand-icon" src="assets/super-ludo-pro-app-icon.svg" alt="SUPER LUDO PRO app icon">
  <div class="mode-cards">
-  <button class="mode-card online-choice" data-action="online">
+  <button class="mode-card online-choice" onclick="chooseMode('online')">
    <span class="mode-icon">🌐</span>
    <span class="mode-name">ONLINE</span>
    <span class="mode-desc">Play with friends anywhere</span>
    <span class="mode-arrow">➜</span>
   </button>
-  <button class="mode-card offline-choice" data-action="offline">
+  <button class="mode-card offline-choice" onclick="chooseMode('offline')">
    <span class="mode-icon">🎲</span>
    <span class="mode-name">OFFLINE</span>
    <span class="mode-desc">Play on this device</span>
@@ -447,11 +447,11 @@ body{background:radial-gradient(ellipse at 50% 15%,#253d60 0%,#101b30 52%,#070d1
  <div id="playerCountPanel" class="player-count-panel">
   <div class="count-title">SELECT PLAYERS</div>
   <div class="count-options">
-   <button data-players="2">2 PLAYERS</button>
-   <button data-players="3">3 PLAYERS</button>
-   <button data-players="4">4 PLAYERS</button>
+   <button onclick="startOfflineWithPlayers(2)">2 PLAYERS</button>
+   <button onclick="startOfflineWithPlayers(3)">3 PLAYERS</button>
+   <button onclick="startOfflineWithPlayers(4)">4 PLAYERS</button>
   </div>
-  <button class="back-mode" data-action="back">← BACK TO MODES</button>
+  <button class="back-mode" onclick="backToModes()">← BACK TO MODES</button>
  </div>
  <div class="welcome-footer">✨ PREMIUM MULTIPLAYER LUDO ✨</div>
 </section>
