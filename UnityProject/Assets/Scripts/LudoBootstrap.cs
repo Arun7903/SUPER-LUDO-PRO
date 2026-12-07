@@ -27,7 +27,9 @@ public class LudoBootstrap : MonoBehaviour
     Camera cam;
     AudioSource audioSource;
     Material[] playerMats = new Material[4];
-    Material boardMat, tileMat, whiteMat, darkMat, skinMat;
+    Material boardMat, tileMat, whiteMat, darkMat, skinMat, diceMat, pipMat;
+    GameObject diceObject;
+    readonly List<GameObject> dicePips=new List<GameObject>();
     string message="Choose players and start the game";
     string playerName="Player", roomCode="", onlineStatus="Not connected";
     bool onlineGame=false; int onlineSeat=-1;
@@ -46,7 +48,7 @@ public class LudoBootstrap : MonoBehaviour
         whiteMat=Mat(Color.white); darkMat=Mat(new Color(.12f,.15f,.22f));
         skinMat=Mat(new Color(1f,.78f,.60f));
         for(int p=0;p<4;p++) playerMats[p]=Mat(Colors[p]);
-        BuildTrackCoordinates(); SetupCamera(); SetupAudio(); BuildBoard(); BuildPawns();
+        BuildTrackCoordinates(); SetupCamera(); SetupAudio(); BuildBoard(); BuildPawns(); BuildDice();
         onlineClient=GetComponent<LudoOnlineClient>();
         if(onlineClient==null) onlineClient=gameObject.AddComponent<LudoOnlineClient>();
         onlineClient.OnServerMessage += HandleOnlineMessage;
@@ -69,7 +71,7 @@ public class LudoBootstrap : MonoBehaviour
             }
             if(evt.type=="game_action" && evt.action!=null) {
                 if(evt.action.kind=="roll") {
-                    dice=evt.action.dice; rolled=!evt.action.noMove;
+                    dice=evt.action.dice; StartCoroutine(AnimateDice(dice)); rolled=!evt.action.noMove;
                     if(evt.state!=null) ApplyOnlineState(evt.state);
                     if(evt.action.noMove) rolled=false;
                     message=Names[Mathf.Clamp(evt.seat,0,3)]+" rolled "+dice+(evt.action.noMove?" — no valid move":"");
@@ -165,6 +167,55 @@ public class LudoBootstrap : MonoBehaviour
             Cube("Finish "+Names[p],c,new Vector3(.55f,.12f,.55f),playerMats[p]);
         }
     }
+    void BuildDice() {
+        diceMat=Mat(new Color(.98f,.98f,.94f));
+        pipMat=Mat(new Color(.08f,.10f,.14f));
+        diceObject=new GameObject("3D Dice");
+        diceObject.transform.position=new Vector3(0f,.78f,-5.65f);
+        var cube=GameObject.CreatePrimitive(PrimitiveType.Cube);
+        cube.name="Dice body"; cube.transform.SetParent(diceObject.transform,false);
+        cube.transform.localScale=Vector3.one*.92f;
+        cube.GetComponent<Renderer>().material=diceMat;
+        // Top-face pips are repositioned for the rolled value.
+        for(int i=0;i<5;i++) {
+            var pip=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            pip.name="Dice pip "+i; pip.transform.SetParent(diceObject.transform,false);
+            pip.transform.localScale=Vector3.one*.13f;
+            pip.GetComponent<Renderer>().material=pipMat;
+            dicePips.Add(pip);
+        }
+        SetDiceFace(1);
+    }
+    void SetDiceFace(int value) {
+        Vector2[] positions=new Vector2[5];
+        int count=0;
+        if(value==1) { positions[0]=Vector2.zero; count=1; }
+        if(value==2) { positions[0]=new Vector2(-.22f,-.22f); positions[1]=new Vector2(.22f,.22f); count=2; }
+        if(value==3) { positions[0]=new Vector2(-.22f,-.22f); positions[1]=Vector2.zero; positions[2]=new Vector2(.22f,.22f); count=3; }
+        if(value==4) { positions[0]=new Vector2(-.22f,-.22f); positions[1]=new Vector2(-.22f,.22f); positions[2]=new Vector2(.22f,-.22f); positions[3]=new Vector2(.22f,.22f); count=4; }
+        if(value==5) { positions[0]=new Vector2(-.22f,-.22f); positions[1]=new Vector2(-.22f,.22f); positions[2]=Vector2.zero; positions[3]=new Vector2(.22f,-.22f); positions[4]=new Vector2(.22f,.22f); count=5; }
+        if(value==6) { positions[0]=new Vector2(-.22f,-.22f); positions[1]=new Vector2(-.22f,0); positions[2]=new Vector2(-.22f,.22f); positions[3]=new Vector2(.22f,-.22f); positions[4]=new Vector2(.22f,0); count=5; }
+        for(int i=0;i<dicePips.Count;i++) {
+            dicePips[i].SetActive(i<count);
+            if(i<count) dicePips[i].transform.localPosition=new Vector3(positions[i].x,.49f,positions[i].y);
+        }
+    }
+    IEnumerator AnimateDice(int value) {
+        if(diceObject==null) yield break;
+        float elapsed=0f, duration=.72f;
+        Quaternion start=diceObject.transform.rotation;
+        while(elapsed<duration) {
+            elapsed+=Time.deltaTime;
+            float t=Mathf.Clamp01(elapsed/duration);
+            diceObject.transform.position=new Vector3(0f,.78f+Mathf.Abs(Mathf.Sin(t*Mathf.PI*5f))*.48f,-5.65f);
+            diceObject.transform.rotation=Quaternion.Euler(t*900f,t*720f,t*1080f);
+            yield return null;
+        }
+        diceObject.transform.position=new Vector3(0f,.78f,-5.65f);
+        diceObject.transform.rotation=Quaternion.identity;
+        SetDiceFace(Mathf.Clamp(value,1,6));
+        PlayTone(520f+value*45f,.16f);
+    }
     void BuildPawns() {
         for(int p=0;p<4;p++) {
             pawns[p]=new List<GameObject>();
@@ -218,6 +269,7 @@ public class LudoBootstrap : MonoBehaviour
         // A player may roll a six at most twice in succession.
         // After two sixes, the next roll is restricted to 1–5.
         dice=consecutiveSix>=2?Random.Range(1,6):Random.Range(1,7);
+        StartCoroutine(AnimateDice(dice));
         PlayTone(420f+dice*55f,.12f);
         rolled=true;
         if(dice==6) consecutiveSix++;
