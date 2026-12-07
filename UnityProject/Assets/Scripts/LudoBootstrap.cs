@@ -127,7 +127,7 @@ public class LudoBootstrap : MonoBehaviour
     bool CanMove(int p,int i) {
         int s=progress[p,i];
         if(s==-1) return dice==6;
-        if(s>=57) return false;
+        if(s>=58) return false;
         return s+dice<=58;
     }
     void RollDice() {
