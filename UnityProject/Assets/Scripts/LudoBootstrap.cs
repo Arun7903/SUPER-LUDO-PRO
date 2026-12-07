@@ -132,9 +132,12 @@ public class LudoBootstrap : MonoBehaviour
     }
     void RollDice() {
         if(rolled||gameOver||busy) return;
-        dice=Random.Range(1,7); rolled=true;
-        consecutiveSix=dice==6?consecutiveSix+1:0;
-        if(consecutiveSix==3) { rolled=false; consecutiveSix=0; NextTurn(); message="Three sixes! Turn passed"; return; }
+        // A player may roll a six at most twice in succession.
+        // After two sixes, the next roll is restricted to 1–5.
+        dice=consecutiveSix>=2?Random.Range(1,6):Random.Range(1,7);
+        rolled=true;
+        if(dice==6) consecutiveSix++;
+        else consecutiveSix=0;
         bool any=false; for(int i=0;i<4;i++) if(CanMove(turn,i)) any=true;
         message=Names[turn]+" rolled "+dice+(any?" — choose a token":" — no valid move");
         if(!any) { rolled=false; NextTurn(); }
