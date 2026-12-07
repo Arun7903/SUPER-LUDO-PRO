@@ -4,6 +4,8 @@ const crypto = require("crypto");
 
 const PORT = Number(process.env.PORT || 3000);
 const rooms = new Map();
+const STARTS = [0, 13, 26, 39];
+const SAFE = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
 const server = http.createServer((req, res) => {
   if (req.url === "/health") {
     res.writeHead(200, { "content-type": "application/json" });
@@ -58,7 +60,7 @@ function create(ws, msg) {
   const maxPlayers = Math.max(2, Math.min(4, Number(msg.maxPlayers) || 4));
   let code;
   do { code = crypto.randomBytes(3).toString("hex").toUpperCase(); } while (rooms.has(code));
-  const room = { code, maxPlayers, status: "waiting", players: [{ ws, name: safeName(msg.name) }], currentSeat: 0, gameState: { version: 1, turn: 0, dice: null, moves: [] } };
+  const room = { code, maxPlayers, status: "waiting", players: [{ ws, name: safeName(msg.name) }], currentSeat: 0, gameState: { version: 1, turn: 0, dice: null, consecutiveSix: 0, tokens: Array(16).fill(-1), moves: [] } };
   rooms.set(code, room); ws.roomCode = code;
   send(ws, "created", roomSnapshot(room));
 }
@@ -83,19 +85,51 @@ function handle(ws, msg) {
     if (!action || !["roll","move"].includes(action.kind)) return send(ws, "error", { code: "BAD_ACTION", message: "Unsupported action" });
     if (action.kind === "roll") {
       if (room.gameState.dice !== null) return send(ws, "error", { code: "ROLL_ALREADY_DONE", message: "Move a token before rolling again" });
-      const dice = crypto.randomInt(1, 7);
+      const dice = room.gameState.consecutiveSix >= 2 ? crypto.randomInt(1, 6) : crypto.randomInt(1, 7);
+      room.gameState.consecutiveSix = dice === 6 ? room.gameState.consecutiveSix + 1 : 0;
       room.gameState.dice = dice;
-      const event = { kind: "roll", dice };
+      const offset = seat * 4;
+      const hasMove = room.gameState.tokens.slice(offset, offset + 4).some(pos => pos === -1 ? dice === 6 : pos < 58 && pos + dice <= 58);
+      const event = { kind: "roll", dice, noMove: !hasMove };
+      if (!hasMove) {
+        room.gameState.dice = null;
+        room.gameState.turn = (room.gameState.turn + 1) % room.players.length;
+      }
       room.gameState.moves.push({ seat, action: event, at: Date.now() });
       return broadcast(room, "game_action", { seat, action: event, state: room.gameState });
     }
     if (room.gameState.dice === null) return send(ws, "error", { code: "ROLL_FIRST", message: "Roll the dice first" });
     if (!Number.isInteger(action.token) || action.token < 0 || action.token > 3) return send(ws, "error", { code: "BAD_TOKEN", message: "Token must be between 0 and 3" });
     const rolledValue = room.gameState.dice;
-    const event = { kind: "move", token: action.token, dice: rolledValue };
+    const tokenIndex = seat * 4 + action.token;
+    const oldProgress = room.gameState.tokens[tokenIndex];
+    if (oldProgress === -1 && rolledValue !== 6) return send(ws, "error", { code: "NEED_SIX", message: "A six is required to leave home" });
+    if (oldProgress >= 58 || (oldProgress >= 0 && oldProgress + rolledValue > 58)) return send(ws, "error", { code: "INVALID_MOVE", message: "That token cannot move with this dice" });
+    const newProgress = oldProgress === -1 ? 0 : oldProgress + rolledValue;
+    room.gameState.tokens[tokenIndex] = newProgress;
+    const captured = [];
+    if (newProgress < 52) {
+      const landing = (STARTS[seat] + newProgress) % 52;
+      if (!SAFE.has(landing)) {
+        for (let otherSeat = 0; otherSeat < room.players.length; otherSeat++) {
+          if (otherSeat === seat) continue;
+          for (let token = 0; token < 4; token++) {
+            const idx = otherSeat * 4 + token;
+            const pos = room.gameState.tokens[idx];
+            if (pos >= 0 && pos < 52 && (STARTS[otherSeat] + pos) % 52 === landing) {
+              room.gameState.tokens[idx] = -1;
+              captured.push({ seat: otherSeat, token });
+            }
+          }
+        }
+      }
+    }
+    const won = room.gameState.tokens.slice(seat * 4, seat * 4 + 4).every(pos => pos === 58);
+    const event = { kind: "move", token: action.token, dice: rolledValue, progress: newProgress, captured, won };
     room.gameState.moves.push({ seat, action: event, at: Date.now() });
     room.gameState.dice = null;
-    if (rolledValue !== 6) room.gameState.turn = (room.gameState.turn + 1) % room.players.length;
+    if (!won && rolledValue !== 6) room.gameState.turn = (room.gameState.turn + 1) % room.players.length;
+    if (won) room.status = "finished";
     broadcast(room, "game_action", { seat, action: event, state: room.gameState });
   }
 }
