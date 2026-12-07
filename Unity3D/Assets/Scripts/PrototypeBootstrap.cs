@@ -4,67 +4,89 @@ using System.Collections;
 
 public class PrototypeBootstrap : MonoBehaviour
 {
-    private readonly Color[] teamColors = {
+    private readonly Color[] colors = {
         new Color(.88f,.16f,.16f), new Color(.12f,.42f,.88f),
         new Color(.12f,.68f,.32f), new Color(.96f,.78f,.12f)
     };
-    private readonly string[] teamNames = { "RED", "BLUE", "GREEN", "YELLOW" };
-    private Transform[] tokens = new Transform[4];
-    private int[] steps = new int[4];
-    private int currentTeam;
-    private bool moving;
+    private readonly string[] names = { "RED", "BLUE", "GREEN", "YELLOW" };
+    private readonly int[] starts = { 0, 13, 26, 39 };
+    private Transform[,] tokens = new Transform[4,4];
+    private int[,] progress = new int[4,4];
+    private Vector3[] track = new Vector3[52];
+    private Text statusText;
+    private Text diceText;
+    private int team;
+    private int dice;
+    private bool busy;
+    private bool rolled;
+    private int selectedToken;
 
     void Start()
     {
         Application.targetFrameRate = 30;
+        for(int t=0;t<4;t++) for(int p=0;p<4;p++) progress[t,p]=-1;
+        BuildTrack();
         RenderSettings.ambientLight = new Color(.72f,.75f,.82f);
-        var lightObject = new GameObject("Soft Directional Light");
-        var light = lightObject.AddComponent<Light>();
-        light.type = LightType.Directional; light.intensity = 1.15f;
-        light.transform.rotation = Quaternion.Euler(48f,-32f,0f);
-        BuildBoard(); BuildTokens(); BuildCamera(); BuildUI();
+        var lightObject=new GameObject("Soft Directional Light");
+        var light=lightObject.AddComponent<Light>();
+        light.type=LightType.Directional; light.intensity=1.15f;
+        light.transform.rotation=Quaternion.Euler(48,-32,0);
+        BuildBoard(); BuildTokens(); BuildCamera(); BuildUI(); RefreshStatus();
+    }
+
+    void BuildTrack()
+    {
+        for(int i=0;i<52;i++)
+        {
+            float a=(90f-i*360f/52f)*Mathf.Deg2Rad;
+            track[i]=new Vector3(Mathf.Cos(a)*5.65f,.27f,Mathf.Sin(a)*5.65f);
+        }
     }
 
     void BuildBoard()
     {
-        var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        board.name="Board Base"; board.transform.position=new Vector3(0,-.18f,0);
-        board.transform.localScale=new Vector3(15.4f,.35f,15.4f);
-        board.GetComponent<Renderer>().material.color=new Color(.16f,.18f,.22f);
-        for(int x=0;x<15;x++) for(int z=0;z<15;z++)
-        {
-            bool path=(x>=6&&x<=8)||(z>=6&&z<=8);
-            bool home=(x<6&&z<6)||(x>8&&z<6)||(x<6&&z>8)||(x>8&&z>8);
-            if(!path&&!home) continue;
-            var tile=GameObject.CreatePrimitive(PrimitiveType.Cube);
-            tile.name="Board Tile"; tile.transform.position=new Vector3(x-7,.03f,z-7);
-            tile.transform.localScale=new Vector3(.94f,.12f,.94f);
-            tile.GetComponent<Renderer>().material.color=path?new Color(.94f,.93f,.87f):new Color(.25f,.27f,.31f);
-        }
-        int[,] centers={{2,2},{12,2},{2,12},{12,12}};
+        var baseBoard=GameObject.CreatePrimitive(PrimitiveType.Cube);
+        baseBoard.name="Board Base"; baseBoard.transform.position=new Vector3(0,-.18f,0);
+        baseBoard.transform.localScale=new Vector3(15.4f,.35f,15.4f);
+        baseBoard.GetComponent<Renderer>().material.color=new Color(.12f,.14f,.18f);
+        int[,] centers={{-4,-4},{4,-4},{-4,4},{4,4}};
         for(int t=0;t<4;t++)
         {
-            var zone=GameObject.CreatePrimitive(PrimitiveType.Cube);
-            zone.name=teamNames[t]+" Home";
-            zone.transform.position=new Vector3(centers[t,0]-7,.16f,centers[t,1]-7);
-            zone.transform.localScale=new Vector3(4.8f,.18f,4.8f);
-            zone.GetComponent<Renderer>().material.color=teamColors[t];
+            var home=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            home.name=names[t]+" Home Zone"; home.transform.position=new Vector3(centers[t,0],.12f,centers[t,1]);
+            home.transform.localScale=new Vector3(5.1f,.2f,5.1f);
+            home.GetComponent<Renderer>().material.color=colors[t];
+        }
+        for(int i=0;i<52;i++)
+        {
+            var tile=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            tile.name="Track "+i; tile.transform.position=track[i]-new Vector3(0,.08f,0);
+            tile.transform.localScale=new Vector3(.48f,.07f,.48f);
+            tile.GetComponent<Renderer>().material.color=(i%13==0)?colors[i/13]:new Color(.94f,.93f,.86f);
         }
         var center=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        center.name="Center"; center.transform.position=new Vector3(0,.24f,0);
-        center.transform.localScale=new Vector3(1.45f,.12f,1.45f);
+        center.name="Finish Center"; center.transform.position=new Vector3(0,.18f,0);
+        center.transform.localScale=new Vector3(1.7f,.12f,1.7f);
         center.GetComponent<Renderer>().material.color=new Color(.96f,.78f,.18f);
+    }
+
+    Vector3 HomePosition(int t,int p)
+    {
+        float x=(t==0||t==2)?-4f:4f;
+        float z=(t==0||t==1)?-4f:4f;
+        float dx=(p%2==0)?-.75f:.75f, dz=(p<2)?-.75f:.75f;
+        return new Vector3(x+dx,.65f,z+dz);
     }
 
     void BuildTokens()
     {
-        Vector3[] homes={new Vector3(-5,.65f,-5),new Vector3(5,.65f,-5),new Vector3(-5,.65f,5),new Vector3(5,.65f,5)};
-        for(int t=0;t<4;t++)
+        for(int t=0;t<4;t++) for(int p=0;p<4;p++)
         {
             var token=GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            token.name=teamNames[t]+" Token"; token.transform.position=homes[t];
-            token.transform.localScale=Vector3.one*.72f;
-            token.GetComponent<Renderer>().material.color=teamColors[t]; tokens[t]=token.transform;
+            token.name=names[t]+" Token "+(p+1);
+            token.transform.position=HomePosition(t,p); token.transform.localScale=Vector3.one*.58f;
+            token.GetComponent<Renderer>().material.color=colors[t];
+            tokens[t,p]=token.transform;
         }
     }
 
@@ -72,9 +94,9 @@ public class PrototypeBootstrap : MonoBehaviour
     {
         var cam=Camera.main;
         if(cam==null){var go=new GameObject("Main Camera");cam=go.AddComponent<Camera>();}
-        cam.tag="MainCamera"; cam.transform.position=new Vector3(0,18,-13);
-        cam.transform.rotation=Quaternion.Euler(55,0,0); cam.fieldOfView=48;
-        cam.clearFlags=CameraClearFlags.SolidColor; cam.backgroundColor=new Color(.08f,.10f,.14f);
+        cam.tag="MainCamera"; cam.transform.position=new Vector3(0,19,-15);
+        cam.transform.rotation=Quaternion.Euler(52,0,0); cam.fieldOfView=48;
+        cam.clearFlags=CameraClearFlags.SolidColor; cam.backgroundColor=new Color(.06f,.08f,.12f);
     }
 
     void BuildUI()
@@ -83,33 +105,106 @@ public class PrototypeBootstrap : MonoBehaviour
         canvas.renderMode=RenderMode.ScreenSpaceOverlay;
         root.AddComponent<CanvasScaler>().uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
         root.AddComponent<GraphicRaycaster>();
-        var buttonObject=new GameObject("Roll Dice"); buttonObject.transform.SetParent(canvas.transform,false);
-        buttonObject.AddComponent<Image>().color=new Color(.95f,.68f,.12f);
-        var button=buttonObject.AddComponent<Button>(); button.onClick.AddListener(RollDice);
-        var br=buttonObject.GetComponent<RectTransform>();
-        br.anchorMin=new Vector2(.3f,.04f); br.anchorMax=new Vector2(.7f,.16f);
-        br.offsetMin=Vector2.zero;br.offsetMax=Vector2.zero;
-        var caption=new GameObject("Button Text").AddComponent<Text>();
-        caption.transform.SetParent(buttonObject.transform,false);
-        caption.font=Resources.GetBuiltinResource<Font>("Arial.ttf");
-        caption.fontSize=28;caption.fontStyle=FontStyle.Bold;caption.alignment=TextAnchor.MiddleCenter;
-        caption.color=Color.black;caption.text="ROLL DICE";
-        var cr=caption.rectTransform;cr.anchorMin=Vector2.zero;cr.anchorMax=Vector2.one;cr.offsetMin=Vector2.zero;cr.offsetMax=Vector2.zero;
+        statusText=MakeText(canvas.transform,"Turn Status",new Vector2(.08f,.88f),new Vector2(.92f,.98f),24);
+        diceText=MakeText(canvas.transform,"Dice Result",new Vector2(.35f,.75f),new Vector2(.65f,.86f),34);
+        MakeButton(canvas.transform,"ROLL DICE",new Vector2(.3f,.04f),new Vector2(.7f,.15f),RollDice);
+        MakeButton(canvas.transform,"NEXT TOKEN",new Vector2(.32f,.17f),new Vector2(.68f,.25f),SelectNextToken);
     }
 
-    void RollDice(){if(!moving)StartCoroutine(MoveToken(currentTeam,Random.Range(1,7)));}
-
-    IEnumerator MoveToken(int team,int count)
+    Text MakeText(Transform parent,string objectName,Vector2 min,Vector2 max,int size)
     {
-        moving=true;
-        Vector3[] starts={new Vector3(-5,.65f,-5),new Vector3(5,.65f,-5),new Vector3(-5,.65f,5),new Vector3(5,.65f,5)};
-        for(int i=0;i<count;i++)
+        var go=new GameObject(objectName);go.transform.SetParent(parent,false);
+        var text=go.AddComponent<Text>();text.font=Resources.GetBuiltinResource<Font>("Arial.ttf");
+        text.fontSize=size;text.alignment=TextAnchor.MiddleCenter;text.color=Color.white;
+        var r=text.rectTransform;r.anchorMin=min;r.anchorMax=max;r.offsetMin=Vector2.zero;r.offsetMax=Vector2.zero;
+        return text;
+    }
+
+    void MakeButton(Transform parent,string caption,Vector2 min,Vector2 max,UnityEngine.Events.UnityAction action)
+    {
+        var go=new GameObject(caption);go.transform.SetParent(parent,false);
+        go.AddComponent<Image>().color=new Color(.96f,.68f,.12f);
+        var button=go.AddComponent<Button>();button.onClick.AddListener(action);
+        var r=go.GetComponent<RectTransform>();r.anchorMin=min;r.anchorMax=max;r.offsetMin=Vector2.zero;r.offsetMax=Vector2.zero;
+        var label=new GameObject("Label").AddComponent<Text>();label.transform.SetParent(go.transform,false);
+        label.font=Resources.GetBuiltinResource<Font>("Arial.ttf");label.fontSize=24;
+        label.fontStyle=FontStyle.Bold;label.alignment=TextAnchor.MiddleCenter;
+        label.color=Color.black;label.text=caption;
+        var lr=label.rectTransform;lr.anchorMin=Vector2.zero;lr.anchorMax=Vector2.one;lr.offsetMin=Vector2.zero;lr.offsetMax=Vector2.zero;
+    }
+
+    void RefreshStatus()
+    {
+        if(statusText!=null) statusText.text=names[team]+" TURN  |  TOKEN "+(selectedToken+1)+"/4";
+    }
+
+    void SelectNextToken()
+    {
+        if(busy||rolled)return;
+        selectedToken=(selectedToken+1)%4;RefreshStatus();
+    }
+
+    void RollDice()
+    {
+        if(busy||rolled)return;
+        dice=Random.Range(1,7);diceText.text="DICE: "+dice;
+        rolled=true;
+        if(progress[team,selectedToken]<0)
         {
-            steps[team]++;
-            Vector3 target=starts[team]+new Vector3(Mathf.Sin(steps[team]*.35f)*.8f,0,Mathf.Cos(steps[team]*.35f)*.8f);
-            Vector3 from=tokens[team].position;float elapsed=0;
-            while(elapsed<.18f){elapsed+=Time.deltaTime;tokens[team].position=Vector3.Lerp(from,target,elapsed/.18f);yield return null;}
+            if(dice==6) StartCoroutine(EnterToken());
+            else EndTurn();
         }
-        currentTeam=(currentTeam+1)%4;moving=false;
+        else StartCoroutine(MoveToken());
+    }
+
+    IEnumerator EnterToken()
+    {
+        busy=true;
+        progress[team,selectedToken]=0;
+        Vector3 target=track[starts[team]];
+        yield return Animate(tokens[team,selectedToken],target);
+        busy=false;
+        if(dice!=6) EndTurn(); else {rolled=false;RefreshStatus();}
+    }
+
+    IEnumerator MoveToken()
+    {
+        busy=true;
+        int next=progress[team,selectedToken]+dice;
+        if(next>57) next=57;
+        for(int i=0;i<dice && progress[team,selectedToken]<57;i++)
+        {
+            progress[team,selectedToken]++;
+            Vector3 target=PositionFor(team,progress[team,selectedToken]);
+            yield return Animate(tokens[team,selectedToken],target);
+        }
+        busy=false;
+        if(dice!=6) EndTurn(); else {rolled=false;RefreshStatus();}
+    }
+
+    Vector3 PositionFor(int t,int step)
+    {
+        if(step<52)return track[(starts[t]+step)%52];
+        float lane=step-51;
+        Vector3 start=track[starts[t]];
+        return Vector3.Lerp(start,new Vector3(0,.65f,0),lane/7f);
+    }
+
+    IEnumerator Animate(Transform item,Vector3 target)
+    {
+        Vector3 from=item.position;float elapsed=0;
+        while(elapsed<.2f)
+        {
+            elapsed+=Time.deltaTime;
+            item.position=Vector3.Lerp(from,target,Mathf.Clamp01(elapsed/.2f));
+            yield return null;
+        }
+        item.position=target;
+    }
+
+    void EndTurn()
+    {
+        rolled=false;team=(team+1)%4;selectedToken=0;
+        diceText.text="";RefreshStatus();
     }
 }
