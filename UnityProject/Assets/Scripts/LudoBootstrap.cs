@@ -2,7 +2,10 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-[System.Serializable] public class LudoNetServerEvent { public string type; public string roomCode; public string message; public int maxPlayers; }
+[System.Serializable] public class LudoNetServerEvent { public string type; public string roomCode; public string message; public int maxPlayers; public int seat; public LudoNetServerAction action; public LudoNetServerState gameState; public LudoNetPlayer[] players; }
+[System.Serializable] public class LudoNetServerAction { public string kind; public int token; public int dice; }
+[System.Serializable] public class LudoNetServerState { public int turn; public int dice; }
+[System.Serializable] public class LudoNetPlayer { public int seat; public string name; public bool connected; }
 
 public class LudoBootstrap : MonoBehaviour
 {
@@ -27,6 +30,7 @@ public class LudoBootstrap : MonoBehaviour
     Material boardMat, tileMat, whiteMat, darkMat, skinMat;
     string message="Choose players and start the game";
     string playerName="Player", roomCode="", onlineStatus="Not connected";
+    bool onlineGame=false; int onlineSeat=-1;
     LudoOnlineClient onlineClient;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -52,11 +56,16 @@ public class LudoBootstrap : MonoBehaviour
         onlineStatus=text;
         try {
             var evt=JsonUtility.FromJson<LudoNetServerEvent>(text);
-            if(evt!=null && !string.IsNullOrEmpty(evt.roomCode)) {
-                roomCode=evt.roomCode;
-                onlineStatus=evt.type+": room "+roomCode;
-            } else if(evt!=null && !string.IsNullOrEmpty(evt.message)) onlineStatus=evt.message;
-        } catch { }
+            if(evt==null) return;
+            if(!string.IsNullOrEmpty(evt.roomCode)) { roomCode=evt.roomCode; onlineStatus=evt.type+": room "+roomCode; }
+            if(evt.players!=null) for(int n=0;n<evt.players.Length;n++) if(evt.players[n].name==playerName) onlineSeat=evt.players[n].seat;
+            if(evt.type=="game_started") { onlineGame=true; showOnline=false; showMenu=false; if(evt.gameState!=null) turn=evt.gameState.turn; message="ONLINE GAME STARTED"; }
+            if(evt.type=="game_action" && evt.action!=null) {
+                if(evt.action.kind=="roll") { turn=evt.seat; dice=evt.action.dice; rolled=true; message=Names[Mathf.Clamp(turn,0,3)]+" rolled "+dice; }
+                else if(evt.action.kind=="move") { turn=evt.seat; dice=evt.action.dice; rolled=true; MovePawnLocal(evt.action.token); if(evt.gameState!=null) turn=evt.gameState.turn; rolled=false; }
+            }
+            if(evt.type=="error" && !string.IsNullOrEmpty(evt.message)) onlineStatus=evt.message;
+        } catch(Exception e) { onlineStatus="Message parse error: "+e.Message; }
     }
     void SetupAudio() {
         audioSource=gameObject.AddComponent<AudioSource>();
@@ -167,6 +176,7 @@ public class LudoBootstrap : MonoBehaviour
         return s+dice<=58;
     }
     void RollDice() {
+        if(onlineGame) { if(onlineSeat==turn && !rolled && !busy) onlineClient.SendAction("roll"); return; }
         if(rolled||gameOver||busy) return;
         // A player may roll a six at most twice in succession.
         // After two sixes, the next roll is restricted to 1–5.
@@ -189,6 +199,10 @@ public class LudoBootstrap : MonoBehaviour
         pawns[p][i].transform.position=destination; busy=false;
     }
     void MovePawn(int i) {
+        if(onlineGame) { if(onlineSeat==turn && rolled && !busy && CanMove(turn,i)) onlineClient.SendAction("move",i); return; }
+        MovePawnLocal(i);
+    }
+    void MovePawnLocal(int i) {
         if(!rolled||busy||!CanMove(turn,i)) return;
         int p=turn; int old=progress[p,i];
         progress[p,i]=old<0?0:old+dice;
