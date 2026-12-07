@@ -1336,7 +1336,8 @@ async function connectVoicePeer(peerUid){if(!voiceEnabled||!auth.currentUser||pe
 async function startVoice(){if(!activeRoomCode||!auth.currentUser){chatStatus('Pehle room join karein.');return;}if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection){chatStatus('Is WebView/browser mein voice support available nahi.');return;}try{localAudioStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});voiceEnabled=true;voiceMuted=false;document.getElementById('voiceJoinBtn').textContent='🔴 LEAVE VOICE';document.getElementById('voiceMuteBtn').disabled=false;document.getElementById('voiceMuteBtn').textContent='🎙️ MUTE MIC';const s=await get(ref(database,'rooms/'+activeRoomCode+'/players'));for(const uid of Object.keys(s.val()||{}))await connectVoicePeer(uid);chatStatus('Mic live • voice connecting');}catch(e){chatStatus(e.name==='NotAllowedError'?'Microphone permission denied. App/browser settings mein allow karein.':'Voice start error: '+(e.message||'unknown'));stopVoice();}}
 window.toggleVoiceChat=async function(){if(voiceEnabled){stopVoice();return;}await startVoice();};
 window.toggleVoiceMute=function(){if(!localAudioStream)return;voiceMuted=!voiceMuted;localAudioStream.getAudioTracks().forEach(t=>t.enabled=!voiceMuted);document.getElementById('voiceMuteBtn').textContent=voiceMuted?'MIC MUTED':'🎙️ MUTE MIC';chatStatus(voiceMuted?'Microphone muted':'Microphone live');};
-\nonlineMessage('Firebase ready. Room create/join karke players ka wait karein.');
+
+onlineMessage('Firebase ready. Room create/join karke players ka wait karein.');
 </script>
 
 
@@ -1430,8 +1431,12 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   const humanLight=colors.map(c=>mat(new THREE.Color(c).lerp(new THREE.Color(0xffffff),.32),.38));
   const makeHuman=(colorIndex)=>{
    const g=new THREE.Group();const cloth=humanMats[colorIndex],clothLight=humanLight[colorIndex];
-   const body=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.24,6,12),cloth);body.position.y=.48;body.castShadow=true;body.receiveShadow=true;g.add(body);\n    const neck=new THREE.Mesh(new THREE.CylinderGeometry(.065,.075,.12,12),skin);neck.position.y=.72;g.add(neck);\n    const collar=new THREE.Mesh(new THREE.TorusGeometry(.125,.025,6,20),clothLight);collar.position.y=.66;collar.rotation.x=Math.PI/2;g.add(collar);
-   const head=new THREE.Mesh(new THREE.SphereGeometry(.205,24,20),skin);head.position.y=.91;head.castShadow=true;head.receiveShadow=true;g.add(head);\n    const earGeo=new THREE.SphereGeometry(.052,12,10);for(const x of [-.205,.205]){const ear=new THREE.Mesh(earGeo,skinShadow);ear.position.set(x,.91,0);ear.scale.set(.65,1,.7);g.add(ear);}\n    const nose=new THREE.Mesh(new THREE.SphereGeometry(.035,12,10),skinShadow);nose.position.set(0,.88,.198);nose.scale.set(.72,1,.7);g.add(nose);
+   const body=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.24,6,12),cloth);body.position.y=.48;body.castShadow=true;body.receiveShadow=true;g.add(body);
+    const neck=new THREE.Mesh(new THREE.CylinderGeometry(.065,.075,.12,12),skin);neck.position.y=.72;g.add(neck);
+    const collar=new THREE.Mesh(new THREE.TorusGeometry(.125,.025,6,20),clothLight);collar.position.y=.66;collar.rotation.x=Math.PI/2;g.add(collar);
+   const head=new THREE.Mesh(new THREE.SphereGeometry(.205,24,20),skin);head.position.y=.91;head.castShadow=true;head.receiveShadow=true;g.add(head);
+    const earGeo=new THREE.SphereGeometry(.052,12,10);for(const x of [-.205,.205]){const ear=new THREE.Mesh(earGeo,skinShadow);ear.position.set(x,.91,0);ear.scale.set(.65,1,.7);g.add(ear);}
+    const nose=new THREE.Mesh(new THREE.SphereGeometry(.035,12,10),skinShadow);nose.position.set(0,.88,.198);nose.scale.set(.72,1,.7);g.add(nose);
    const hair=new THREE.Mesh(new THREE.SphereGeometry(.21,16,10,0,Math.PI*2,0,Math.PI*.48),dark);hair.position.set(0,1.015,-.015);g.add(hair);
    const cap=new THREE.Mesh(new THREE.SphereGeometry(.225,18,10,0,Math.PI*2,0,Math.PI*.38),clothLight);cap.position.y=1.07;g.add(cap);
    const brim=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.045,20),cloth);brim.position.set(0,1.015,.015);g.add(brim);
@@ -1439,7 +1444,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
    const smile=new THREE.Mesh(new THREE.TorusGeometry(.055,.012,6,12,Math.PI),skinShadow);smile.position.set(0,.855,.185);smile.rotation.z=Math.PI;g.add(smile);
    const armL=capsule(.065,.22,skin),armR=capsule(.065,.22,skin);armL.position.set(-.245,.49,0);armR.position.set(.245,.49,0);armL.rotation.z=-.45;armR.rotation.z=.45;g.add(armL,armR);
    const legL=capsule(.075,.18,skinShadow),legR=capsule(.075,.18,skinShadow);legL.position.set(-.095,.17,0);legR.position.set(.095,.17,0);g.add(legL,legR);
-   const shoeL=new THREE.Mesh(new THREE.SphereGeometry(.095,16,12),shoe),shoeR=shoeL.clone();shoeL.scale.set(1,.65,1.35);shoeR.scale.set(1,.65,1.35);shoeL.position.set(-.1,.06,.04);shoeR.position.set(.1,.06,.04);g.add(shoeL,shoeR);\n    const soleL=new THREE.Mesh(new THREE.SphereGeometry(.096,14,10),sole),soleR=soleL.clone();soleL.scale.set(1,.22,1.32);soleR.scale.copy(soleL.scale);soleL.position.set(-.1,.018,.04);soleR.position.set(.1,.018,.04);g.add(soleL,soleR);\n    const badge=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),goldTrim);badge.position.set(0,.49,.19);badge.scale.set(1,1,.35);g.add(badge);
+   const shoeL=new THREE.Mesh(new THREE.SphereGeometry(.095,16,12),shoe),shoeR=shoeL.clone();shoeL.scale.set(1,.65,1.35);shoeR.scale.set(1,.65,1.35);shoeL.position.set(-.1,.06,.04);shoeR.position.set(.1,.06,.04);g.add(shoeL,shoeR);
+    const soleL=new THREE.Mesh(new THREE.SphereGeometry(.096,14,10),sole),soleR=soleL.clone();soleL.scale.set(1,.22,1.32);soleR.scale.copy(soleL.scale);soleL.position.set(-.1,.018,.04);soleR.position.set(.1,.018,.04);g.add(soleL,soleR);
+    const badge=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),goldTrim);badge.position.set(0,.49,.19);badge.scale.set(1,1,.35);g.add(badge);
    const shadow=new THREE.Mesh(new THREE.CircleGeometry(.29,20),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.24}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;g.add(shadow);
    g.userData={arms:[armL,armR],legs:[legL,legR],shadow};return g;
   };
