@@ -14,7 +14,8 @@ This prototype is isolated on the `unity-3d-prototype` branch. The existing HTML
 - Tokens move one animated step at a time.
 - Exact roll required to reach the finish.
 - Basic safe-square protection and token capture/reset.
-- A simple win state when one token reaches the finish lane endpoint.
+- A team wins only after all four of its tokens reach the finish.
+- A six or a successful capture grants the current team another turn.
 
 ## Still required
 The board path and home lanes are simplified prototype geometry, not a fully verified traditional Ludo board. The remaining work includes correct standard 15×15 Ludo path geometry, all-four-token victory rules, six-extra-turn/capture bonus refinements, player-count selection, audio, polished character models/animations, online multiplayer, full device testing, and an Android APK build. This source scaffold is not yet an installable APK.
