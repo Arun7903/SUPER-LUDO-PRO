@@ -155,7 +155,9 @@ public class PrototypeBootstrap : MonoBehaviour
             var root=new GameObject(names[t]+" Character "+(p+1));
             root.transform.position=HomePosition(t,p);
             tokens[t,p]=root.transform;
-            MakeTokenPart(root.transform,"Body",PrimitiveType.Capsule,new Vector3(0,.42f,0),new Vector3(.48f,.58f,.42f),colors[t]);
+            var body=MakeTokenPart(root.transform,"Body",PrimitiveType.Capsule,new Vector3(0,.42f,0),new Vector3(.48f,.58f,.42f),colors[t]);
+            var selector=body.AddComponent<TokenTapSelector>();
+            selector.owner=this; selector.teamIndex=t; selector.tokenIndex=p;
             MakeTokenPart(root.transform,"Head",PrimitiveType.Sphere,new Vector3(0,.94f,0),new Vector3(.42f,.42f,.42f),new Color(1f,.82f,.66f));
             MakeTokenPart(root.transform,"Left Arm",PrimitiveType.Capsule,new Vector3(-.31f,.48f,0),new Vector3(.17f,.38f,.17f),colors[t]);
             MakeTokenPart(root.transform,"Right Arm",PrimitiveType.Capsule,new Vector3(.31f,.48f,0),new Vector3(.17f,.38f,.17f),colors[t]);
@@ -253,13 +255,20 @@ public class PrototypeBootstrap : MonoBehaviour
 
     void RefreshStatus()
     {
-        if(statusText!=null) statusText.text=names[team]+" TURN  |  TOKEN "+(selectedToken+1)+"/4";
+        if(statusText!=null) statusText.text=names[team]+" TURN  |  TOKEN "+(selectedToken+1)+"/4  |  TAP YOUR TOKEN";
     }
 
     void SelectNextToken()
     {
         if(busy||rolled)return;
         selectedToken=(selectedToken+1)%4;RefreshStatus();
+    }
+
+    public void SelectToken(int teamIndex,int tokenIndex)
+    {
+        if(busy||rolled||gameWon||teamIndex!=team)return;
+        selectedToken=tokenIndex;
+        RefreshStatus();
     }
 
     void RollDice()
@@ -358,5 +367,17 @@ public class PrototypeBootstrap : MonoBehaviour
     {
         rolled=false;team=NextActiveTeam(team);selectedToken=0;
         diceText.text="";RefreshStatus();
+    }
+}
+
+public class TokenTapSelector : MonoBehaviour
+{
+    public PrototypeBootstrap owner;
+    public int teamIndex;
+    public int tokenIndex;
+
+    void OnMouseDown()
+    {
+        if(owner!=null) owner.SelectToken(teamIndex,tokenIndex);
     }
 }
