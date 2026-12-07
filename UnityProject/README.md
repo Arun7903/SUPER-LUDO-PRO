@@ -25,7 +25,7 @@
 - Build target: Android
 - Orientation: Landscape
 
-The Editor setup script configures the Android package ID, landscape orientation and main build scene. This branch must still be compiled in Unity 6.6 and tested on a physical Android device before release.
+`Assets/Editor/LudoBuildSetup.cs` now configures the Android package ID (`com.superludopro.game`), landscape orientation, minimum Android API 23, ARM64 architecture and the Main scene in Build Settings. It runs when the Editor loads and again before an Android build. This branch must still be compiled in Unity 6.6 and tested on a physical Android device before release.
 
 ## Online multiplayer status
 A Node.js WebSocket room/turn relay and Unity WebSocket client are present. They are still a development scaffold and are not yet a complete, verified online game. Production-authoritative state validation, full Unity UI integration, matchmaking, reconnect/resume and multi-device gameplay QA remain.
