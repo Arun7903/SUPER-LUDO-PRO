@@ -353,14 +353,25 @@ public class PrototypeBootstrap : MonoBehaviour
 
     IEnumerator Animate(Transform item,Vector3 target)
     {
-        Vector3 from=item.position;float elapsed=0;
-        while(elapsed<.2f)
+        Vector3 from=item.position;
+        Transform leftArm=item.Find("Left Arm");
+        Transform rightArm=item.Find("Right Arm");
+        Quaternion leftRest=leftArm!=null?leftArm.localRotation:Quaternion.identity;
+        Quaternion rightRest=rightArm!=null?rightArm.localRotation:Quaternion.identity;
+        float elapsed=0f;
+        while(elapsed<.24f)
         {
             elapsed+=Time.deltaTime;
-            item.position=Vector3.Lerp(from,target,Mathf.Clamp01(elapsed/.2f));
+            float t=Mathf.Clamp01(elapsed/.24f);
+            item.position=Vector3.Lerp(from,target,t);
+            float swing=Mathf.Sin(t*Mathf.PI*4f)*28f;
+            if(leftArm!=null)leftArm.localRotation=leftRest*Quaternion.Euler(swing,0,0);
+            if(rightArm!=null)rightArm.localRotation=rightRest*Quaternion.Euler(-swing,0,0);
             yield return null;
         }
         item.position=target;
+        if(leftArm!=null)leftArm.localRotation=leftRest;
+        if(rightArm!=null)rightArm.localRotation=rightRest;
     }
 
     void EndTurn()
