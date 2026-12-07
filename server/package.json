@@ -1,0 +1,10 @@
+{
+  "name": "super-ludo-pro-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Room and turn coordination server for SUPER LUDO PRO",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "ws": "^8.18.0" }
+}
