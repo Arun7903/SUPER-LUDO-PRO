@@ -158,6 +158,10 @@ public class LudoBootstrap : MonoBehaviour
             for(int p=0;p<4;p++) if(i==Starts[p]) m=playerMats[p];
             bool safe=false; foreach(int s in Safe) if(i==s) safe=true;
             Cube(safe?"Safe star":"Track "+i,track[i],new Vector3(.68f,.14f,.68f),m);
+            if(safe) {
+                Material safeMat=Mat(new Color(1f,.82f,.28f));
+                Sphere("Safe marker "+i,track[i]+Vector3.up*.12f,new Vector3(.22f,.075f,.22f),safeMat);
+            }
         }
         for(int p=0;p<4;p++) for(int i=0;i<6;i++)
             Cube(Names[p]+" lane "+i,homeLane[p,i],new Vector3(.58f,.15f,.58f),playerMats[p]);
