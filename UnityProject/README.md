@@ -1,24 +1,35 @@
 # SUPER LUDO PRO — Unity Android Project
 
-Unity project root: `UnityProject/`
-Editor version: `6000.6.1211f1`
-Main scene: `Assets/Scenes/Main.unity`
+- Unity Editor: 6000.6.1211f1
+- Unity project root: `UnityProject/`
+- Main scene: `Assets/Scenes/Main.unity`
+- Android application ID: `com.superludopro.game`
+- Orientation: Landscape
 
-## Included in this build candidate
-- Procedurally generated 3D board and four colored cartoon-style pawns
-- Local pass-and-play modes for 2, 3 and 4 players
-- Dice roll, token selection, six-to-exit, safe squares, captures, home lanes, exact finish, winner detection
-- Basic hop movement animation, restart and menu controls
-- Android target can be selected in Unity Cloud Build
+## Current offline game features
+- Procedurally generated 3D square board and four colored cartoon-style characters
+- 2-player (Red vs Yellow), 3-player and 4-player local pass-and-play modes
+- Dice roll and token selection
+- A maximum of two consecutive sixes; after two sixes the next dice result is limited to 1–5
+- Six required to leave home, safe squares, token capture, home lanes, exact finish and winner detection
+- Basic token hop movement animation
+- Procedural UI sound tones with a sound toggle
+- Main menu, settings panel and new-game/reset flow
 
-## Important limitations
-This is an offline/local playable build candidate, not a finished commercial release. Online multiplayer is not implemented; it requires a networking backend, room/lobby flow, player synchronization, reconnection handling and server-side validation. Sound toggle is currently a UI setting only; sound assets/audio playback are not yet included. The procedural art is a starter style, not final polished character animation.
-
-## Unity Cloud Build
+## Build setup
+Unity Cloud Build:
 - Repository: `Arun7903/SUPER-LUDO-PRO`
 - Branch: `main`
 - Project subfolder: `UnityProject`
 - Build target: Android
-- Build scene: `Assets/Scenes/Main.unity`
 
-After a successful compile, install and test the APK on a real Android device before treating it as release-ready.
+The Editor setup script sets the Android package ID, landscape orientation and main build scene when Unity loads the project.
+
+## Not yet complete / must not be represented as finished
+- Online multiplayer: no room/lobby service, networking transport, authoritative server, matchmaking or reconnect handling is implemented.
+- Art is procedural prototype geometry, not final polished 3D character models.
+- Movement is a simple hop, not a full walk-cycle animation.
+- Audio is generated UI tones, not a complete sound/music pack.
+- The project has not yet passed a successful Unity Cloud compile or on-device gameplay test.
+
+Build only after reviewing the Unity Cloud logs. After a successful build, install the APK and test every player mode and game rule on Android before release.
