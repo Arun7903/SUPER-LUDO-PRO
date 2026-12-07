@@ -20,6 +20,7 @@ public class PrototypeBootstrap : MonoBehaviour
     private bool busy;
     private bool rolled;
     private bool gameWon;
+    private bool capturedThisMove;
     private int selectedToken;
 
     void Start()
@@ -171,6 +172,7 @@ public class PrototypeBootstrap : MonoBehaviour
     IEnumerator MoveToken()
     {
         busy=true;
+        capturedThisMove=false;
         int next=progress[team,selectedToken]+dice;
         if(next>57){busy=false;EndTurn();yield break;}
         for(int i=0;i<dice && progress[team,selectedToken]<57;i++)
@@ -181,8 +183,8 @@ public class PrototypeBootstrap : MonoBehaviour
             if(progress[team,selectedToken]<52) CaptureOpponents();
         }
         busy=false;
-        if(progress[team,selectedToken]==57){gameWon=true;statusText.text=names[team]+" WINS!";diceText.text="GAME OVER";rolled=false;yield break;}
-        if(dice!=6) EndTurn(); else {rolled=false;RefreshStatus();}
+        if(AllTokensFinished(team)){gameWon=true;statusText.text=names[team]+" WINS!";diceText.text="GAME OVER";rolled=false;yield break;}
+        if(dice!=6 && !capturedThisMove) EndTurn(); else {rolled=false;RefreshStatus();}
     }
 
     void CaptureOpponents()
@@ -200,9 +202,16 @@ public class PrototypeBootstrap : MonoBehaviour
                 {
                     progress[other,p]=-1;
                     tokens[other,p].position=HomePosition(other,p);
+                    capturedThisMove=true;
                 }
             }
         }
+    }
+
+    bool AllTokensFinished(int t)
+    {
+        for(int p=0;p<4;p++) if(progress[t,p]!=57) return false;
+        return true;
     }
 
     Vector3 PositionFor(int t,int step)
