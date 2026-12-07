@@ -22,12 +22,14 @@ public class LudoBootstrap : MonoBehaviour
     readonly Vector3[,] homeLane = new Vector3[4,6];
     readonly bool[] active = { true,true,true,true };
     int playerCount=4, turn=0, dice=0, consecutiveSix=0;
-    bool rolled=false, gameOver=false, busy=false, soundOn=true, showMenu=true, showSettings=false, showOnline=false;
+    bool rolled=false, gameOver=false, busy=false, soundOn=true, showMenu=true, showSettings=false, showOnline=false, vsComputer=false, computerBusy=false;
     int winner=-1;
     Camera cam;
     AudioSource audioSource;
     Material[] playerMats = new Material[4];
-    Material boardMat, tileMat, whiteMat, darkMat, skinMat;
+    Material boardMat, tileMat, whiteMat, darkMat, skinMat, diceMat, pipMat;
+    GameObject diceObject;
+    readonly List<GameObject> dicePips=new List<GameObject>();
     string message="Choose players and start the game";
     string playerName="Player", roomCode="", onlineStatus="Not connected";
     bool onlineGame=false; int onlineSeat=-1;
@@ -46,7 +48,7 @@ public class LudoBootstrap : MonoBehaviour
         whiteMat=Mat(Color.white); darkMat=Mat(new Color(.12f,.15f,.22f));
         skinMat=Mat(new Color(1f,.78f,.60f));
         for(int p=0;p<4;p++) playerMats[p]=Mat(Colors[p]);
-        BuildTrackCoordinates(); SetupCamera(); SetupAudio(); BuildBoard(); BuildPawns();
+        BuildTrackCoordinates(); SetupCamera(); SetupAudio(); BuildBoard(); BuildPawns(); BuildDice();
         onlineClient=GetComponent<LudoOnlineClient>();
         if(onlineClient==null) onlineClient=gameObject.AddComponent<LudoOnlineClient>();
         onlineClient.OnServerMessage += HandleOnlineMessage;
@@ -69,14 +71,14 @@ public class LudoBootstrap : MonoBehaviour
             }
             if(evt.type=="game_action" && evt.action!=null) {
                 if(evt.action.kind=="roll") {
-                    dice=evt.action.dice; rolled=!evt.action.noMove;
+                    dice=evt.action.dice; StartCoroutine(AnimateDice(dice)); rolled=!evt.action.noMove;
                     if(evt.state!=null) ApplyOnlineState(evt.state);
                     if(evt.action.noMove) rolled=false;
                     message=Names[Mathf.Clamp(evt.seat,0,3)]+" rolled "+dice+(evt.action.noMove?" — no valid move":"");
                 } else if(evt.action.kind=="move") {
                     rolled=false;
                     if(evt.state!=null) ApplyOnlineState(evt.state);
-                    if(evt.action.won) { gameOver=true; winner=evt.seat; message=Names[winner]+" WINS!"; }
+                    if(evt.action.won) { gameOver=true; winner=evt.seat; message=Names[winner]+" WINS!"; StartCoroutine(VictoryCelebration(winner)); }
                 }
             }
             if(evt.type=="error" && !string.IsNullOrEmpty(evt.message)) onlineStatus=evt.message;
@@ -151,19 +153,79 @@ public class LudoBootstrap : MonoBehaviour
             Cube(Names[p]+" home",centers[p],new Vector3(3.35f,.18f,3.35f),playerMats[p]);
             for(int i=0;i<4;i++) Sphere("Home socket",HomePos(p,i)+Vector3.up*.03f,new Vector3(.78f,.12f,.78f),whiteMat);
         }
+        Material safeMarkerMat=Mat(new Color(1f,.82f,.28f));
         for(int i=0;i<52;i++) {
             Material m=tileMat;
             for(int p=0;p<4;p++) if(i==Starts[p]) m=playerMats[p];
             bool safe=false; foreach(int s in Safe) if(i==s) safe=true;
             Cube(safe?"Safe star":"Track "+i,track[i],new Vector3(.68f,.14f,.68f),m);
+            if(safe) {
+                Sphere("Safe marker "+i,track[i]+Vector3.up*.12f,new Vector3(.22f,.075f,.22f),safeMarkerMat);
+            }
         }
         for(int p=0;p<4;p++) for(int i=0;i<6;i++)
             Cube(Names[p]+" lane "+i,homeLane[p,i],new Vector3(.58f,.15f,.58f),playerMats[p]);
-        Cube("Finish center",new Vector3(0,.30f,0),new Vector3(1.45f,.18f,1.45f),whiteMat);
+        // Raised gold trim and decorative center medallion make the board easier to read.
+        Material goldMat=Mat(new Color(.96f,.68f,.16f));
+        Cube("Outer gold trim north",new Vector3(0,.25f,-6.52f),new Vector3(13.15f,.12f,.12f),goldMat);
+        Cube("Outer gold trim south",new Vector3(0,.25f,6.52f),new Vector3(13.15f,.12f,.12f),goldMat);
+        Cube("Outer gold trim east",new Vector3(6.52f,.25f,0),new Vector3(.12f,.12f,13.15f),goldMat);
+        Cube("Outer gold trim west",new Vector3(-6.52f,.25f,0),new Vector3(.12f,.12f,13.15f),goldMat);
+        Cube("Finish center",new Vector3(0,.30f,0),new Vector3(1.45f,.18f,1.45f),goldMat);
+        Sphere("Center jewel",new Vector3(0,.55f,0),new Vector3(.58f,.22f,.58f),whiteMat);
         for(int p=0;p<4;p++) {
             Vector3 c=p==0?new Vector3(-.35f,.43f,-.35f):p==1?new Vector3(.35f,.43f,-.35f):p==2?new Vector3(.35f,.43f,.35f):new Vector3(-.35f,.43f,.35f);
             Cube("Finish "+Names[p],c,new Vector3(.55f,.12f,.55f),playerMats[p]);
         }
+    }
+    void BuildDice() {
+        diceMat=Mat(new Color(.98f,.98f,.94f));
+        pipMat=Mat(new Color(.08f,.10f,.14f));
+        diceObject=new GameObject("3D Dice");
+        diceObject.transform.position=new Vector3(0f,.78f,-5.65f);
+        var cube=GameObject.CreatePrimitive(PrimitiveType.Cube);
+        cube.name="Dice body"; cube.transform.SetParent(diceObject.transform,false);
+        cube.transform.localScale=Vector3.one*.92f;
+        cube.GetComponent<Renderer>().material=diceMat;
+        // Top-face pips are repositioned for the rolled value.
+        for(int i=0;i<6;i++) {
+            var pip=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            pip.name="Dice pip "+i; pip.transform.SetParent(diceObject.transform,false);
+            pip.transform.localScale=Vector3.one*.13f;
+            pip.GetComponent<Renderer>().material=pipMat;
+            dicePips.Add(pip);
+        }
+        SetDiceFace(1);
+    }
+    void SetDiceFace(int value) {
+        Vector2[] positions=new Vector2[6];
+        int count=0;
+        if(value==1) { positions[0]=Vector2.zero; count=1; }
+        if(value==2) { positions[0]=new Vector2(-.22f,-.22f); positions[1]=new Vector2(.22f,.22f); count=2; }
+        if(value==3) { positions[0]=new Vector2(-.22f,-.22f); positions[1]=Vector2.zero; positions[2]=new Vector2(.22f,.22f); count=3; }
+        if(value==4) { positions[0]=new Vector2(-.22f,-.22f); positions[1]=new Vector2(-.22f,.22f); positions[2]=new Vector2(.22f,-.22f); positions[3]=new Vector2(.22f,.22f); count=4; }
+        if(value==5) { positions[0]=new Vector2(-.22f,-.22f); positions[1]=new Vector2(-.22f,.22f); positions[2]=Vector2.zero; positions[3]=new Vector2(.22f,-.22f); positions[4]=new Vector2(.22f,.22f); count=5; }
+        if(value==6) { positions[0]=new Vector2(-.22f,-.22f); positions[1]=new Vector2(-.22f,0); positions[2]=new Vector2(-.22f,.22f); positions[3]=new Vector2(.22f,-.22f); positions[4]=new Vector2(.22f,0); positions[5]=new Vector2(.22f,.22f); count=6; }
+        for(int i=0;i<dicePips.Count;i++) {
+            dicePips[i].SetActive(i<count);
+            if(i<count) dicePips[i].transform.localPosition=new Vector3(positions[i].x,.49f,positions[i].y);
+        }
+    }
+    IEnumerator AnimateDice(int value) {
+        if(diceObject==null) yield break;
+        float elapsed=0f, duration=.72f;
+        Quaternion start=diceObject.transform.rotation;
+        while(elapsed<duration) {
+            elapsed+=Time.deltaTime;
+            float t=Mathf.Clamp01(elapsed/duration);
+            diceObject.transform.position=new Vector3(0f,.78f+Mathf.Abs(Mathf.Sin(t*Mathf.PI*5f))*.48f,-5.65f);
+            diceObject.transform.rotation=Quaternion.Euler(t*900f,t*720f,t*1080f);
+            yield return null;
+        }
+        diceObject.transform.position=new Vector3(0f,.78f,-5.65f);
+        diceObject.transform.rotation=Quaternion.identity;
+        SetDiceFace(Mathf.Clamp(value,1,6));
+        PlayTone(520f+value*45f,.16f);
     }
     void BuildPawns() {
         for(int p=0;p<4;p++) {
@@ -177,6 +239,22 @@ public class LudoBootstrap : MonoBehaviour
                 head.transform.localPosition=new Vector3(0,1.10f,0); head.transform.localScale=Vector3.one*.43f; head.GetComponent<Renderer>().material=skinMat;
                 var hat=GameObject.CreatePrimitive(PrimitiveType.Sphere); hat.transform.SetParent(root.transform,false);
                 hat.transform.localPosition=new Vector3(0,1.36f,0); hat.transform.localScale=new Vector3(.48f,.17f,.48f); hat.GetComponent<Renderer>().material=playerMats[p];
+                // Simple low-poly cartoon face and limbs; all parts are children so the pawn animates as one character.
+                var eyeMat=darkMat;
+                for(int eye=0;eye<2;eye++) {
+                    var e=GameObject.CreatePrimitive(PrimitiveType.Sphere); e.transform.SetParent(root.transform,false);
+                    e.transform.localPosition=new Vector3(eye==0?-.105f:.105f,1.12f,.185f);
+                    e.transform.localScale=new Vector3(.065f,.085f,.045f); e.GetComponent<Renderer>().material=eyeMat;
+                }
+                for(int side=0;side<2;side++) {
+                    var arm=GameObject.CreatePrimitive(PrimitiveType.Capsule); arm.transform.SetParent(root.transform,false);
+                    arm.transform.localPosition=new Vector3(side==0?-.29f:.29f,.58f,0);
+                    arm.transform.localRotation=Quaternion.Euler(0,0,side==0?24f:-24f);
+                    arm.transform.localScale=new Vector3(.14f,.30f,.14f); arm.GetComponent<Renderer>().material=playerMats[p];
+                    var leg=GameObject.CreatePrimitive(PrimitiveType.Capsule); leg.transform.SetParent(root.transform,false);
+                    leg.transform.localPosition=new Vector3(side==0?-.12f:.12f,.13f,0);
+                    leg.transform.localScale=new Vector3(.15f,.24f,.15f); leg.GetComponent<Renderer>().material=darkMat;
+                }
                 root.transform.position=HomePos(p,i); pawns[p].Add(root);
             }
         }
@@ -202,6 +280,7 @@ public class LudoBootstrap : MonoBehaviour
         // A player may roll a six at most twice in succession.
         // After two sixes, the next roll is restricted to 1–5.
         dice=consecutiveSix>=2?Random.Range(1,6):Random.Range(1,7);
+        StartCoroutine(AnimateDice(dice));
         PlayTone(420f+dice*55f,.12f);
         rolled=true;
         if(dice==6) consecutiveSix++;
@@ -218,6 +297,24 @@ public class LudoBootstrap : MonoBehaviour
             yield return null;
         }
         pawns[p][i].transform.position=destination; busy=false;
+    }
+    IEnumerator VictoryCelebration(int p) {
+        float elapsed=0f;
+        Vector3[] bases=new Vector3[4];
+        for(int i=0;i<4;i++) bases[i]=PawnPosition(p,i);
+        while(elapsed<2.4f) {
+            elapsed+=Time.deltaTime;
+            for(int i=0;i<4;i++) {
+                Transform t=pawns[p][i].transform;
+                t.position=bases[i]+Vector3.up*(.16f+Mathf.Abs(Mathf.Sin(elapsed*8f+i*.7f))*.42f);
+                t.rotation=Quaternion.Euler(0f,elapsed*240f,0f);
+            }
+            yield return null;
+        }
+        for(int i=0;i<4;i++) {
+            pawns[p][i].transform.position=bases[i];
+            pawns[p][i].transform.rotation=Quaternion.identity;
+        }
     }
     void MovePawn(int i) {
         if(onlineGame) { if(onlineSeat==turn && rolled && !busy && CanMove(turn,i)) onlineClient.SendAction("move",i); return; }
@@ -239,20 +336,88 @@ public class LudoBootstrap : MonoBehaviour
         }
         bool won=true; for(int j=0;j<4;j++) if(progress[p,j]!=58) won=false;
         rolled=false;
-        if(won) { gameOver=true; winner=p; message=Names[p]+" WINS!"; PlayTone(880f,.45f); return; }
+        if(won) { gameOver=true; winner=p; message=Names[p]+" WINS!"; PlayTone(880f,.45f); StartCoroutine(VictoryCelebration(p)); return; }
         if(dice!=6) NextTurn(); else message=Names[p]+" rolled a six — play again";
     }
-    void NextTurn() { for(int n=0;n<4;n++) { turn=(turn+1)%4; if(active[turn]) break; } if(!gameOver) message=Names[turn]+" player: roll the dice"; }
+    void NextTurn() {
+        consecutiveSix=0; // consecutive sixes belong to one player's turn only
+        for(int n=0;n<4;n++) { turn=(turn+1)%4; if(active[turn]) break; }
+        if(!gameOver) message=Names[turn]+" player: roll the dice";
+    }
     void SetPlayers(int count) {
-        playerCount=count; for(int p=0;p<4;p++) active[p]=count==4||(count==3&&p<3)||(count==2&&(p==0||p==2));
+        vsComputer=false; playerCount=count;
+        for(int p=0;p<4;p++) active[p]=count==4||(count==3&&p<3)||(count==2&&(p==0||p==2));
         ResetGame(); showMenu=false;
+    }
+    void SetComputerMode() {
+        vsComputer=true; playerCount=2;
+        for(int p=0;p<4;p++) active[p]=(p==0||p==2);
+        ResetGame(); showMenu=false;
+    }
+    int EvaluateComputerMove(int p,int token) {
+        int old=progress[p,token];
+        int next=old<0?0:old+dice;
+        int score=0;
+        // Prefer bringing a pawn onto the track, then making useful progress.
+        if(old<0) score+=18;
+        score+=next*2;
+        if(next==58) score+=120;
+        // Captures are valuable and send the opposing pawn back to its yard.
+        if(next<52) {
+            int landed=GlobalIndex(p,next);
+            if(IsSafe(landed)) score+=8;
+            else for(int op=0;op<4;op++) if(op!=p)
+                for(int j=0;j<4;j++)
+                    if(progress[op,j]>=0 && progress[op,j]<52 && GlobalIndex(op,progress[op,j])==landed)
+                        score+=55;
+        }
+        // A six gives another move; prioritize a move that uses it productively.
+        if(dice==6) score+=5;
+        // Small deterministic variety avoids always selecting the first pawn.
+        score+=Random.Range(0,4);
+        return score;
+    }
+    int ChooseComputerMove(List<int> legal) {
+        int best=legal[0], bestScore=int.MinValue;
+        foreach(int token in legal) {
+            int score=EvaluateComputerMove(turn,token);
+            if(score>bestScore) { bestScore=score; best=token; }
+        }
+        return best;
+    }
+    IEnumerator ComputerTurn() {
+        computerBusy=true;
+        while(vsComputer && turn==2 && !gameOver && !onlineGame) {
+            yield return new WaitForSeconds(.65f);
+            if(!rolled) RollDice();
+            if(!rolled || turn!=2) break;
+            List<int> legal=new List<int>();
+            for(int i=0;i<4;i++) if(CanMove(turn,i)) legal.Add(i);
+            if(legal.Count==0) { rolled=false; NextTurn(); break; }
+            int choice=ChooseComputerMove(legal);
+            MovePawnLocal(choice);
+            yield return new WaitForSeconds(.38f);
+            if(turn!=2 || gameOver) break;
+        }
+        computerBusy=false;
     }
     void ResetGame() {
         StopAllCoroutines(); busy=false; rolled=false; dice=0; turn=0; gameOver=false; winner=-1; consecutiveSix=0;
         for(int p=0;p<4;p++) for(int i=0;i<4;i++) { progress[p,i]=-1; pawns[p][i].transform.position=HomePos(p,i); }
         message="RED player: roll the dice";
     }
-    void Update() { if(Input.GetKeyDown(KeyCode.Space)) RollDice(); }
+    void Update() {
+        if(Input.GetKeyDown(KeyCode.Space) && !(vsComputer && turn==2)) RollDice();
+        if(vsComputer && turn==2 && !computerBusy && !gameOver && !showMenu)
+            StartCoroutine(ComputerTurn());
+        // A subtle idle bob keeps the cartoon pawns lively without expensive animation rigs.
+        if(!busy && !showMenu && !gameOver) {
+            float bob=Mathf.Sin(Time.time*2.2f)*.035f;
+            for(int p=0;p<4;p++) for(int i=0;i<4;i++) {
+                if(progress[p,i]<0) pawns[p][i].transform.position=HomePos(p,i)+Vector3.up*bob;
+            }
+        }
+    }
     void DrawOnlineLobby(float x,float y,float w) {
         float h=Screen.height*.66f;
         GUI.Box(new Rect(x,y,w,h),"ONLINE LOBBY");
@@ -279,12 +444,13 @@ public class LudoBootstrap : MonoBehaviour
         GUI.Label(new Rect(margin+16,margin+34,panelW-32,26),message);
         if(showMenu) {
             GUI.Box(new Rect(Screen.width*.10f,Screen.height*.12f,Screen.width*.80f,Screen.height*.78f),"SELECT GAME MODE");
-            float x=Screen.width*.22f,w=Screen.width*.56f,y=Screen.height*.25f,h=40;
+            float x=Screen.width*.22f,w=Screen.width*.56f,y=Screen.height*.20f,h=40;
             if(GUI.Button(new Rect(x,y,w,h),"2 PLAYERS (RED vs YELLOW)")) SetPlayers(2);
-            if(GUI.Button(new Rect(x,y+46,w,h),"3 PLAYERS")) SetPlayers(3);
-            if(GUI.Button(new Rect(x,y+92,w,h),"4 PLAYERS")) SetPlayers(4);
-            if(GUI.Button(new Rect(x,y+138,w,h),"SOUND: "+(soundOn?"ON":"OFF"))) soundOn=!soundOn;
-            if(GUI.Button(new Rect(x,y+184,w,h),"ONLINE MULTIPLAYER")) showOnline=true;
+            if(GUI.Button(new Rect(x,y+42,w,h),"PLAY VS COMPUTER")) SetComputerMode();
+            if(GUI.Button(new Rect(x,y+84,w,h),"3 PLAYERS")) SetPlayers(3);
+            if(GUI.Button(new Rect(x,y+126,w,h),"4 PLAYERS")) SetPlayers(4);
+            if(GUI.Button(new Rect(x,y+168,w,h),"SOUND: "+(soundOn?"ON":"OFF"))) soundOn=!soundOn;
+            if(GUI.Button(new Rect(x,y+210,w,h),"ONLINE MULTIPLAYER")) showOnline=true;
             if(showOnline) DrawOnlineLobby(Screen.width*.18f,Screen.height*.18f,Screen.width*.64f);
             return;
         }
@@ -293,7 +459,7 @@ public class LudoBootstrap : MonoBehaviour
         if(GUI.Button(new Rect(25+bw,bottom,bw,52),"NEW GAME")) { ResetGame(); showMenu=true; }
         for(int i=0;i<4;i++) {
             bool legal=rolled&&CanMove(turn,i);
-            GUI.enabled=legal&&!busy;
+            GUI.enabled=legal&&!busy&&!(vsComputer&&turn==2);
             if(GUI.Button(new Rect(15+(i%2)*(bw+10),bottom+60+(i/2)*48,bw,42),"MOVE TOKEN "+(i+1))) MovePawn(i);
         }
         GUI.enabled=true;
