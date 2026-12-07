@@ -208,20 +208,21 @@ public class LudoBootstrap : MonoBehaviour
     }
     void Update() { if(Input.GetKeyDown(KeyCode.Space)) RollDice(); }
     void DrawOnlineLobby(float x,float y,float w) {
-        GUI.Box(new Rect(x-18,y-8,w+36,220),"ONLINE LOBBY");
-        GUI.Label(new Rect(x,y+18,w,22),"Player name");
-        playerName=GUI.TextField(new Rect(x,y+40,w,30),playerName,18);
-        GUI.Label(new Rect(x,y+72,w,22),"Room code (to join)");
-        roomCode=GUI.TextField(new Rect(x,y+94,w,30),roomCode,6).ToUpperInvariant();
+        float h=Screen.height*.66f;
+        GUI.Box(new Rect(x,y,w,h),"ONLINE LOBBY");
+        GUI.Label(new Rect(x+12,y+30,w-24,20),"Player name");
+        playerName=GUI.TextField(new Rect(x+12,y+52,w-24,28),playerName,18);
+        GUI.Label(new Rect(x+12,y+84,w-24,20),"Room code (to join)");
+        roomCode=GUI.TextField(new Rect(x+12,y+106,w-24,28),roomCode,6).ToUpperInvariant();
         if(!onlineClient.Connected) {
-            if(GUI.Button(new Rect(x,y+132,w,34),"CONNECT TO SERVER")) onlineClient.Connect();
+            if(GUI.Button(new Rect(x+12,y+142,w-24,32),"CONNECT TO SERVER")) onlineClient.Connect();
         } else {
-            if(GUI.Button(new Rect(x,y+132,w,34),"CREATE ROOM (4 PLAYERS)")) onlineClient.CreateRoom(playerName,4);
-            if(GUI.Button(new Rect(x,y+170,w*.48f,34),"JOIN ROOM")) onlineClient.JoinRoom(playerName,roomCode);
-            if(GUI.Button(new Rect(x+w*.52f,y+170,w*.48f,34),"START (HOST)")) onlineClient.StartRoom();
+            if(GUI.Button(new Rect(x+12,y+142,w-24,32),"CREATE ROOM (4 PLAYERS)")) onlineClient.CreateRoom(playerName,4);
+            if(GUI.Button(new Rect(x+12,y+180,(w-30)*.5f,32),"JOIN ROOM")) onlineClient.JoinRoom(playerName,roomCode);
+            if(GUI.Button(new Rect(x+18+(w-30)*.5f,y+180,(w-30)*.5f,32),"START (HOST)")) onlineClient.StartRoom();
         }
-        GUI.Label(new Rect(x,y+204,w,32),onlineStatus);
-        if(GUI.Button(new Rect(x+w-72,y-2,72,26),"CLOSE")) showOnline=false;
+        GUI.Label(new Rect(x+12,y+216,w-24,36),onlineStatus);
+        if(GUI.Button(new Rect(x+w-82,y+8,70,24),"CLOSE")) showOnline=false;
     }
     void OnGUI() {
         GUI.skin.label.fontSize=Mathf.Max(14,Screen.height/42);
@@ -237,7 +238,8 @@ public class LudoBootstrap : MonoBehaviour
             if(GUI.Button(new Rect(x,y+46,w,h),"3 PLAYERS")) SetPlayers(3);
             if(GUI.Button(new Rect(x,y+92,w,h),"4 PLAYERS")) SetPlayers(4);
             if(GUI.Button(new Rect(x,y+138,w,h),"SOUND: "+(soundOn?"ON":"OFF"))) soundOn=!soundOn;
-            if(showOnline) DrawOnlineLobby(x,y+232,w);
+            if(GUI.Button(new Rect(x,y+184,w,h),"ONLINE MULTIPLAYER")) showOnline=true;
+            if(showOnline) DrawOnlineLobby(Screen.width*.18f,Screen.height*.18f,Screen.width*.64f);
             return;
         }
         float bottom=Screen.height-190, bw=(Screen.width-50)/2f;
