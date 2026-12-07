@@ -11,7 +11,8 @@
 - Four cartoon-style player pawns per color, with head, face, arms and legs built from lightweight primitives
 - 2-player (Red vs Yellow), 3-player and 4-player local pass-and-play modes
 - Single-player vs computer mode with a lightweight move evaluator that prioritizes leaving the yard, captures, safe squares, progress and finishing
-- Animated 3D dice with visible pip faces (1–6) and individual token selection
+- Animated 3D dice with visible, correctly-counted pip faces (1–6) and individual token selection
+- Gold perimeter trim, raised center jewel and visible markers on safe squares
 - Six required to leave the yard, safe squares, captures, home lanes, exact finish and winner detection
 - A maximum of two consecutive sixes for the same player; the next roll is restricted to 1–5
 - Lightweight hop movement, subtle idle animation and a procedural winner celebration
