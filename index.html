@@ -1344,7 +1344,7 @@ window.toggleVoiceMute=function(){if(!localAudioStream)return;voiceMuted=!voiceM
 
 
 <script type="module">
-/* SUPER_LUDO_REALISTIC_3D_BOARD_AND_HUMANS_V3 */
+/* SUPER_LUDO_STRAIGHT_TOP_VIEW_REALISTIC_3D_V4 */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 (() => {
  const board=document.getElementById('board');
@@ -1358,8 +1358,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   const scene=new THREE.Scene();
-  const camera=new THREE.PerspectiveCamera(36,1,.1,100);
-  camera.position.set(0,22,10.5);camera.lookAt(0,0,0);
+  const camera=new THREE.OrthographicCamera(-8.35,8.35,8.35,-8.35,.1,100);
+  camera.position.set(0,25,0);camera.up.set(0,0,-1);camera.lookAt(0,0,0);
   scene.add(new THREE.HemisphereLight(0xfff5df,0x35425c,1.65));
   const key=new THREE.DirectionalLight(0xffe5b0,2.15);key.position.set(-8,17,10);key.castShadow=true;key.shadow.mapSize.set(512,512);key.shadow.camera.left=-10;key.shadow.camera.right=10;key.shadow.camera.top=10;key.shadow.camera.bottom=-10;scene.add(key);
   const fill=new THREE.PointLight(0x6aaeff,24,30);fill.position.set(7,9,-7);scene.add(fill);
