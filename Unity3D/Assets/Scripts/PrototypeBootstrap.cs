@@ -55,6 +55,12 @@ public class PrototypeBootstrap : MonoBehaviour
         for(int i=0;i<52;i++)
             track[i]=new Vector3(cells[i,1]-7f,.28f,7f-cells[i,0]);
     }
+    bool IsSafeSquare(int square)
+    {
+        return square==0||square==8||square==13||square==21||
+               square==26||square==34||square==39||square==47;
+    }
+
     void BuildBoard()
     {
         var baseBoard=GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -95,7 +101,7 @@ public class PrototypeBootstrap : MonoBehaviour
             tile.name="Track "+i;
             tile.transform.position=track[i]+new Vector3(0,.08f,0);
             tile.transform.localScale=new Vector3(.91f,.12f,.91f);
-            tile.GetComponent<Renderer>().material.color=(i%13==0)?colors[i/13]:new Color(.98f,.97f,.91f);
+            tile.GetComponent<Renderer>().material.color=(i%13==0)?colors[i/13]:(IsSafeSquare(i)?new Color(.96f,.82f,.35f):new Color(.98f,.97f,.91f));
         }
 
         // Six-cell colored home lanes leading toward the center.
@@ -124,7 +130,7 @@ public class PrototypeBootstrap : MonoBehaviour
     Vector3 HomePosition(int t,int p)
     {
         float x=(t==0||t==2)?-4f:4f;
-        float z=(t==0||t==1)?-4f:4f;
+        float z=(t==0||t==1)?4f:-4f;
         float dx=(p%2==0)?-.75f:.75f, dz=(p<2)?-.75f:.75f;
         return new Vector3(x+dx,.65f,z+dz);
     }
@@ -275,7 +281,7 @@ public class PrototypeBootstrap : MonoBehaviour
     void CaptureOpponents()
     {
         int landed=(starts[team]+progress[team,selectedToken])%52;
-        if(landed==0||landed==8||landed==13||landed==21||landed==26||landed==34||landed==39||landed==47)return;
+        if(IsSafeSquare(landed))return;
         for(int other=0;other<4;other++)
         {
             if(other==team || !activeTeams[other])continue;
