@@ -102,8 +102,8 @@ public class PrototypeBootstrap : MonoBehaviour
         Vector3[][] lanes = {
             new Vector3[]{new Vector3(-1,.34f,5),new Vector3(-1,.34f,4),new Vector3(-1,.34f,3),new Vector3(-1,.34f,2),new Vector3(-1,.34f,1),new Vector3(-1,.34f,0)},
             new Vector3[]{new Vector3(-5,.34f,-1),new Vector3(-4,.34f,-1),new Vector3(-3,.34f,-1),new Vector3(-2,.34f,-1),new Vector3(-1,.34f,-1),new Vector3(0,.34f,-1)},
-            new Vector3[]{new Vector3(5,.34f,1),new Vector3(4,.34f,1),new Vector3(3,.34f,1),new Vector3(2,.34f,1),new Vector3(1,.34f,1),new Vector3(0,.34f,1)},
-            new Vector3[]{new Vector3(5,.34f,-1),new Vector3(4,.34f,-1),new Vector3(3,.34f,-1),new Vector3(2,.34f,-1),new Vector3(1,.34f,-1),new Vector3(0,.34f,-1)}
+            new Vector3[]{new Vector3(5,.34f,-1),new Vector3(4,.34f,-1),new Vector3(3,.34f,-1),new Vector3(2,.34f,-1),new Vector3(1,.34f,-1),new Vector3(0,.34f,-1)},
+            new Vector3[]{new Vector3(5,.34f,1),new Vector3(4,.34f,1),new Vector3(3,.34f,1),new Vector3(2,.34f,1),new Vector3(1,.34f,1),new Vector3(0,.34f,1)}
         };
         for(int t=0;t<4;t++) for(int i=0;i<6;i++)
         {
