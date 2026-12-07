@@ -431,13 +431,13 @@ body{background:radial-gradient(ellipse at 50% 15%,#253d60 0%,#101b30 52%,#070d1
   <img class="brand-logo-image" src="assets/super-ludo-pro-logo.svg" alt="SUPER LUDO PRO logo">
  <img class="app-brand-icon" src="assets/super-ludo-pro-app-icon.svg" alt="SUPER LUDO PRO app icon">
  <div class="mode-cards">
-  <button class="mode-card online-choice" onclick="chooseMode('online')">
+  <button class="mode-card online-choice" data-action="online">
    <span class="mode-icon">🌐</span>
    <span class="mode-name">ONLINE</span>
    <span class="mode-desc">Play with friends anywhere</span>
    <span class="mode-arrow">➜</span>
   </button>
-  <button class="mode-card offline-choice" onclick="chooseMode('offline')">
+  <button class="mode-card offline-choice" data-action="offline">
    <span class="mode-icon">🎲</span>
    <span class="mode-name">OFFLINE</span>
    <span class="mode-desc">Play on this device</span>
@@ -447,11 +447,11 @@ body{background:radial-gradient(ellipse at 50% 15%,#253d60 0%,#101b30 52%,#070d1
  <div id="playerCountPanel" class="player-count-panel">
   <div class="count-title">SELECT PLAYERS</div>
   <div class="count-options">
-   <button onclick="startOfflineWithPlayers(2)">2 PLAYERS</button>
-   <button onclick="startOfflineWithPlayers(3)">3 PLAYERS</button>
-   <button onclick="startOfflineWithPlayers(4)">4 PLAYERS</button>
+   <button data-players="2">2 PLAYERS</button>
+   <button data-players="3">3 PLAYERS</button>
+   <button data-players="4">4 PLAYERS</button>
   </div>
-  <button class="back-mode" onclick="backToModes()">← BACK TO MODES</button>
+  <button class="back-mode" data-action="back">← BACK TO MODES</button>
  </div>
  <div class="welcome-footer">✨ PREMIUM MULTIPLAYER LUDO ✨</div>
 </section>
@@ -1111,10 +1111,7 @@ window.backToModes = backToModes;
 window.startOfflineWithPlayers = startOfflineWithPlayers;
 window.startGame = startGame;
 // Bind the player-count controls directly as a WebView-safe fallback.
-document.querySelectorAll('#playerCountPanel .count-options button').forEach((button,index)=>{
- button.addEventListener('click',()=>startOfflineWithPlayers(index+2));
-});
-document.querySelector('#playerCountPanel .back-mode')?.addEventListener('click',backToModes);
+
 </script>
 
 <script type="module">
@@ -1495,5 +1492,18 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 })();
 </script>
 
+
+<script>
+document.addEventListener('click', function(event) {
+ const button = event.target.closest('button[data-action],button[data-players]');
+ if (!button) return;
+ event.preventDefault();
+ const action = button.dataset.action;
+ if (action === 'online' && typeof window.chooseMode === 'function') window.chooseMode('online');
+ else if (action === 'offline' && typeof window.chooseMode === 'function') window.chooseMode('offline');
+ else if (action === 'back' && typeof window.backToModes === 'function') window.backToModes();
+ else if (button.dataset.players && typeof window.startOfflineWithPlayers === 'function') window.startOfflineWithPlayers(Number(button.dataset.players));
+}, true);
+</script>
 </body>
 </html>
