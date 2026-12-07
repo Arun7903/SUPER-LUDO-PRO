@@ -20,6 +20,7 @@ public class LudoBootstrap : MonoBehaviour
     bool rolled=false, gameOver=false, busy=false, soundOn=true, showMenu=true, showSettings=false;
     int winner=-1;
     Camera cam;
+    AudioSource audioSource;
     Material[] playerMats = new Material[4];
     Material boardMat, tileMat, whiteMat, darkMat, skinMat;
     string message="Choose players and start the game";
@@ -37,8 +38,25 @@ public class LudoBootstrap : MonoBehaviour
         whiteMat=Mat(Color.white); darkMat=Mat(new Color(.12f,.15f,.22f));
         skinMat=Mat(new Color(1f,.78f,.60f));
         for(int p=0;p<4;p++) playerMats[p]=Mat(Colors[p]);
-        BuildTrackCoordinates(); SetupCamera(); BuildBoard(); BuildPawns();
+        BuildTrackCoordinates(); SetupCamera(); SetupAudio(); BuildBoard(); BuildPawns();
         message="RED player: roll the dice";
+    }
+    void SetupAudio() {
+        audioSource=gameObject.AddComponent<AudioSource>();
+        audioSource.playOnAwake=false;
+        audioSource.volume=.18f;
+    }
+    void PlayTone(float frequency, float duration) {
+        if(!soundOn || audioSource==null) return;
+        int rate=22050, count=Mathf.CeilToInt(rate*duration);
+        AudioClip clip=AudioClip.Create("Ludo UI tone",count,1,rate,false);
+        float[] samples=new float[count];
+        for(int i=0;i<count;i++) {
+            float envelope=1f-(float)i/count;
+            samples[i]=Mathf.Sin(2f*Mathf.PI*frequency*i/rate)*envelope*.18f;
+        }
+        clip.SetData(samples,0);
+        audioSource.PlayOneShot(clip);
     }
     Material Mat(Color c) { var m=new Material(Shader.Find("Standard")); m.color=c; return m; }
     void SetupCamera() {
@@ -58,12 +76,13 @@ public class LudoBootstrap : MonoBehaviour
     }
     void BuildTrackCoordinates() {
         // 13 spaces per side, arranged as a square loop.
+        // Continuous 52-space square loop: 13 spaces on each side, no duplicated corners.
         for(int i=0;i<13;i++) {
-            float t=i/12f;
-            track[i]=new Vector3(-5.4f+t*10.8f,.30f,-2.35f);
-            track[13+i]=new Vector3(2.35f,.30f,-5.4f+t*10.8f);
-            track[26+i]=new Vector3(5.4f-t*10.8f,.30f,2.35f);
-            track[39+i]=new Vector3(-2.35f,.30f,5.4f-t*10.8f);
+            float step=.9f;
+            track[i]=new Vector3(-5.4f+i*step,.30f,-5.4f);
+            track[13+i]=new Vector3(5.4f,.30f,-4.5f+i*step);
+            track[26+i]=new Vector3(4.5f-i*step,.30f,5.4f);
+            track[39+i]=new Vector3(-5.4f,.30f,4.5f-i*step);
         }
         // Dedicated colored home lanes lead toward the center.
         for(int p=0;p<4;p++) for(int i=0;i<6;i++) {
@@ -135,6 +154,7 @@ public class LudoBootstrap : MonoBehaviour
         // A player may roll a six at most twice in succession.
         // After two sixes, the next roll is restricted to 1–5.
         dice=consecutiveSix>=2?Random.Range(1,6):Random.Range(1,7);
+        PlayTone(420f+dice*55f,.12f);
         rolled=true;
         if(dice==6) consecutiveSix++;
         else consecutiveSix=0;
@@ -155,6 +175,7 @@ public class LudoBootstrap : MonoBehaviour
         if(!rolled||busy||!CanMove(turn,i)) return;
         int p=turn; int old=progress[p,i];
         progress[p,i]=old<0?0:old+dice;
+        PlayTone(620f,.09f);
         StartCoroutine(AnimateMove(p,i,PawnPosition(p,i)));
         if(progress[p,i]<52) {
             int landed=GlobalIndex(p,progress[p,i]);
@@ -166,7 +187,7 @@ public class LudoBootstrap : MonoBehaviour
         }
         bool won=true; for(int j=0;j<4;j++) if(progress[p,j]!=58) won=false;
         rolled=false;
-        if(won) { gameOver=true; winner=p; message=Names[p]+" WINS!"; return; }
+        if(won) { gameOver=true; winner=p; message=Names[p]+" WINS!"; PlayTone(880f,.45f); return; }
         if(dice!=6) NextTurn(); else message=Names[p]+" rolled a six — play again";
     }
     void NextTurn() { for(int n=0;n<4;n++) { turn=(turn+1)%4; if(active[turn]) break; } if(!gameOver) message=Names[turn]+" player: roll the dice"; }
