@@ -19,6 +19,7 @@ public class PrototypeBootstrap : MonoBehaviour
     private int dice;
     private bool busy;
     private bool rolled;
+    private bool gameWon;
     private int selectedToken;
 
     void Start()
@@ -146,7 +147,7 @@ public class PrototypeBootstrap : MonoBehaviour
 
     void RollDice()
     {
-        if(busy||rolled)return;
+        if(busy||rolled||gameWon)return;
         dice=Random.Range(1,7);diceText.text="DICE: "+dice;
         rolled=true;
         if(progress[team,selectedToken]<0)
@@ -171,15 +172,37 @@ public class PrototypeBootstrap : MonoBehaviour
     {
         busy=true;
         int next=progress[team,selectedToken]+dice;
-        if(next>57) next=57;
+        if(next>57){busy=false;EndTurn();yield break;}
         for(int i=0;i<dice && progress[team,selectedToken]<57;i++)
         {
             progress[team,selectedToken]++;
             Vector3 target=PositionFor(team,progress[team,selectedToken]);
             yield return Animate(tokens[team,selectedToken],target);
+            if(progress[team,selectedToken]<52) CaptureOpponents();
         }
         busy=false;
+        if(progress[team,selectedToken]==57){gameWon=true;statusText.text=names[team]+" WINS!";diceText.text="GAME OVER";rolled=false;yield break;}
         if(dice!=6) EndTurn(); else {rolled=false;RefreshStatus();}
+    }
+
+    void CaptureOpponents()
+    {
+        int landed=(starts[team]+progress[team,selectedToken])%52;
+        if(landed==0||landed==8||landed==13||landed==21||landed==26||landed==34||landed==39||landed==47)return;
+        for(int other=0;other<4;other++)
+        {
+            if(other==team)continue;
+            for(int p=0;p<4;p++)
+            {
+                if(progress[other,p]<0||progress[other,p]>=52)continue;
+                int otherSquare=(starts[other]+progress[other,p])%52;
+                if(otherSquare==landed)
+                {
+                    progress[other,p]=-1;
+                    tokens[other,p].position=HomePosition(other,p);
+                }
+            }
+        }
     }
 
     Vector3 PositionFor(int t,int step)
