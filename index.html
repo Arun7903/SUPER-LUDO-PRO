@@ -444,6 +444,33 @@ body{background:radial-gradient(ellipse at 50% 15%,#253d60 0%,#101b30 52%,#070d1
  .home-audio-controls{margin-top:5px}
 }
 
+
+/* SUPER_LUDO_GAME_FULL_SCREEN_AND_HOME_CONTROLS_ONLY_V2 */
+body.mode-offline #gameUI{
+ display:flex!important;flex-direction:column;align-items:center;justify-content:space-evenly;
+ width:100%!important;max-width:none!important;height:100svh;min-height:100svh;
+ margin:0;padding:4px 5px max(4px,env(safe-area-inset-bottom));overflow:hidden;gap:2px;
+}
+body.mode-offline .game-back,
+body.mode-offline .toolbar,
+body.mode-offline .audio-controls:not(.home-audio-controls){display:none!important}
+body.mode-offline #onlinePanel{display:none!important}
+body.mode-offline #board{
+ flex:1 1 auto;width:min(98vw,calc(100svh - 150px),760px)!important;
+ max-width:calc(100vw - 8px);max-height:calc(100svh - 145px);
+ aspect-ratio:1/1;height:auto!important;min-height:0;margin:2px auto;
+}
+body.mode-offline .dicebox{flex:0 0 auto;padding:2px;margin:0}
+body.mode-offline .dice{width:68px;height:68px;margin:2px auto}
+body.mode-offline .log{flex:0 0 auto;margin:2px auto;font-size:13px;min-height:18px}
+body.mode-offline .new{flex:0 0 auto;margin:2px auto 4px;padding:10px 22px;font-size:15px}
+@media(max-height:620px){
+ body.mode-offline #board{width:min(94vw,calc(100svh - 120px))!important;max-height:calc(100svh - 120px)}
+ body.mode-offline .dice{width:54px;height:54px}
+ body.mode-offline .new{padding:7px 18px}
+ body.mode-offline .log{font-size:11px}
+}
+
 </style>
 </head>
 
