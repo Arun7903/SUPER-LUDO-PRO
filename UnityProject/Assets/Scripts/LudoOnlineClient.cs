@@ -17,7 +17,7 @@ using UnityEngine;
 }
 public class LudoOnlineClient : MonoBehaviour {
     public static LudoOnlineClient Instance { get; private set; }
-    [SerializeField] string serverUrl = "wss://YOUR-RENDER-SERVICE.onrender.com";
+    [SerializeField] string serverUrl = "wss://super-ludo-pro.onrender.com";
     WebSocket socket;
     public bool Connected => socket != null && socket.State == WebSocketState.Open;
     public string LastEvent { get; private set; } = "Offline mode";
@@ -29,7 +29,7 @@ public class LudoOnlineClient : MonoBehaviour {
     }
     public async void Connect(string url=null) {
         if(!string.IsNullOrWhiteSpace(url)) serverUrl=url.Trim();
-        if(serverUrl.Contains("YOUR-RENDER-SERVICE")) {
+        if(string.IsNullOrWhiteSpace(serverUrl)) {
             LastEvent="Set your deployed Render WSS URL first"; OnServerMessage?.Invoke(LastEvent); return;
         }
         try {
