@@ -162,7 +162,8 @@ button{cursor:pointer;touch-action:manipulation}
 .base{
  background:#fff;border:2px solid #333;border-radius:12px;
  display:flex;align-items:center;justify-content:center;
- min-width:0;min-height:0;box-shadow:inset 0 0 5px #999
+ min-width:0;min-height:0;overflow:hidden;position:relative;
+ box-shadow:inset 0 0 5px #999
 }
 .sq{
  border:1px solid #c8c6bc;background:linear-gradient(145deg,#fff,#e8e6dc);
@@ -196,7 +197,8 @@ button{cursor:pointer;touch-action:manipulation}
  display:flex;align-items:center;justify-content:center;
  overflow:visible
 }
-.base .token{position:relative;width:90%;height:90%}
+.base .token{position:relative;width:100%;height:100%;max-width:100%;max-height:100%;overflow:hidden;flex:0 1 100%}
+.base .person{width:84%;height:90%;max-width:100%;max-height:100%;overflow:hidden;transform:none}
 .three-human-canvas{position:relative;width:100%;height:100%;min-width:10px;min-height:10px;overflow:visible;pointer-events:none}
 .three-human-canvas canvas{display:none!important}
 .three-human-canvas>.person{display:block!important}
@@ -942,7 +944,7 @@ function render(){
   btn.className='token '+C[colorIndex(p)];
   btn.dataset.player=p;
   btn.dataset.token=i;
-  btn.innerHTML=(p===0&&i===0)?'<div class="three-human-canvas" aria-label="3D red player character">'+characterHTML()+'</div>':characterHTML();
+  btn.innerHTML=characterHTML();
   btn.disabled=p!==turn||!diceValue||!canMove(p,i)||busy;
 
   if(!btn.disabled)btn.classList.add('movable');
