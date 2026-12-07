@@ -7,12 +7,12 @@
 - Orientation: Landscape
 
 ## Current offline game features
-- Procedurally generated 3D square board and four colored cartoon-style characters
+- Procedurally generated 3D square board and four colored cartoon-style characters with arms, legs and simple facial features
 - 2-player (Red vs Yellow), 3-player and 4-player local pass-and-play modes
 - Dice roll and token selection
 - A maximum of two consecutive sixes; after two sixes the next dice result is limited to 1–5
 - Six required to leave home, safe squares, token capture, home lanes, exact finish and winner detection
-- Basic token hop movement animation
+- Token hop movement with a simple procedural arm/leg swing animation
 - Procedural UI sound tones with a sound toggle
 - Main menu, settings panel and new-game/reset flow
 
