@@ -517,6 +517,11 @@ body{background:radial-gradient(ellipse at 50% 15%,#253d60 0%,#101b30 52%,#070d1
 </main>
 
 <script>
+// Publish screen handlers immediately; function declarations are hoisted.
+window.chooseMode = chooseMode;
+window.backToModes = backToModes;
+window.startOfflineWithPlayers = startOfflineWithPlayers;
+window.startGame = startGame;
 const C=['red','green','yellow','blue'];
 let activeColors=[0,1,2,3];
 function colorIndex(playerSlot){return activeColors[playerSlot]??playerSlot;}
