@@ -1344,7 +1344,7 @@ window.toggleVoiceMute=function(){if(!localAudioStream)return;voiceMuted=!voiceM
 
 
 <script type="module">
-/* SUPER_LUDO_3D_BOARD_AND_HUMANS_V2 */
+/* SUPER_LUDO_REALISTIC_3D_BOARD_AND_HUMANS_V3 */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 (() => {
  const board=document.getElementById('board');
@@ -1354,22 +1354,22 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   canvas.id='threeBoardLayer';canvas.setAttribute('aria-hidden','true');board.prepend(canvas);
   const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
   board.dataset.threeReady='1';
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.15));
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(36,1,.1,100);
   camera.position.set(0,22,10.5);camera.lookAt(0,0,0);
-  scene.add(new THREE.HemisphereLight(0xfff5df,0x35425c,2.25));
-  const key=new THREE.DirectionalLight(0xffe5b0,2.6);key.position.set(-8,17,10);key.castShadow=true;key.shadow.mapSize.set(768,768);scene.add(key);
+  scene.add(new THREE.HemisphereLight(0xfff5df,0x35425c,1.65));
+  const key=new THREE.DirectionalLight(0xffe5b0,2.15);key.position.set(-8,17,10);key.castShadow=true;key.shadow.mapSize.set(512,512);key.shadow.camera.left=-10;key.shadow.camera.right=10;key.shadow.camera.top=10;key.shadow.camera.bottom=-10;scene.add(key);
   const fill=new THREE.PointLight(0x6aaeff,24,30);fill.position.set(7,9,-7);scene.add(fill);
   const gold=new THREE.PointLight(0xffc94f,18,20);gold.position.set(-7,6,7);scene.add(gold);
   const mat=(c,r=.55,m=.05)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
   const M={
-   wood:mat(0x795022,.4,.22),gold:mat(0xf4cb67,.3,.45),edge:mat(0xffe6a0,.25,.3),
-   red:mat(0xc51d35,.35),green:mat(0x078346,.35),yellow:mat(0xe4a91b,.35),blue:mat(0x1265c7,.35),
-   pale:mat(0xfff8e8,.36),white:mat(0xffffff,.3),redLane:mat(0xf2a2aa),greenLane:mat(0x9be2b9),
-   yellowLane:mat(0xf7db8c),blueLane:mat(0x9bc9f4),dark:mat(0x18243a,.5)
+   wood:mat(0x56351d,.32,.28),gold:mat(0xf4cb67,.22,.62),edge:mat(0xffe6a0,.2,.55),
+   red:mat(0xc51d35,.27,.12),green:mat(0x078346,.27,.12),yellow:mat(0xe4a91b,.27,.12),blue:mat(0x1265c7,.27,.12),
+   pale:mat(0xfff8e8,.27,.08),white:mat(0xffffff,.24,.08),redLane:mat(0xf2a2aa,.3),greenLane:mat(0x9be2b9,.3),
+   yellowLane:mat(0xf7db8c,.3),blueLane:mat(0x9bc9f4,.3),dark:mat(0x18243a,.38,.25)
   };
   const root=new THREE.Group();scene.add(root);
   const box=(w,h,d,material,x,y,z,round=false)=>{
@@ -1419,7 +1419,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   floor.rotation.x=-Math.PI/2;floor.position.y=-.62;floor.receiveShadow=true;scene.add(floor);
 
   // Reusable stylized 3D toy-human model for every token.
-  const skin=mat(0xffd0a6,.42),skinShadow=mat(0xc98763,.5),dark=mat(0x241b1a,.6),eye=mat(0x151515,.25),shoe=mat(0xf3f5fa,.3);
+  const skin=mat(0xffd0a6,.3),skinShadow=mat(0xc98763,.38),dark=mat(0x241b1a,.48),eye=mat(0x151515,.18),shoe=mat(0xf3f5fa,.22),sole=mat(0x303744,.5),goldTrim=mat(0xffd36b,.24,.55);
   const sphere=new THREE.SphereGeometry(1,16,12);
   const capsule=(radius,length,material)=>{
    const g=new THREE.Group();
@@ -1430,16 +1430,16 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   const humanLight=colors.map(c=>mat(new THREE.Color(c).lerp(new THREE.Color(0xffffff),.32),.38));
   const makeHuman=(colorIndex)=>{
    const g=new THREE.Group();const cloth=humanMats[colorIndex],clothLight=humanLight[colorIndex];
-   const body=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.24,5,10),cloth);body.position.y=.48;body.castShadow=true;g.add(body);
-   const head=new THREE.Mesh(new THREE.SphereGeometry(.205,20,16),skin);head.position.y=.91;head.castShadow=true;g.add(head);
+   const body=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.24,6,12),cloth);body.position.y=.48;body.castShadow=true;body.receiveShadow=true;g.add(body);\n    const neck=new THREE.Mesh(new THREE.CylinderGeometry(.065,.075,.12,12),skin);neck.position.y=.72;g.add(neck);\n    const collar=new THREE.Mesh(new THREE.TorusGeometry(.125,.025,6,20),clothLight);collar.position.y=.66;collar.rotation.x=Math.PI/2;g.add(collar);
+   const head=new THREE.Mesh(new THREE.SphereGeometry(.205,24,20),skin);head.position.y=.91;head.castShadow=true;head.receiveShadow=true;g.add(head);\n    const earGeo=new THREE.SphereGeometry(.052,12,10);for(const x of [-.205,.205]){const ear=new THREE.Mesh(earGeo,skinShadow);ear.position.set(x,.91,0);ear.scale.set(.65,1,.7);g.add(ear);}\n    const nose=new THREE.Mesh(new THREE.SphereGeometry(.035,12,10),skinShadow);nose.position.set(0,.88,.198);nose.scale.set(.72,1,.7);g.add(nose);
    const hair=new THREE.Mesh(new THREE.SphereGeometry(.21,16,10,0,Math.PI*2,0,Math.PI*.48),dark);hair.position.set(0,1.015,-.015);g.add(hair);
    const cap=new THREE.Mesh(new THREE.SphereGeometry(.225,18,10,0,Math.PI*2,0,Math.PI*.38),clothLight);cap.position.y=1.07;g.add(cap);
    const brim=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.045,20),cloth);brim.position.set(0,1.015,.015);g.add(brim);
-   for(const x of [-.075,.075]){const e=new THREE.Mesh(new THREE.SphereGeometry(.026,10,8),eye);e.position.set(x,.93,.185);g.add(e);}
+   for(const x of [-.075,.075]){const brow=new THREE.Mesh(new THREE.SphereGeometry(.036,10,8),dark);brow.position.set(x,.978,.178);brow.scale.set(1,.35,.5);g.add(brow);const e=new THREE.Mesh(new THREE.SphereGeometry(.026,12,10),eye);e.position.set(x,.93,.185);g.add(e);}
    const smile=new THREE.Mesh(new THREE.TorusGeometry(.055,.012,6,12,Math.PI),skinShadow);smile.position.set(0,.855,.185);smile.rotation.z=Math.PI;g.add(smile);
    const armL=capsule(.065,.22,skin),armR=capsule(.065,.22,skin);armL.position.set(-.245,.49,0);armR.position.set(.245,.49,0);armL.rotation.z=-.45;armR.rotation.z=.45;g.add(armL,armR);
    const legL=capsule(.075,.18,skinShadow),legR=capsule(.075,.18,skinShadow);legL.position.set(-.095,.17,0);legR.position.set(.095,.17,0);g.add(legL,legR);
-   const shoeL=new THREE.Mesh(new THREE.SphereGeometry(.095,12,8),shoe),shoeR=shoeL.clone();shoeL.scale.set(1,.65,1.35);shoeR.scale.set(1,.65,1.35);shoeL.position.set(-.1,.06,.04);shoeR.position.set(.1,.06,.04);g.add(shoeL,shoeR);
+   const shoeL=new THREE.Mesh(new THREE.SphereGeometry(.095,16,12),shoe),shoeR=shoeL.clone();shoeL.scale.set(1,.65,1.35);shoeR.scale.set(1,.65,1.35);shoeL.position.set(-.1,.06,.04);shoeR.position.set(.1,.06,.04);g.add(shoeL,shoeR);\n    const soleL=new THREE.Mesh(new THREE.SphereGeometry(.096,14,10),sole),soleR=soleL.clone();soleL.scale.set(1,.22,1.32);soleR.scale.copy(soleL.scale);soleL.position.set(-.1,.018,.04);soleR.position.set(.1,.018,.04);g.add(soleL,soleR);\n    const badge=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),goldTrim);badge.position.set(0,.49,.19);badge.scale.set(1,1,.35);g.add(badge);
    const shadow=new THREE.Mesh(new THREE.CircleGeometry(.29,20),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.24}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.015;g.add(shadow);
    g.userData={arms:[armL,armR],legs:[legL,legR],shadow};return g;
   };
