@@ -78,11 +78,11 @@ public class LudoBootstrap : MonoBehaviour
         // 13 spaces per side, arranged as a square loop.
         // Continuous 52-space square loop: 13 spaces on each side, no duplicated corners.
         for(int i=0;i<13;i++) {
-            float step=.9f;
-            track[i]=new Vector3(-5.4f+i*step,.30f,-5.4f);
-            track[13+i]=new Vector3(5.4f,.30f,-4.5f+i*step);
-            track[26+i]=new Vector3(4.5f-i*step,.30f,5.4f);
-            track[39+i]=new Vector3(-5.4f,.30f,4.5f-i*step);
+            float step=.45f;
+            track[i]=new Vector3(-2.7f+i*step,.30f,-2.7f);
+            track[13+i]=new Vector3(2.7f,.30f,-2.25f+i*step);
+            track[26+i]=new Vector3(2.25f-i*step,.30f,2.7f);
+            track[39+i]=new Vector3(-2.7f,.30f,2.25f-i*step);
         }
         // Dedicated colored home lanes lead toward the center.
         for(int p=0;p<4;p++) for(int i=0;i<6;i++) {
