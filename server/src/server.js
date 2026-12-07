@@ -73,6 +73,7 @@ function handle(ws, msg) {
   if (!room) return send(ws, "error", { code: "NOT_IN_ROOM", message: "Join a room first" });
   const seat = room.players.findIndex(p => p.ws === ws);
   if (msg.type === "start_game") {
+    if (room.status !== "waiting") return send(ws, "error", { code: "ALREADY_STARTED", message: "This room has already started" });
     if (seat !== 0) return send(ws, "error", { code: "HOST_ONLY", message: "Only host can start" });
     if (room.players.length < 2) return send(ws, "error", { code: "NEED_PLAYERS", message: "Need at least two players" });
     room.status = "playing"; room.gameState.turn = 0;
