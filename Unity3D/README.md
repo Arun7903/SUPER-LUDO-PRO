@@ -13,10 +13,11 @@ This prototype is isolated on the `unity-3d-prototype` branch. The existing HTML
 - Four tokens per active team.
 - Dice roll and turn rotation; a six is required to leave the home area.
 - Tokens move one animated step at a time.
+- The board now renders a 15×15 grid, 52-cell cross track, colored home areas, six-cell finish lanes, and highlighted safe squares.
 - Exact roll required to reach the finish.
-- Basic safe-square protection and token capture/reset.
+- Tokens are captured only when an opponent lands on them; safe squares are protected.
 - A team wins only after all four of its tokens reach the finish.
 - A six or a successful capture grants the current team another turn.
 
 ## Still required
-The board path and home lanes are simplified prototype geometry, not a fully verified traditional Ludo board. The remaining work includes correct standard 15×15 Ludo path geometry, all-four-token victory rules, six-extra-turn/capture bonus refinements, audio, polished character models/animations, online multiplayer, full device testing, and an Android APK build. This source scaffold is not yet an installable APK.
+The generated 15×15 board, track ordering, and home-lane alignment still need visual and rules testing in Unity; do not treat this as a fully verified tournament-standard Ludo implementation yet. Remaining work includes audio, polished 3D character models and animations, online multiplayer, full device testing, and an Android APK build. This source scaffold is not yet an installable APK.
