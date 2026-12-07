@@ -17,7 +17,8 @@ The build menu is an editor helper; it does not run on an Android phone and does
 - Two-, three-, and four-player local modes (2: RED/YELLOW; 3: RED/BLUE/YELLOW; 4: all teams).
 - Four tokens per active team.
 - Dice roll and turn rotation; a six is required to leave the home area.
-- Tokens move one animated step at a time.
+- Tap any part of the current player's character to select it; NEXT TOKEN is also available.
+- Tokens move one animated step at a time with a basic arm-swing animation.
 - The board now renders a 15×15 grid, 52-cell cross track, colored home areas, six-cell finish lanes, and highlighted safe squares.
 - Exact roll required to reach the finish.
 - Tokens are captured only when an opponent lands on them; safe squares are protected.
@@ -25,4 +26,4 @@ The build menu is an editor helper; it does not run on an Android phone and does
 - A six or a successful capture grants the current team another turn.
 
 ## Still required
-The generated 15×15 board, track ordering, and home-lane alignment still need visual and rules testing in Unity; do not treat this as a fully verified tournament-standard Ludo implementation yet. Remaining work includes visual/rules validation in Unity, improved character models and walking/victory animations, sound effects, online multiplayer, full device testing, and an Android APK build. The current character models are procedural low-poly placeholders. This source scaffold is not yet an installable APK.
+The generated 15×15 board, track ordering, and home-lane alignment still need visual and rules testing in Unity; do not treat this as a fully verified tournament-standard Ludo implementation yet. Remaining work includes visual/rules validation in Unity, refined character models and victory animation, sound effects, online multiplayer, full device testing, and an Android APK build. A GitHub Actions source-check workflow validates source structure and track data only; it is not a Unity compile. The current character models are procedural low-poly placeholders. This source scaffold is not yet an installable APK.
