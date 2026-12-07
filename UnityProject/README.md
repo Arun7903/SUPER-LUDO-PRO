@@ -1,14 +1,17 @@
-# SUPER LUDO PRO — Unity starter
+# SUPER LUDO PRO — Unity prototype
 
-This folder is a new Unity project scaffold, separate from the existing GitHub Pages web game.
+Unity project root: this folder.
 
-## Included
-- Procedurally generated 3D board and colored home yards
-- Four colored capsule placeholder tokens
-- Basic dice roll / move prototype UI
-- Editor bootstrap that creates and registers Assets/Scenes/Main.unity when the Unity Editor imports the project
+## Current prototype files
+- Procedural 3D board and 4 coloured yards
+- 16 capsule placeholder tokens
+- Dice and basic turn UI
+- Shared Ludo rules helpers (yard exit on six, track index, safe-square list, exact finish bound)
+- Token movement animation helper
+- Editor bootstrap creates Assets/Scenes/Main.unity on first import
 
-## Important
-This is an early prototype scaffold, not a finished Ludo game. It does not yet implement standard Ludo rules, safe squares, captures, home lanes, player selection, online multiplayer, character models, or animations.
+## Important status
+This is an early prototype, not a complete or tested Ludo game. The current UI/movement manager is still a temporary prototype and must be replaced/integrated with the rule helpers before gameplay is considered correct. Capture logic, full home lanes, valid-token selection, 2/3/4 player configuration, online rooms, reconnection, voice/chat, character models/animations, audio, accessibility, and Android QA remain outstanding.
 
-Open this folder as the Unity project root in a compatible Unity Editor. After the Editor finishes importing, check Assets/Scenes/Main.unity and build settings. Then configure Android modules and Unity Build Automation.
+## Build
+Open this folder as a Unity project in Unity Editor. Let scripts compile, inspect the generated scene, assign/verify Android Build Support and Player Settings, then test on a device. Unity Cloud Build requires this folder to be selected as the project root and a compatible editor version.
