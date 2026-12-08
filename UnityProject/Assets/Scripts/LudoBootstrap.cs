@@ -401,14 +401,50 @@ public class LudoBootstrap : MonoBehaviour
         }
         if(MenuButton(new Rect(x+w-82,y+8,70,24),"CLOSE")) showOnline=false;
     }
+    static Texture2D splashPixel;
+    void SplashRect(Rect r, Color c) {
+        if(splashPixel==null) { splashPixel=new Texture2D(1,1,TextureFormat.RGBA32,false); splashPixel.SetPixel(0,0,Color.white); splashPixel.Apply(); }
+        GUI.color=c; GUI.DrawTexture(r,splashPixel); GUI.color=Color.white;
+    }
+    void SplashText(Rect r, string value, int size, Color color, TextAnchor anchor=TextAnchor.MiddleCenter, FontStyle style=FontStyle.Bold) {
+        GUIStyle s=new GUIStyle(GUI.skin.label); s.fontSize=size; s.fontStyle=style; s.alignment=anchor; s.normal.textColor=color; s.wordWrap=false;
+        GUI.Label(r,value,s);
+    }
+    void DrawFallbackSplash() {
+        float w=Screen.width, h=Screen.height, unit=Mathf.Min(w/16f,h/9f);
+        Color navy=new Color(.025f,.055f,.16f), blue=new Color(.045f,.16f,.39f), gold=new Color(1f,.78f,.25f);
+        SplashRect(new Rect(0,0,w,h),navy);
+        SplashRect(new Rect(0,0,w,h*.12f),new Color(.035f,.10f,.27f));
+        SplashRect(new Rect(0,0,w,5),gold); SplashRect(new Rect(0,h-5,w,5),gold);
+        SplashRect(new Rect(0,0,5,h),gold); SplashRect(new Rect(w-5,0,5,h),gold);
+        SplashText(new Rect(0,h*.07f,w,h*.13f),"SUPER",Mathf.RoundToInt(unit*1.05f),new Color(1f,.96f,.82f));
+        SplashText(new Rect(0,h*.18f,w,h*.19f),"LUDO",Mathf.RoundToInt(unit*1.65f),gold);
+        SplashRect(new Rect(w*.43f,h*.37f,w*.14f,h*.075f),gold);
+        SplashText(new Rect(w*.43f,h*.37f,w*.14f,h*.075f),"PRO",Mathf.RoundToInt(unit*.42f),navy);
+        float bw=Mathf.Min(w*.38f,h*1.05f), bh=Mathf.Min(h*.40f,bw*.78f), bx=(w-bw)*.5f, by=h*.48f;
+        SplashRect(new Rect(bx-7,by-7,bw+14,bh+14),gold);
+        SplashRect(new Rect(bx,by,bw,bh),new Color(.96f,.92f,.82f));
+        float gap=5, qw=(bw-gap*3)/2f, qh=(bh-gap*3)/2f;
+        Color[] c={new Color(.88f,.12f,.18f),new Color(.08f,.62f,.30f),new Color(.08f,.34f,.82f),new Color(1f,.72f,.08f)};
+        Rect[] q={new Rect(bx+gap,by+gap,qw,qh),new Rect(bx+gap*2+qw,by+gap,qw,qh),new Rect(bx+gap,by+gap*2+qh,qw,qh),new Rect(bx+gap*2+qw,by+gap*2+qh,qw,qh)};
+        for(int i=0;i<4;i++) {
+            SplashRect(q[i],c[i]);
+            float d=Mathf.Min(qw,qh)*.22f;
+            for(int j=0;j<4;j++) {
+                float cx=q[i].x+qw*(j%2==0?.30f:.70f), cy=q[i].y+qh*(j<2?.30f:.70f);
+                SplashRect(new Rect(cx-d*.5f,cy-d*.5f,d,d),Color.white);
+            }
+        }
+        SplashRect(new Rect(bx+bw*.47f,by, bw*.06f,bh),Color.white);
+        SplashRect(new Rect(bx,by+bh*.47f,bw,bh*.06f),Color.white);
+        SplashRect(new Rect(bx+bw*.47f,by+bh*.47f,bw*.06f,bh*.06f),gold);
+        SplashText(new Rect(0,h*.91f,w,h*.05f),"ROLL  •  PLAY  •  WIN",Mathf.RoundToInt(unit*.27f),new Color(1f,.88f,.58f));
+    }
     void OnGUI() {
         if(showSplash) {
             if(splashTexture!=null) GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),splashTexture,ScaleMode.ScaleAndCrop);
             else {
-                GUI.backgroundColor=new Color(.035f,.055f,.095f);
-                GUI.Box(new Rect(0,0,Screen.width,Screen.height),"");
-                GUI.backgroundColor=Color.white;
-                GUI.Label(new Rect(0,Screen.height*.35f,Screen.width,70),"SUPER LUDO PRO",new GUIStyle(GUI.skin.label){fontSize=Mathf.Max(30,Screen.height/12),alignment=TextAnchor.MiddleCenter});
+                DrawFallbackSplash();
             }
             GUI.Label(new Rect(0,Screen.height-70,Screen.width,44),"TAP TO START",new GUIStyle(GUI.skin.label){fontSize=Mathf.Max(18,Screen.height/28),alignment=TextAnchor.MiddleCenter});
             return;
