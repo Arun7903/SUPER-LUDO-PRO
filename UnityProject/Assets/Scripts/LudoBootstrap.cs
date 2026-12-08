@@ -1,7 +1,8 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;\nusing UnityEngine.Rendering;
+using UnityEngine;
+using UnityEngine.Rendering;
 
 [System.Serializable] public class LudoNetServerEvent { public string type; public string roomCode; public string message; public int maxPlayers; public int seat; public LudoNetServerAction action; public LudoNetServerState gameState; public LudoNetServerState state; public LudoNetPlayer[] players; }
 [System.Serializable] public class LudoNetServerAction { public string kind; public int token; public int dice; public bool noMove; public bool won; }
