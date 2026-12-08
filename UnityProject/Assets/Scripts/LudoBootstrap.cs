@@ -23,7 +23,7 @@ public class LudoBootstrap : MonoBehaviour
     readonly Vector3[,] homeLane = new Vector3[4,6];
     readonly bool[] active = { true,true,true,true };
     int playerCount=4, turn=0, dice=0, consecutiveSix=0;
-    bool rolled=false, gameOver=false, busy=false, soundOn=true, showMenu=true, showSettings=false, showOnline=false;
+    bool rolled=false, gameOver=false, busy=false, soundOn=true, showMenu=true, showSettings=false, showOnline=false, showExitConfirm=false;
     int winner=-1;
     Camera cam;
     AudioSource audioSource;
@@ -286,7 +286,31 @@ public class LudoBootstrap : MonoBehaviour
         for(int p=0;p<4;p++) for(int i=0;i<4;i++) { progress[p,i]=-1; pawns[p][i].transform.position=HomePos(p,i); }
         message="RED player: roll the dice";
     }
-    void Update() { if(Input.GetKeyDown(KeyCode.Space)) RollDice(); }
+    bool MenuButton(Rect r,string label) {
+        if(Input.touchCount>0) { GUI.Label(r,label,GUI.skin.button); return false; }
+        return GUI.Button(r,label);
+    }
+    void Update() {
+        if(Input.GetKeyDown(KeyCode.Space)) RollDice();
+        if(Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Backspace)) {
+            if(showExitConfirm) showExitConfirm=false;
+            else if(showOnline) showOnline=false;
+            else if(showSettings) showSettings=false;
+            else showExitConfirm=true;
+        }
+        if(showMenu && !showOnline && Input.touchCount>0) {
+            Touch t=Input.GetTouch(0);
+            if(t.phase==TouchPhase.Began) {
+                Vector2 p=new Vector2(t.position.x,Screen.height-t.position.y);
+                float x=Screen.width*.22f,w=Screen.width*.56f,y=Screen.height*.25f;
+                if(new Rect(x,y,w,40).Contains(p)) SetPlayers(2);
+                else if(new Rect(x,y+46,w,40).Contains(p)) SetPlayers(3);
+                else if(new Rect(x,y+92,w,40).Contains(p)) SetPlayers(4);
+                else if(new Rect(x,y+138,w,40).Contains(p)) soundOn=!soundOn;
+                else if(new Rect(x,y+184,w,40).Contains(p)) showOnline=true;
+            }
+        }
+    }
     void DrawOnlineLobby(float x,float y,float w) {
         float h=Screen.height*.66f;
         GUI.Box(new Rect(x,y,w,h),"ONLINE LOBBY");
@@ -318,11 +342,11 @@ public class LudoBootstrap : MonoBehaviour
         if(showMenu) {
             GUI.Box(new Rect(Screen.width*.10f,Screen.height*.12f,Screen.width*.80f,Screen.height*.78f),"SELECT GAME MODE");
             float x=Screen.width*.22f,w=Screen.width*.56f,y=Screen.height*.25f,h=40;
-            if(GUI.Button(new Rect(x,y,w,h),"2 PLAYERS (RED vs YELLOW)")) SetPlayers(2);
-            if(GUI.Button(new Rect(x,y+46,w,h),"3 PLAYERS")) SetPlayers(3);
-            if(GUI.Button(new Rect(x,y+92,w,h),"4 PLAYERS")) SetPlayers(4);
+            if(MenuButton(new Rect(x,y,w,h),"2 PLAYERS (RED vs YELLOW)")) SetPlayers(2);
+            if(MenuButton(new Rect(x,y+46,w,h),"3 PLAYERS")) SetPlayers(3);
+            if(MenuButton(new Rect(x,y+92,w,h),"4 PLAYERS")) SetPlayers(4);
             if(GUI.Button(new Rect(x,y+138,w,h),"SOUND: "+(soundOn?"ON":"OFF"))) soundOn=!soundOn;
-            if(GUI.Button(new Rect(x,y+184,w,h),"ONLINE MULTIPLAYER")) showOnline=true;
+            if(MenuButton(new Rect(x,y+184,w,h),"ONLINE MULTIPLAYER")) showOnline=true;
             if(showOnline) DrawOnlineLobby(Screen.width*.18f,Screen.height*.18f,Screen.width*.64f);
             return;
         }
@@ -342,6 +366,12 @@ public class LudoBootstrap : MonoBehaviour
             GUI.Box(new Rect(Screen.width*.18f,Screen.height*.34f,Screen.width*.64f,150),"GAME SETTINGS");
             if(GUI.Button(new Rect(Screen.width*.25f,Screen.height*.42f,Screen.width*.50f,42),"SOUND: "+(soundOn?"ON":"OFF"))) soundOn=!soundOn;
             if(GUI.Button(new Rect(Screen.width*.25f,Screen.height*.49f,Screen.width*.50f,42),"CLOSE")) showSettings=false;
+        }
+        if(showMenu && GUI.Button(new Rect(Screen.width-145,Screen.height-58,125,42),"EXIT GAME")) showExitConfirm=true;
+        if(showExitConfirm) {
+            GUI.Box(new Rect(Screen.width*.20f,Screen.height*.34f,Screen.width*.60f,170),"EXIT SUPER LUDO PRO?");
+            if(GUI.Button(new Rect(Screen.width*.25f,Screen.height*.45f,Screen.width*.22f,44),"EXIT")) Application.Quit();
+            if(GUI.Button(new Rect(Screen.width*.53f,Screen.height*.45f,Screen.width*.22f,44),"CANCEL")) showExitConfirm=false;
         }
     }
 }
