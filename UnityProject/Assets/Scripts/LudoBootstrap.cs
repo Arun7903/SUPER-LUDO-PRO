@@ -28,6 +28,8 @@ public class LudoBootstrap : MonoBehaviour
     int winner=-1;
     Camera cam;
     AudioSource audioSource;
+    GameObject diceObject;
+    TextMesh diceLabel;
     Material[] playerMats = new Material[4];
     Material boardMat, tileMat, whiteMat, darkMat, skinMat;
     string message="Choose players and start the game";
@@ -83,7 +85,7 @@ public class LudoBootstrap : MonoBehaviour
         whiteMat=Mat(Color.white); darkMat=Mat(new Color(.12f,.15f,.22f));
         skinMat=Mat(new Color(1f,.78f,.60f));
         for(int p=0;p<4;p++) playerMats[p]=Mat(Colors[p]);
-        BuildTrackCoordinates(); SetupCamera(); SetupAudio(); BuildBoard(); BuildPawns();
+        BuildTrackCoordinates(); SetupCamera(); SetupAudio(); BuildBoard(); BuildDice(); BuildPawns();
         onlineClient=GetComponent<LudoOnlineClient>();
         if(onlineClient==null) onlineClient=gameObject.AddComponent<LudoOnlineClient>();
         onlineClient.OnServerMessage += HandleOnlineMessage;
@@ -238,6 +240,26 @@ public class LudoBootstrap : MonoBehaviour
             Cube("Finish "+Names[p],c,new Vector3(.55f,.12f,.55f),playerMats[p]);
         }
     }
+    void BuildDice() {
+        // Large physical die near the lower edge of the board; tap it to roll.
+        diceObject=GameObject.CreatePrimitive(PrimitiveType.Cube);
+        diceObject.name="Touch To Roll Dice";
+        diceObject.transform.position=new Vector3(0,.82f,5.55f);
+        diceObject.transform.localScale=new Vector3(1.05f,.72f,1.05f);
+        diceObject.GetComponent<Renderer>().material=whiteMat;
+        var labelObject=new GameObject("Dice Number");
+        labelObject.transform.SetParent(diceObject.transform,false);
+        labelObject.transform.localPosition=new Vector3(0,.53f,0);
+        labelObject.transform.localRotation=Quaternion.Euler(-90,0,0);
+        diceLabel=labelObject.AddComponent<TextMesh>();
+        diceLabel.text="TAP";
+        diceLabel.anchor=TextAnchor.MiddleCenter;
+        diceLabel.alignment=TextAlignment.Center;
+        diceLabel.fontSize=72;
+        diceLabel.characterSize=.018f;
+        diceLabel.color=new Color(.08f,.12f,.20f);
+        diceLabel.font=Resources.GetBuiltinResource<Font>("Arial.ttf");
+    }
     void BuildPawns() {
         for(int p=0;p<4;p++) {
             pawns[p]=new List<GameObject>();
@@ -289,12 +311,27 @@ public class LudoBootstrap : MonoBehaviour
         // After two sixes, the next roll is restricted to 1–5.
         dice=consecutiveSix>=2?UnityEngine.Random.Range(1,6):UnityEngine.Random.Range(1,7);
         PlayTone(420f+dice*55f,.12f);
+        if(diceLabel!=null) diceLabel.text=dice.ToString();
+        if(diceObject!=null) StartCoroutine(AnimateDice());
         rolled=true;
         if(dice==6) consecutiveSix++;
         else consecutiveSix=0;
         bool any=false; for(int i=0;i<4;i++) if(CanMove(turn,i)) any=true;
         message=PlayerLabel(turn)+" ("+Names[turn]+") rolled "+dice+(any?" — choose a token":" — no valid move");
         if(!any) { rolled=false; NextTurn(); }
+    }
+    IEnumerator AnimateDice() {
+        if(diceObject==null) yield break;
+        Quaternion start=diceObject.transform.rotation;
+        Quaternion end=Quaternion.Euler(UnityEngine.Random.Range(0,4)*90f,0,UnityEngine.Random.Range(0,4)*90f);
+        float elapsed=0;
+        while(elapsed<.42f) {
+            elapsed+=Time.deltaTime;
+            float t=Mathf.Clamp01(elapsed/.42f);
+            diceObject.transform.rotation=Quaternion.Slerp(start,end,t);
+            yield return null;
+        }
+        diceObject.transform.rotation=end;
     }
     IEnumerator AnimateMove(int p,int i,Vector3 destination) {
         busy=true; Vector3 start=pawns[p][i].transform.position; float elapsed=0;
@@ -357,6 +394,8 @@ public class LudoBootstrap : MonoBehaviour
     }
     void ResetGame() {
         StopAllCoroutines(); busy=false; rolled=false; dice=0; turn=0; gameOver=false; winner=-1; consecutiveSix=0;
+        if(diceLabel!=null) diceLabel.text="TAP";
+        if(diceObject!=null) diceObject.transform.rotation=Quaternion.identity;
         for(int p=0;p<4;p++) for(int i=0;i<4;i++) { progress[p,i]=-1; pawns[p][i].transform.position=HomePos(p,i); }
         message=PlayerLabel(0)+" (RED): roll the dice";
     }
@@ -405,7 +444,7 @@ public class LudoBootstrap : MonoBehaviour
         }
 
         // Tap a 3D token directly instead of using the old MOVE TOKEN buttons.
-        if(!showSplash && !showMenu && !showSettings && !showExitConfirm && !gameOver && !busy && rolled) {
+        if(!showSplash && !showMenu && !showSettings && !showExitConfirm && !gameOver && !busy) {
             bool tapped=false;
             Vector2 screenPoint=Vector2.zero;
             if(Input.touchCount>0 && Input.GetTouch(0).phase==TouchPhase.Began) {
@@ -436,6 +475,11 @@ public class LudoBootstrap : MonoBehaviour
         Array.Sort(hits,(a,b)=>a.distance.CompareTo(b.distance));
         for(int h=0;h<hits.Length;h++) {
             Transform hitTransform=hits[h].transform;
+            if(diceObject!=null && (hitTransform==diceObject.transform || hitTransform.IsChildOf(diceObject.transform))) {
+                if(!rolled) RollDice();
+                return;
+            }
+            if(!rolled) continue;
             for(int i=0;i<4;i++) {
                 if(pawns[turn][i]!=null && (hitTransform==pawns[turn][i].transform || hitTransform.IsChildOf(pawns[turn][i].transform))) {
                     if(CanMove(turn,i)) MovePawn(i);
@@ -561,7 +605,6 @@ public class LudoBootstrap : MonoBehaviour
             return;
         }
         float bottom=Screen.height-190, bw=(Screen.width-50)/2f;
-        if(MenuButton(new Rect(15,bottom,bw,52),rolled?"DICE: "+dice:"ROLL DICE")) RollDice();
         if(MenuButton(new Rect(25+bw,bottom,bw,52),"NEW GAME")) { ResetGame(); showMenu=true; }
         GUI.enabled=true;
         if(gameOver&&MenuButton(new Rect(Screen.width*.25f,Screen.height*.42f,Screen.width*.5f,60),Names[winner]+" WINS — PLAY AGAIN")) { ResetGame(); showMenu=true; }
