@@ -38,7 +38,7 @@ public class LudoBootstrap : MonoBehaviour
     int lastHandledTouchFrame = -1;
 
 
-    static Texture2D blueButtonTexture, blueButtonHoverTexture, blueButtonPressedTexture;
+    static Texture2D blueButtonTexture, blueButtonHoverTexture, blueButtonPressedTexture, menuPanelTexture;
     Texture2D MakeButtonTexture(Color color) {
         Texture2D texture=new Texture2D(1,1,TextureFormat.RGBA32,false);
         texture.SetPixel(0,0,color);
@@ -145,7 +145,10 @@ public class LudoBootstrap : MonoBehaviour
     void SetupCamera() {
         var go=new GameObject("Main Camera"); cam=go.AddComponent<Camera>(); go.tag="MainCamera";
         go.transform.position=new Vector3(0,16,-11); go.transform.rotation=Quaternion.Euler(55,0,0);
-        cam.orthographic=true; cam.orthographicSize=9.2f; cam.backgroundColor=new Color(.035f,.055f,.095f);
+        cam.orthographic=true;
+        float aspect=(float)Screen.width/Mathf.Max(1,Screen.height);
+        cam.orthographicSize=Mathf.Clamp(6.2f*(16f/9f)/aspect,5.6f,7.0f);
+        cam.backgroundColor=new Color(.035f,.055f,.095f);
         var lightGo=new GameObject("Board Light"); var l=lightGo.AddComponent<Light>();
         l.type=LightType.Directional; l.intensity=1.25f; lightGo.transform.rotation=Quaternion.Euler(48,-28,0);
     }
