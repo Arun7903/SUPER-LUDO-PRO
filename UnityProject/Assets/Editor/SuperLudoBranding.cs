@@ -40,12 +40,10 @@ public sealed class SuperLudoBranding : IPreprocessBuildWithReport
 
         Texture2D icon = AssetDatabase.LoadAssetAtPath<Texture2D>(IconPath);
         if (icon == null) throw new BuildFailedException("Could not load generated SUPER LUDO PRO app icon.");
-        int[] sizes = PlayerSettings.GetIconSizes(BuildTargetGroup.Android);
+        int[] sizes = PlayerSettings.GetIconSizes(NamedBuildTarget.Android, IconKind.Application);
         Texture2D[] icons = new Texture2D[sizes.Length];
         for (int i = 0; i < icons.Length; i++) icons[i] = icon;
-#pragma warning disable 618
-        PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Android, icons);
-#pragma warning restore 618
+        PlayerSettings.SetIcons(NamedBuildTarget.Android, icons, IconKind.Application);
     }
 
     static Texture2D CreateIcon(int size)
