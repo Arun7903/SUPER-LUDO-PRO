@@ -396,12 +396,52 @@ public class LudoBootstrap : MonoBehaviour
     }
     void Update() {
         if(Input.GetKeyDown(KeyCode.Space)) RollDice();
+
+        // Highlight all four tokens belonging to the player whose turn it is.
+        float pulse=1f+Mathf.PingPong(Time.time*2.4f,.13f);
+        for(int p=0;p<4;p++) for(int i=0;i<4;i++) {
+            if(pawns[p]!=null && pawns[p][i]!=null)
+                pawns[p][i].transform.localScale=(p==turn && !showMenu && !gameOver)?Vector3.one*pulse:Vector3.one;
+        }
+
+        // Tap a 3D token directly instead of using the old MOVE TOKEN buttons.
+        if(!showSplash && !showMenu && !showSettings && !showExitConfirm && !gameOver && !busy && rolled) {
+            bool tapped=false;
+            Vector2 screenPoint=Vector2.zero;
+            if(Input.touchCount>0 && Input.GetTouch(0).phase==TouchPhase.Began) {
+                screenPoint=Input.GetTouch(0).position;
+                tapped=true;
+            }
+#if UNITY_EDITOR
+            else if(Input.GetMouseButtonDown(0)) {
+                screenPoint=Input.mousePosition;
+                tapped=true;
+            }
+#endif
+            if(tapped) TrySelectPawnAt(screenPoint);
+        }
+
         if(Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Backspace)) {
             if(showSplash) showSplash=false;
             else if(showExitConfirm) showExitConfirm=false;
             else if(showOnline) showOnline=false;
             else if(showSettings) showSettings=false;
             else showExitConfirm=true;
+        }
+    }
+    void TrySelectPawnAt(Vector2 screenPoint) {
+        if(cam==null) return;
+        Ray ray=cam.ScreenPointToRay(screenPoint);
+        RaycastHit[] hits=Physics.RaycastAll(ray,100f);
+        Array.Sort(hits,(a,b)=>a.distance.CompareTo(b.distance));
+        for(int h=0;h<hits.Length;h++) {
+            Transform hitTransform=hits[h].transform;
+            for(int i=0;i<4;i++) {
+                if(pawns[turn][i]!=null && (hitTransform==pawns[turn][i].transform || hitTransform.IsChildOf(pawns[turn][i].transform))) {
+                    if(CanMove(turn,i)) MovePawn(i);
+                    return;
+                }
+            }
         }
     }
     void DrawOnlineLobby(float x,float y,float w) {
@@ -523,11 +563,6 @@ public class LudoBootstrap : MonoBehaviour
         float bottom=Screen.height-190, bw=(Screen.width-50)/2f;
         if(MenuButton(new Rect(15,bottom,bw,52),rolled?"DICE: "+dice:"ROLL DICE")) RollDice();
         if(MenuButton(new Rect(25+bw,bottom,bw,52),"NEW GAME")) { ResetGame(); showMenu=true; }
-        for(int i=0;i<4;i++) {
-            bool legal=rolled&&CanMove(turn,i);
-            GUI.enabled=legal&&!busy;
-            if(MenuButton(new Rect(15+(i%2)*(bw+10),bottom+60+(i/2)*48,bw,42),"MOVE TOKEN "+(i+1))) MovePawn(i);
-        }
         GUI.enabled=true;
         if(gameOver&&MenuButton(new Rect(Screen.width*.25f,Screen.height*.42f,Screen.width*.5f,60),Names[winner]+" WINS — PLAY AGAIN")) { ResetGame(); showMenu=true; }
         if(MenuButton(new Rect(Screen.width-125,18,110,38),"MENU")) showMenu=true;
