@@ -452,11 +452,24 @@ public class LudoBootstrap : MonoBehaviour
     }
     void OnGUI() {
         if(showSplash) {
-            if(splashTexture!=null) GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),splashTexture,ScaleMode.ScaleAndCrop);
-            else {
+            // Keep the complete 16:9 poster visible on wide Android screens.
+            SplashRect(new Rect(0,0,Screen.width,Screen.height),new Color(.015f,.025f,.09f));
+            if(splashTexture!=null) {
+                float imageAspect=(float)splashTexture.width/Mathf.Max(1,splashTexture.height);
+                float screenAspect=(float)Screen.width/Mathf.Max(1,Screen.height);
+                Rect posterRect;
+                if(screenAspect>imageAspect) {
+                    float drawW=Screen.height*imageAspect;
+                    posterRect=new Rect((Screen.width-drawW)*.5f,0,drawW,Screen.height);
+                } else {
+                    float drawH=Screen.width/imageAspect;
+                    posterRect=new Rect(0,(Screen.height-drawH)*.5f,Screen.width,drawH);
+                }
+                GUI.DrawTexture(posterRect,splashTexture,ScaleMode.ScaleToFit,true);
+            } else {
                 DrawFallbackSplash();
             }
-            GUI.Label(new Rect(0,Screen.height-70,Screen.width,44),"TAP TO START",new GUIStyle(GUI.skin.label){fontSize=Mathf.Max(18,Screen.height/28),alignment=TextAnchor.MiddleCenter});
+            GUI.Label(new Rect(0,Screen.height-58,Screen.width,42),"TAP TO START",new GUIStyle(GUI.skin.label){fontSize=Mathf.Max(18,Screen.height/28),alignment=TextAnchor.MiddleCenter,fontStyle=FontStyle.Bold});
             return;
         }
 
