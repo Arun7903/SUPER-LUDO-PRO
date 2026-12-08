@@ -23,7 +23,7 @@ public class LudoBootstrap : MonoBehaviour
     readonly Vector3[,] homeLane = new Vector3[4,6];
     readonly bool[] active = { true,true,true,true };
     int playerCount=4, turn=0, dice=0, consecutiveSix=0;
-    bool rolled=false, gameOver=false, busy=false, soundOn=true, showMenu=true, showSettings=false, showOnline=false, showExitConfirm=false;
+    bool rolled=false, gameOver=false, busy=false, soundOn=true, showMenu=true, showSettings=false, showOnline=false, showExitConfirm=false, showSplash=true;
     int winner=-1;
     Camera cam;
     AudioSource audioSource;
@@ -35,7 +35,6 @@ public class LudoBootstrap : MonoBehaviour
     LudoNetPlayer[] lobbyPlayers = new LudoNetPlayer[0];
     LudoOnlineClient onlineClient;
     Texture2D splashTexture;
-    float splashEndTime;
 
 
     static Texture2D blueButtonTexture;
@@ -65,7 +64,7 @@ public class LudoBootstrap : MonoBehaviour
 
     void Start() {
         splashTexture=Resources.Load<Texture2D>("SuperLudoSplash");
-        splashEndTime=Time.unscaledTime+5.0f;
+        Input.simulateMouseWithTouches=true;
 
         Application.targetFrameRate=60;
         for(int p=0;p<4;p++) for(int i=0;i<4;i++) progress[p,i]=-1;
@@ -225,9 +224,7 @@ public class LudoBootstrap : MonoBehaviour
             }
         }
     }
-    string PlayerLabel(int p) {
-        return p==0 && !string.IsNullOrWhiteSpace(playerName) ? playerName.Trim() : Names[p];
-    }
+    string PlayerLabel(int p) { return Names[p]; }
     int GlobalIndex(int p,int step) { return (Starts[p]+step)%52; }
     Vector3 PawnPosition(int p,int i) {
         int s=progress[p,i];
@@ -315,17 +312,72 @@ public class LudoBootstrap : MonoBehaviour
         message=PlayerLabel(0)+" (RED): roll the dice";
     }
     bool MenuButton(Rect r,string label) {
-        // Unity IMGUI buttons handle touch input on Android directly.
-        // Never suppress a button while a finger is touching the screen.
+        // Android taps are handled once in Update using matching GUI rectangles.
+        // Keep IMGUI from also firing the same tap a second time.
+        if(Input.touchCount>0) { GUI.Label(r,label,GUI.skin.button); return false; }
         return GUI.Button(r,label);
     }
     void Update() {
         if(Input.GetKeyDown(KeyCode.Space)) RollDice();
         if(Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Backspace)) {
-            if(showExitConfirm) showExitConfirm=false;
+            if(showSplash) showSplash=false;
+            else if(showExitConfirm) showExitConfirm=false;
             else if(showOnline) showOnline=false;
             else if(showSettings) showSettings=false;
             else showExitConfirm=true;
+        }
+
+        if(Input.touchCount<=0) return;
+        Touch touch=Input.GetTouch(0);
+        if(touch.phase!=TouchPhase.Began) return;
+        Vector2 p=new Vector2(touch.position.x,Screen.height-touch.position.y);
+
+        // The launch poster stays visible until the player taps the screen.
+        if(showSplash) { showSplash=false; return; }
+
+        if(showExitConfirm) {
+            if(new Rect(Screen.width*.25f,Screen.height*.45f,Screen.width*.22f,44).Contains(p)) Application.Quit();
+            else if(new Rect(Screen.width*.53f,Screen.height*.45f,Screen.width*.22f,44).Contains(p)) showExitConfirm=false;
+            return;
+        }
+
+        if(showMenu) {
+            if(showOnline) {
+                float x=Screen.width*.18f,y=Screen.height*.18f,w=Screen.width*.64f;
+                if(new Rect(x+w-82,y+8,70,24).Contains(p)) showOnline=false;
+                else if(new Rect(x+12,y+142,w-24,32).Contains(p)) {
+                    if(!onlineClient.Connected) onlineClient.Connect();
+                    else onlineClient.CreateRoom(playerName,4);
+                } else if(new Rect(x+12,y+180,(w-30)*.5f,32).Contains(p) && onlineClient.Connected) onlineClient.JoinRoom(playerName,roomCode);
+                else if(new Rect(x+18+(w-30)*.5f,y+180,(w-30)*.5f,32).Contains(p) && onlineClient.Connected) onlineClient.StartRoom();
+            } else {
+                float x=Screen.width*.22f,w=Screen.width*.56f,y=Screen.height*.25f;
+                if(new Rect(x,y,w,40).Contains(p)) SetPlayers(2);
+                else if(new Rect(x,y+46,w,40).Contains(p)) SetPlayers(3);
+                else if(new Rect(x,y+92,w,40).Contains(p)) SetPlayers(4);
+                else if(new Rect(x,y+138,w,40).Contains(p)) soundOn=!soundOn;
+                else if(new Rect(x,y+184,w,40).Contains(p)) showOnline=true;
+                else if(new Rect(Screen.width-145,Screen.height-58,125,42).Contains(p)) showExitConfirm=true;
+            }
+            return;
+        }
+
+        float bottom=Screen.height-190,bw=(Screen.width-50)/2f;
+        if(showSettings) {
+            if(new Rect(Screen.width*.25f,Screen.height*.42f,Screen.width*.50f,42).Contains(p)) soundOn=!soundOn;
+            else if(new Rect(Screen.width*.25f,Screen.height*.49f,Screen.width*.50f,42).Contains(p)) showSettings=false;
+            return;
+        }
+        if(new Rect(15,bottom,bw,52).Contains(p)) RollDice();
+        else if(new Rect(25+bw,bottom,bw,52).Contains(p)) { ResetGame(); showMenu=true; }
+        else {
+            for(int i=0;i<4;i++) {
+                Rect tokenRect=new Rect(15+(i%2)*(bw+10),bottom+60+(i/2)*48,bw,42);
+                if(tokenRect.Contains(p)) { MovePawn(i); return; }
+            }
+            if(new Rect(Screen.width-125,18,110,38).Contains(p)) showMenu=true;
+            else if(new Rect(Screen.width-125,62,110,38).Contains(p)) showSettings=true;
+            else if(gameOver && new Rect(Screen.width*.25f,Screen.height*.42f,Screen.width*.5f,60).Contains(p)) { ResetGame(); showMenu=true; }
         }
     }
     void DrawOnlineLobby(float x,float y,float w) {
@@ -350,8 +402,15 @@ public class LudoBootstrap : MonoBehaviour
         if(MenuButton(new Rect(x+w-82,y+8,70,24),"CLOSE")) showOnline=false;
     }
     void OnGUI() {
-        if(splashTexture!=null && Time.unscaledTime<splashEndTime) {
-            GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),splashTexture,ScaleMode.ScaleAndCrop);
+        if(showSplash) {
+            if(splashTexture!=null) GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),splashTexture,ScaleMode.ScaleAndCrop);
+            else {
+                GUI.backgroundColor=new Color(.035f,.055f,.095f);
+                GUI.Box(new Rect(0,0,Screen.width,Screen.height),"");
+                GUI.backgroundColor=Color.white;
+                GUI.Label(new Rect(0,Screen.height*.35f,Screen.width,70),"SUPER LUDO PRO",new GUIStyle(GUI.skin.label){fontSize=Mathf.Max(30,Screen.height/12),alignment=TextAnchor.MiddleCenter});
+            }
+            GUI.Label(new Rect(0,Screen.height-70,Screen.width,44),"TAP TO START",new GUIStyle(GUI.skin.label){fontSize=Mathf.Max(18,Screen.height/28),alignment=TextAnchor.MiddleCenter});
             return;
         }
 
@@ -366,47 +425,42 @@ public class LudoBootstrap : MonoBehaviour
             GUI.Box(new Rect(Screen.width*.10f,Screen.height*.12f,Screen.width*.80f,Screen.height*.78f),"SELECT GAME MODE");
             if(showOnline) { DrawOnlineLobby(Screen.width*.18f,Screen.height*.18f,Screen.width*.64f); }
             else {
-            float x=Screen.width*.22f,w=Screen.width*.56f;
-            float nameY=Screen.height*.19f;
-            GUI.Label(new Rect(x,nameY,w,22),"PLAYER NAME");
-            playerName=GUI.TextField(new Rect(x,nameY+23,w,30),playerName,18);
-            if(string.IsNullOrWhiteSpace(playerName)) playerName="Player 1";
-            float y=Screen.height*.31f,h=40;
+            float x=Screen.width*.22f,w=Screen.width*.56f,y=Screen.height*.25f,h=40;
             if(MenuButton(new Rect(x,y,w,h),"2 PLAYERS (RED vs YELLOW)")) SetPlayers(2);
             if(MenuButton(new Rect(x,y+46,w,h),"3 PLAYERS")) SetPlayers(3);
             if(MenuButton(new Rect(x,y+92,w,h),"4 PLAYERS")) SetPlayers(4);
             if(MenuButton(new Rect(x,y+138,w,h),"SOUND: "+(soundOn?"ON":"OFF"))) soundOn=!soundOn;
             if(MenuButton(new Rect(x,y+184,w,h),"ONLINE MULTIPLAYER")) showOnline=true;
-            if(GUI.Button(new Rect(Screen.width-145,Screen.height-58,125,42),"EXIT GAME")) showExitConfirm=true;
+            if(MenuButton(new Rect(Screen.width-145,Screen.height-58,125,42),"EXIT GAME")) showExitConfirm=true;
             }
             if(showExitConfirm) {
                 GUI.Box(new Rect(Screen.width*.20f,Screen.height*.34f,Screen.width*.60f,170),"EXIT SUPER LUDO PRO?");
-                if(GUI.Button(new Rect(Screen.width*.25f,Screen.height*.45f,Screen.width*.22f,44),"EXIT")) Application.Quit();
-                if(GUI.Button(new Rect(Screen.width*.53f,Screen.height*.45f,Screen.width*.22f,44),"CANCEL")) showExitConfirm=false;
+                if(MenuButton(new Rect(Screen.width*.25f,Screen.height*.45f,Screen.width*.22f,44),"EXIT")) Application.Quit();
+                if(MenuButton(new Rect(Screen.width*.53f,Screen.height*.45f,Screen.width*.22f,44),"CANCEL")) showExitConfirm=false;
             }
             return;
         }
         float bottom=Screen.height-190, bw=(Screen.width-50)/2f;
-        if(GUI.Button(new Rect(15,bottom,bw,52),rolled?"DICE: "+dice:"ROLL DICE")) RollDice();
-        if(GUI.Button(new Rect(25+bw,bottom,bw,52),"NEW GAME")) { ResetGame(); showMenu=true; }
+        if(MenuButton(new Rect(15,bottom,bw,52),rolled?"DICE: "+dice:"ROLL DICE")) RollDice();
+        if(MenuButton(new Rect(25+bw,bottom,bw,52),"NEW GAME")) { ResetGame(); showMenu=true; }
         for(int i=0;i<4;i++) {
             bool legal=rolled&&CanMove(turn,i);
             GUI.enabled=legal&&!busy;
-            if(GUI.Button(new Rect(15+(i%2)*(bw+10),bottom+60+(i/2)*48,bw,42),"MOVE TOKEN "+(i+1))) MovePawn(i);
+            if(MenuButton(new Rect(15+(i%2)*(bw+10),bottom+60+(i/2)*48,bw,42),"MOVE TOKEN "+(i+1))) MovePawn(i);
         }
         GUI.enabled=true;
-        if(gameOver&&GUI.Button(new Rect(Screen.width*.25f,Screen.height*.42f,Screen.width*.5f,60),Names[winner]+" WINS — PLAY AGAIN")) { ResetGame(); showMenu=true; }
-        if(GUI.Button(new Rect(Screen.width-125,18,110,38),"MENU")) showMenu=true;
-        if(GUI.Button(new Rect(Screen.width-125,62,110,38),"SETTINGS")) showSettings=!showSettings;
+        if(gameOver&&MenuButton(new Rect(Screen.width*.25f,Screen.height*.42f,Screen.width*.5f,60),Names[winner]+" WINS — PLAY AGAIN")) { ResetGame(); showMenu=true; }
+        if(MenuButton(new Rect(Screen.width-125,18,110,38),"MENU")) showMenu=true;
+        if(MenuButton(new Rect(Screen.width-125,62,110,38),"SETTINGS")) showSettings=!showSettings;
         if(showSettings) {
             GUI.Box(new Rect(Screen.width*.18f,Screen.height*.34f,Screen.width*.64f,150),"GAME SETTINGS");
-            if(GUI.Button(new Rect(Screen.width*.25f,Screen.height*.42f,Screen.width*.50f,42),"SOUND: "+(soundOn?"ON":"OFF"))) soundOn=!soundOn;
-            if(GUI.Button(new Rect(Screen.width*.25f,Screen.height*.49f,Screen.width*.50f,42),"CLOSE")) showSettings=false;
+            if(MenuButton(new Rect(Screen.width*.25f,Screen.height*.42f,Screen.width*.50f,42),"SOUND: "+(soundOn?"ON":"OFF"))) soundOn=!soundOn;
+            if(MenuButton(new Rect(Screen.width*.25f,Screen.height*.49f,Screen.width*.50f,42),"CLOSE")) showSettings=false;
         }
         if(showExitConfirm) {
             GUI.Box(new Rect(Screen.width*.20f,Screen.height*.34f,Screen.width*.60f,170),"EXIT SUPER LUDO PRO?");
-            if(GUI.Button(new Rect(Screen.width*.25f,Screen.height*.45f,Screen.width*.22f,44),"EXIT")) Application.Quit();
-            if(GUI.Button(new Rect(Screen.width*.53f,Screen.height*.45f,Screen.width*.22f,44),"CANCEL")) showExitConfirm=false;
+            if(MenuButton(new Rect(Screen.width*.25f,Screen.height*.45f,Screen.width*.22f,44),"EXIT")) Application.Quit();
+            if(MenuButton(new Rect(Screen.width*.53f,Screen.height*.45f,Screen.width*.22f,44),"CANCEL")) showExitConfirm=false;
         }
     }
 }
