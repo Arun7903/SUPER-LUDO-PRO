@@ -85,7 +85,7 @@ public class LudoBootstrap : MonoBehaviour
         whiteMat=Mat(Color.white); darkMat=Mat(new Color(.12f,.15f,.22f));
         skinMat=Mat(new Color(1f,.78f,.60f));
         for(int p=0;p<4;p++) playerMats[p]=Mat(Colors[p]);
-        BuildTrackCoordinates(); SetupCamera(); SetupAudio(); BuildBoard(); BuildDice(); BuildPawns();
+        BuildTrackCoordinates(); SetupCamera(); UpdateCameraFraming(); SetupAudio(); BuildBoard(); BuildDice(); BuildPawns();
         onlineClient=GetComponent<LudoOnlineClient>();
         if(onlineClient==null) onlineClient=gameObject.AddComponent<LudoOnlineClient>();
         onlineClient.OnServerMessage += HandleOnlineMessage;
@@ -180,13 +180,25 @@ public class LudoBootstrap : MonoBehaviour
         go.transform.position=new Vector3(0,20,0);
         go.transform.rotation=Quaternion.Euler(90,0,0);
         cam.orthographic=true;
-        cam.orthographicSize=6.9f; // Enlarge the square board to use nearly the full landscape screen height.
+        cam.orthographicSize=6.9f; // Initial value; UpdateCameraFraming adapts it to each device aspect ratio.
         cam.clearFlags=CameraClearFlags.SolidColor;
         cam.backgroundColor=new Color(.035f,.055f,.095f);
         cam.cullingMask=~0;
         cam.enabled=true;
         var lightGo=new GameObject("Board Light"); var l=lightGo.AddComponent<Light>();
         l.type=LightType.Directional; l.intensity=1.25f; lightGo.transform.rotation=Quaternion.Euler(48,-28,0);
+    }
+    void UpdateCameraFraming() {
+        if(cam==null) return;
+        // The board is 13 world units square. Orthographic size is half the
+        // vertical view; widen it on narrow landscape screens so the full
+        // board remains visible on phones and tablets with different ratios.
+        float aspect=(float)Mathf.Max(1,Screen.width)/Mathf.Max(1,Screen.height);
+        float halfBoard=6.5f;
+        float margin=1.08f;
+        cam.orthographic=true;
+        cam.aspect=aspect;
+        cam.orthographicSize=Mathf.Max(halfBoard,halfBoard/Mathf.Max(.5f,aspect))*margin;
     }
     GameObject Cube(string n,Vector3 p,Vector3 s,Material m) {
         var g=GameObject.CreatePrimitive(PrimitiveType.Cube); g.name=n; g.transform.position=p; g.transform.localScale=s;
@@ -465,6 +477,10 @@ public class LudoBootstrap : MonoBehaviour
     }
     void OnApplicationFocus(bool hasFocus) {
         if(hasFocus) ApplyImmersiveFullscreen();
+    }
+    void LateUpdate() {
+        // Recalculate after orientation changes, display resizing or split-screen changes.
+        UpdateCameraFraming();
     }
     void Update() {
         if(Input.GetKeyDown(KeyCode.Space)) RollDice();
