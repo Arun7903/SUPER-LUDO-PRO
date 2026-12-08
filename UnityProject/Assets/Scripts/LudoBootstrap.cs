@@ -316,8 +316,9 @@ public class LudoBootstrap : MonoBehaviour
         message=PlayerLabel(0)+" (RED): roll the dice";
     }
     bool MenuButton(Rect r,string label) {
-        // Unity IMGUI buttons receive Android touch input through its pointer event system.
-        // Do not suppress GUI.Button while a finger is touching the screen.
+        // Android touch actions are dispatched from Update using explicit screen hitboxes.
+        // Keep IMGUI from firing a second time for the same touch.
+        if(Input.touchCount>0) { GUI.Label(r,label,GUI.skin.button); return false; }
         return GUI.Button(r,label);
     }
     void Update() {
@@ -330,11 +331,58 @@ public class LudoBootstrap : MonoBehaviour
             else showExitConfirm=true;
         }
 
-        // Splash dismissal is handled here. All visible menu/game controls use
-        // Unity IMGUI buttons in OnGUI so touch and mouse share one input path.
-        if(Input.touchCount>0 && showSplash) {
-            Touch touch=Input.GetTouch(0);
-            if(touch.phase==TouchPhase.Began) showSplash=false;
+        if(Input.touchCount<=0) return;
+        Touch touch=Input.GetTouch(0);
+        if(touch.phase!=TouchPhase.Began) return;
+
+        // Convert Android's bottom-left touch origin to IMGUI's top-left origin.
+        Vector2 point=new Vector2(touch.position.x,Screen.height-touch.position.y);
+
+        if(showSplash) { showSplash=false; return; }
+
+        if(showExitConfirm) {
+            if(new Rect(Screen.width*.25f,Screen.height*.45f,Screen.width*.22f,44).Contains(point)) Application.Quit();
+            else if(new Rect(Screen.width*.53f,Screen.height*.45f,Screen.width*.22f,44).Contains(point)) showExitConfirm=false;
+            return;
+        }
+
+        if(showMenu) {
+            if(showOnline) {
+                float x=Screen.width*.18f, y=Screen.height*.18f, w=Screen.width*.64f;
+                if(new Rect(x+w-82,y+8,70,24).Contains(point)) showOnline=false;
+                else if(new Rect(x+12,y+174,w-24,36).Contains(point)) {
+                    if(!onlineClient.Connected) onlineClient.Connect();
+                    else onlineClient.CreateRoom(playerName,4);
+                } else if(new Rect(x+12,y+218,(w-30)*.5f,36).Contains(point) && onlineClient.Connected) onlineClient.JoinRoom(playerName,roomCode);
+                else if(new Rect(x+18+(w-30)*.5f,y+218,(w-30)*.5f,36).Contains(point) && onlineClient.Connected) onlineClient.StartRoom();
+            } else {
+                float x=Screen.width*.22f, w=Screen.width*.56f, y=Screen.height*.25f;
+                if(new Rect(x,y,w,40).Contains(point)) SetPlayers(2);
+                else if(new Rect(x,y+46,w,40).Contains(point)) SetPlayers(3);
+                else if(new Rect(x,y+92,w,40).Contains(point)) SetPlayers(4);
+                else if(new Rect(x,y+138,w,40).Contains(point)) soundOn=!soundOn;
+                else if(new Rect(x,y+184,w,40).Contains(point)) showOnline=true;
+                else if(new Rect(Screen.width-145,Screen.height-58,125,42).Contains(point)) showExitConfirm=true;
+            }
+            return;
+        }
+
+        float bottom=Screen.height-190, bw=(Screen.width-50)/2f;
+        if(showSettings) {
+            if(new Rect(Screen.width*.25f,Screen.height*.42f,Screen.width*.50f,42).Contains(point)) soundOn=!soundOn;
+            else if(new Rect(Screen.width*.25f,Screen.height*.49f,Screen.width*.50f,42).Contains(point)) showSettings=false;
+            return;
+        }
+        if(new Rect(15,bottom,bw,52).Contains(point)) RollDice();
+        else if(new Rect(25+bw,bottom,bw,52).Contains(point)) { ResetGame(); showMenu=true; }
+        else {
+            for(int i=0;i<4;i++) {
+                Rect tokenRect=new Rect(15+(i%2)*(bw+10),bottom+60+(i/2)*48,bw,42);
+                if(tokenRect.Contains(point)) { MovePawn(i); return; }
+            }
+            if(new Rect(Screen.width-125,18,110,38).Contains(point)) showMenu=true;
+            else if(new Rect(Screen.width-125,62,110,38).Contains(point)) showSettings=true;
+            else if(gameOver && new Rect(Screen.width*.25f,Screen.height*.42f,Screen.width*.5f,60).Contains(point)) { ResetGame(); showMenu=true; }
         }
     }
     void DrawOnlineLobby(float x,float y,float w) {
