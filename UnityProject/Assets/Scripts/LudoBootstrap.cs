@@ -1,7 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
+using UnityEngine;\nusing UnityEngine.Rendering;
 
 [System.Serializable] public class LudoNetServerEvent { public string type; public string roomCode; public string message; public int maxPlayers; public int seat; public LudoNetServerAction action; public LudoNetServerState gameState; public LudoNetServerState state; public LudoNetPlayer[] players; }
 [System.Serializable] public class LudoNetServerAction { public string kind; public int token; public int dice; public bool noMove; public bool won; }
@@ -142,17 +142,28 @@ public class LudoBootstrap : MonoBehaviour
         audioSource.PlayOneShot(clip);
     }
     Material Mat(Color c) {
-        // Select a shader available in the active render pipeline so runtime board
-        // creation cannot stop before the camera and board are initialized.
-        Shader shader=Shader.Find("Universal Render Pipeline/Lit");
-        if(shader==null) shader=Shader.Find("Standard");
-        if(shader==null) shader=Shader.Find("Unlit/Color");
+        // Use shaders that match the project's active render pipeline.
+        // Selecting URP/Lit in a Built-in Render Pipeline project produces
+        // Unity's magenta error material on Android.
+        Shader shader=null;
+        if(GraphicsSettings.currentRenderPipeline!=null) {
+            shader=Shader.Find("Universal Render Pipeline/Lit");
+            if(shader==null) shader=Shader.Find("Universal Render Pipeline/Simple Lit");
+            if(shader==null) shader=Shader.Find("Universal Render Pipeline/Unlit");
+        } else {
+            shader=Shader.Find("Standard");
+            if(shader==null) shader=Shader.Find("Legacy Shaders/Diffuse");
+            if(shader==null) shader=Shader.Find("Unlit/Color");
+        }
         if(shader==null) {
-            Debug.LogError("SUPER LUDO PRO: No compatible material shader was found.");
+            Debug.LogError("SUPER LUDO PRO: No compatible shader found for the active render pipeline.");
             return null;
         }
         Material material=new Material(shader);
+        if(material.HasProperty("_BaseColor")) material.SetColor("_BaseColor",c);
+        if(material.HasProperty("_Color")) material.SetColor("_Color",c);
         material.color=c;
+        Debug.Log("SUPER LUDO PRO: Using material shader "+shader.name);
         return material;
     }
     void SetupCamera() {
