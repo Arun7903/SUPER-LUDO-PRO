@@ -31,7 +31,7 @@ public class LudoBootstrap : MonoBehaviour
     GameObject diceObject;
     TextMesh diceLabel;
     Material[] playerMats = new Material[4];
-    Material boardMat, tileMat, whiteMat, darkMat, skinMat;
+    Material boardMat, tileMat, whiteMat, darkMat, skinMat, goldMat, trimMat;
     string message="Choose players and start the game";
     string playerName="Player", roomCode="", onlineStatus="Not connected";
     bool onlineGame=false; int onlineSeat=-1;
@@ -83,7 +83,7 @@ public class LudoBootstrap : MonoBehaviour
         for(int p=0;p<4;p++) for(int i=0;i<4;i++) progress[p,i]=-1;
         boardMat=Mat(new Color(.10f,.13f,.20f)); tileMat=Mat(new Color(.94f,.93f,.87f));
         whiteMat=Mat(Color.white); darkMat=Mat(new Color(.12f,.15f,.22f));
-        skinMat=Mat(new Color(1f,.78f,.60f));
+        skinMat=Mat(new Color(1f,.78f,.60f)); goldMat=Mat(new Color(1f,.72f,.12f)); trimMat=Mat(new Color(.035f,.075f,.15f));
         for(int p=0;p<4;p++) playerMats[p]=Mat(Colors[p]);
         BuildTrackCoordinates(); SetupCamera(); UpdateCameraFraming(); SetupAudio(); BuildBoard(); BuildDice(); BuildPawns();
         onlineClient=GetComponent<LudoOnlineClient>();
@@ -231,11 +231,36 @@ public class LudoBootstrap : MonoBehaviour
         float cx=(p==0||p==3)?-4.35f:4.35f, cz=(p==0||p==1)?-4.35f:4.35f;
         return new Vector3(cx+(i%2)*1.05f-.52f,.42f,cz+(i/2)*1.05f-.52f);
     }
+    void BuildSafeStar(Vector3 tilePosition) {
+        var star=new GameObject("Golden safe star");
+        star.transform.position=tilePosition+Vector3.up*.086f;
+        var mesh=new Mesh();
+        var vertices=new Vector3[11];
+        vertices[0]=Vector3.zero;
+        for(int i=0;i<10;i++) {
+            float angle=(90f+i*36f)*Mathf.Deg2Rad;
+            float radius=(i%2==0)?.145f:.067f;
+            vertices[i+1]=new Vector3(Mathf.Cos(angle)*radius,0,Mathf.Sin(angle)*radius);
+        }
+        var triangles=new List<int>();
+        for(int i=0;i<10;i++) {
+            int a=i+1, b=((i+1)%10)+1;
+            triangles.Add(0); triangles.Add(b); triangles.Add(a);
+            triangles.Add(0); triangles.Add(a); triangles.Add(b);
+        }
+        mesh.vertices=vertices; mesh.triangles=triangles.ToArray(); mesh.RecalculateNormals();
+        star.AddComponent<MeshFilter>().sharedMesh=mesh;
+        star.AddComponent<MeshRenderer>().material=goldMat;
+    }
     void BuildBoard() {
+        Cube("Board shadow",new Vector3(0,-.25f,0),new Vector3(13.35f,.28f,13.35f),trimMat);
+        Cube("Board gold rim",new Vector3(0,-.085f,0),new Vector3(13.12f,.12f,13.12f),goldMat);
         Cube("Board base",Vector3.zero,new Vector3(13,.38f,13),boardMat);
         Vector3[] centers={new Vector3(-4.35f,.24f,-4.35f),new Vector3(4.35f,.24f,-4.35f),new Vector3(4.35f,.24f,4.35f),new Vector3(-4.35f,.24f,4.35f)};
         for(int p=0;p<4;p++) {
-            Cube(Names[p]+" home",centers[p],new Vector3(3.35f,.18f,3.35f),playerMats[p]);
+            Cube(Names[p]+" home outer trim",centers[p]+Vector3.up*.035f,new Vector3(3.48f,.22f,3.48f),goldMat);
+            Cube(Names[p]+" home",centers[p]+Vector3.up*.075f,new Vector3(3.35f,.18f,3.35f),playerMats[p]);
+            Cube(Names[p]+" home inset",centers[p]+Vector3.up*.17f,new Vector3(2.92f,.025f,2.92f),playerMats[p]);
             for(int i=0;i<4;i++) {
                 var pad=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 pad.name=Names[p]+" character pad";
@@ -248,13 +273,15 @@ public class LudoBootstrap : MonoBehaviour
             Material m=tileMat;
             for(int p=0;p<4;p++) if(i==Starts[p]) m=playerMats[p];
             bool safe=false; foreach(int s in Safe) if(i==s) safe=true;
-            Cube(safe?"Safe star":"Track "+i,track[i],new Vector3(.40f,.14f,.40f),m);
+            Cube(safe?"Safe star tile":"Track "+i,track[i],new Vector3(.40f,.14f,.40f),m);
+            if(safe) BuildSafeStar(track[i]);
         }
         for(int p=0;p<4;p++) for(int i=0;i<6;i++)
             Cube(Names[p]+" lane "+i,homeLane[p,i],new Vector3(.34f,.15f,.34f),playerMats[p]);
         // Total playable path tiles: 52 outer track + 24 colored home-lane tiles = 76.
         Debug.Log("SUPER LUDO PRO: Board built with 52 outer track tiles and 24 home-lane tiles (76 total).");
-        Cube("Finish center",new Vector3(0,.30f,0),new Vector3(1.45f,.18f,1.45f),whiteMat);
+        Cube("Finish gold surround",new Vector3(0,.30f,0),new Vector3(1.62f,.22f,1.62f),goldMat);
+        Cube("Finish center",new Vector3(0,.42f,0),new Vector3(1.45f,.18f,1.45f),whiteMat);
         for(int p=0;p<4;p++) {
             Vector3 c=p==0?new Vector3(-.35f,.43f,-.35f):p==1?new Vector3(.35f,.43f,-.35f):p==2?new Vector3(.35f,.43f,.35f):new Vector3(-.35f,.43f,.35f);
             Cube("Finish "+Names[p],c,new Vector3(.55f,.12f,.55f),playerMats[p]);
@@ -288,6 +315,16 @@ public class LudoBootstrap : MonoBehaviour
             pawns[p]=new List<GameObject>();
             for(int i=0;i<4;i++) {
                 var root=new GameObject(Names[p]+" character "+(i+1));
+                var base=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                base.name="Token gold base"; base.transform.SetParent(root.transform,false);
+                base.transform.localPosition=new Vector3(0,.13f,0);
+                base.transform.localScale=new Vector3(.66f,.10f,.66f);
+                base.GetComponent<Renderer>().material=goldMat;
+                var inset=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                inset.name="Token color inset"; inset.transform.SetParent(root.transform,false);
+                inset.transform.localPosition=new Vector3(0,.19f,0);
+                inset.transform.localScale=new Vector3(.54f,.055f,.54f);
+                inset.GetComponent<Renderer>().material=playerMats[p];
                 // Rounded colored torso, oriented from head (top) toward feet.
                 var torso=GameObject.CreatePrimitive(PrimitiveType.Capsule);
                 torso.name="Character torso"; torso.transform.SetParent(root.transform,false);
@@ -309,6 +346,11 @@ public class LudoBootstrap : MonoBehaviour
                     e.transform.localScale=new Vector3(.075f,.035f,.09f);
                     e.GetComponent<Renderer>().material=darkMat;
                 }
+                var collar=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                collar.name="White collar"; collar.transform.SetParent(root.transform,false);
+                collar.transform.localPosition=new Vector3(0,.54f,-.22f);
+                collar.transform.localScale=new Vector3(.23f,.055f,.12f);
+                collar.GetComponent<Renderer>().material=whiteMat;
                 // Small colored cap, offset so it does not hide the face.
                 var cap=GameObject.CreatePrimitive(PrimitiveType.Sphere);
                 cap.name="Team cap"; cap.transform.SetParent(root.transform,false);
