@@ -252,7 +252,9 @@ public class LudoBootstrap : MonoBehaviour
         }
         for(int p=0;p<4;p++) for(int i=0;i<6;i++)
             Cube(Names[p]+" lane "+i,homeLane[p,i],new Vector3(.34f,.15f,.34f),playerMats[p]);
-        // Total playable path tiles: 52 outer track + 24 colored home-lane tiles = 76.\n        Debug.Log("SUPER LUDO PRO: Board built with 52 outer track tiles and 24 home-lane tiles (76 total).");\n        Cube("Finish center",new Vector3(0,.30f,0),new Vector3(1.45f,.18f,1.45f),whiteMat);
+        // Total playable path tiles: 52 outer track + 24 colored home-lane tiles = 76.
+        Debug.Log("SUPER LUDO PRO: Board built with 52 outer track tiles and 24 home-lane tiles (76 total).");
+        Cube("Finish center",new Vector3(0,.30f,0),new Vector3(1.45f,.18f,1.45f),whiteMat);
         for(int p=0;p<4;p++) {
             Vector3 c=p==0?new Vector3(-.35f,.43f,-.35f):p==1?new Vector3(.35f,.43f,-.35f):p==2?new Vector3(.35f,.43f,.35f):new Vector3(-.35f,.43f,.35f);
             Cube("Finish "+Names[p],c,new Vector3(.55f,.12f,.55f),playerMats[p]);
