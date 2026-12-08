@@ -312,9 +312,8 @@ public class LudoBootstrap : MonoBehaviour
         message=PlayerLabel(0)+" (RED): roll the dice";
     }
     bool MenuButton(Rect r,string label) {
-        // Android taps are handled once in Update using matching GUI rectangles.
-        // Keep IMGUI from also firing the same tap a second time.
-        if(Input.touchCount>0) { GUI.Label(r,label,GUI.skin.button); return false; }
+        // Unity IMGUI buttons receive Android touch input through its pointer event system.
+        // Do not suppress GUI.Button while a finger is touching the screen.
         return GUI.Button(r,label);
     }
     void Update() {
@@ -340,6 +339,10 @@ public class LudoBootstrap : MonoBehaviour
             else if(new Rect(Screen.width*.53f,Screen.height*.45f,Screen.width*.22f,44).Contains(p)) showExitConfirm=false;
             return;
         }
+
+        // Menu interactions are handled by the IMGUI GUI.Button controls in OnGUI.
+        // Returning here avoids duplicate or mismatched touch-coordinate handling.
+        if(showMenu) return;
 
         if(showMenu) {
             if(showOnline) {
