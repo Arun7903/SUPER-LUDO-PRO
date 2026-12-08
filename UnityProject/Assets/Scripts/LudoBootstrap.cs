@@ -373,20 +373,20 @@ public class LudoBootstrap : MonoBehaviour
             pawns[p][i].transform.position=Vector3.Lerp(start,destination,t)+Vector3.up*(Mathf.Sin(t*Mathf.PI)*.35f);
             Transform root=pawns[p][i].transform;
             float swing=Mathf.Sin(elapsed*24f)*28f;
-            if(root.childCount>5) {
-                root.GetChild(3).localRotation=Quaternion.Euler(0,0,-38f+swing);
-                root.GetChild(4).localRotation=Quaternion.Euler(0,0,38f-swing);
-                root.GetChild(5).localRotation=Quaternion.Euler(0,0,swing*.65f);
-                root.GetChild(6).localRotation=Quaternion.Euler(0,0,-swing*.65f);
+            if(root.childCount>8) {
+                root.GetChild(5).localRotation=Quaternion.Euler(0,0,90f+swing*.45f);
+                root.GetChild(6).localRotation=Quaternion.Euler(0,0,90f-swing*.45f);
+                root.GetChild(7).localRotation=Quaternion.Euler(90f,0,swing*.35f);
+                root.GetChild(8).localRotation=Quaternion.Euler(90f,0,-swing*.35f);
             }
             yield return null;
         }
         pawns[p][i].transform.position=destination;
-        if(pawns[p][i].transform.childCount>6) {
-            pawns[p][i].transform.GetChild(3).localRotation=Quaternion.Euler(0,0,-38f);
-            pawns[p][i].transform.GetChild(4).localRotation=Quaternion.Euler(0,0,38f);
-            pawns[p][i].transform.GetChild(5).localRotation=Quaternion.identity;
-            pawns[p][i].transform.GetChild(6).localRotation=Quaternion.identity;
+        if(pawns[p][i].transform.childCount>8) {
+            pawns[p][i].transform.GetChild(5).localRotation=Quaternion.Euler(0,0,90f);
+            pawns[p][i].transform.GetChild(6).localRotation=Quaternion.Euler(0,0,90f);
+            pawns[p][i].transform.GetChild(7).localRotation=Quaternion.Euler(90f,0,0);
+            pawns[p][i].transform.GetChild(8).localRotation=Quaternion.Euler(90f,0,0);
         }
         busy=false;
     }
