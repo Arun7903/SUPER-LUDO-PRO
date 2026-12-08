@@ -244,8 +244,8 @@ public class LudoBootstrap : MonoBehaviour
         // Large physical die near the lower edge of the board; tap it to roll.
         diceObject=GameObject.CreatePrimitive(PrimitiveType.Cube);
         diceObject.name="Touch To Roll Dice";
-        diceObject.transform.position=new Vector3(0,.82f,5.55f);
-        diceObject.transform.localScale=new Vector3(1.05f,.72f,1.05f);
+        diceObject.transform.position=new Vector3(0,.92f,-5.45f);
+        diceObject.transform.localScale=new Vector3(1.35f,.90f,1.35f);
         diceObject.GetComponent<Renderer>().material=whiteMat;
         var labelObject=new GameObject("Dice Number");
         labelObject.transform.SetParent(diceObject.transform,false);
@@ -604,8 +604,9 @@ public class LudoBootstrap : MonoBehaviour
             }
             return;
         }
-        float bottom=Screen.height-190, bw=(Screen.width-50)/2f;
-        if(MenuButton(new Rect(25+bw,bottom,bw,52),"NEW GAME")) { ResetGame(); showMenu=true; }
+        // Keep the New Game control in the right-side safe margin so it never covers the board.
+        float newGameW=210f, newGameH=44f;
+        if(MenuButton(new Rect(Screen.width-newGameW-18,110,newGameW,newGameH),"NEW GAME")) { ResetGame(); showMenu=true; }
         GUI.enabled=true;
         if(gameOver&&MenuButton(new Rect(Screen.width*.25f,Screen.height*.42f,Screen.width*.5f,60),Names[winner]+" WINS — PLAY AGAIN")) { ResetGame(); showMenu=true; }
         if(MenuButton(new Rect(Screen.width-125,18,110,38),"MENU")) showMenu=true;
