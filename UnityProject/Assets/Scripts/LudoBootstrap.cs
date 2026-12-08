@@ -224,7 +224,13 @@ public class LudoBootstrap : MonoBehaviour
         Vector3[] centers={new Vector3(-4.35f,.24f,-4.35f),new Vector3(4.35f,.24f,-4.35f),new Vector3(4.35f,.24f,4.35f),new Vector3(-4.35f,.24f,4.35f)};
         for(int p=0;p<4;p++) {
             Cube(Names[p]+" home",centers[p],new Vector3(3.35f,.18f,3.35f),playerMats[p]);
-            for(int i=0;i<4;i++) Sphere("Home socket",HomePos(p,i)+Vector3.up*.03f,new Vector3(.78f,.12f,.78f),whiteMat);
+            for(int i=0;i<4;i++) {
+                var pad=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                pad.name=Names[p]+" character pad";
+                pad.transform.position=HomePos(p,i)+Vector3.up*.02f;
+                pad.transform.localScale=new Vector3(.78f,.08f,.78f);
+                pad.GetComponent<Renderer>().material=darkMat;
+            }
         }
         for(int i=0;i<52;i++) {
             Material m=tileMat;
@@ -261,30 +267,57 @@ public class LudoBootstrap : MonoBehaviour
         diceLabel.font=Resources.GetBuiltinResource<Font>("Arial.ttf");
     }
     void BuildPawns() {
+        // Overhead-readable 3D cartoon people: head, torso, arms and legs are
+        // deliberately spread across the board plane so they remain recognizable
+        // with the straight top-down Ludo camera.
         for(int p=0;p<4;p++) {
             pawns[p]=new List<GameObject>();
             for(int i=0;i<4;i++) {
-                var root=new GameObject(Names[p]+" pawn "+(i+1));
-                var body=GameObject.CreatePrimitive(PrimitiveType.Capsule); body.transform.SetParent(root.transform,false);
-                body.transform.localPosition=new Vector3(0,.48f,0); body.transform.localScale=new Vector3(.48f,.48f,.48f);
-                body.GetComponent<Renderer>().material=playerMats[p];
-                var head=GameObject.CreatePrimitive(PrimitiveType.Sphere); head.transform.SetParent(root.transform,false);
-                head.transform.localPosition=new Vector3(0,1.10f,0); head.transform.localScale=Vector3.one*.43f; head.GetComponent<Renderer>().material=skinMat;
-                var hat=GameObject.CreatePrimitive(PrimitiveType.Sphere); hat.transform.SetParent(root.transform,false);
-                hat.transform.localPosition=new Vector3(0,1.36f,0); hat.transform.localScale=new Vector3(.48f,.17f,.48f); hat.GetComponent<Renderer>().material=playerMats[p];
-                var leftArm=GameObject.CreatePrimitive(PrimitiveType.Capsule); leftArm.transform.SetParent(root.transform,false);
-                leftArm.transform.localPosition=new Vector3(-.30f,.48f,0); leftArm.transform.localRotation=Quaternion.Euler(0,0,-38); leftArm.transform.localScale=new Vector3(.15f,.27f,.15f); leftArm.GetComponent<Renderer>().material=playerMats[p];
-                var rightArm=GameObject.CreatePrimitive(PrimitiveType.Capsule); rightArm.transform.SetParent(root.transform,false);
-                rightArm.transform.localPosition=new Vector3(.30f,.48f,0); rightArm.transform.localRotation=Quaternion.Euler(0,0,38); rightArm.transform.localScale=new Vector3(.15f,.27f,.15f); rightArm.GetComponent<Renderer>().material=playerMats[p];
-                var leftLeg=GameObject.CreatePrimitive(PrimitiveType.Capsule); leftLeg.transform.SetParent(root.transform,false);
-                leftLeg.transform.localPosition=new Vector3(-.13f,.15f,0); leftLeg.transform.localScale=new Vector3(.17f,.25f,.17f); leftLeg.GetComponent<Renderer>().material=darkMat;
-                var rightLeg=GameObject.CreatePrimitive(PrimitiveType.Capsule); rightLeg.transform.SetParent(root.transform,false);
-                rightLeg.transform.localPosition=new Vector3(.13f,.15f,0); rightLeg.transform.localScale=new Vector3(.17f,.25f,.17f); rightLeg.GetComponent<Renderer>().material=darkMat;
-                var leftEye=GameObject.CreatePrimitive(PrimitiveType.Sphere); leftEye.transform.SetParent(root.transform,false);
-                leftEye.transform.localPosition=new Vector3(-.09f,1.12f,.19f); leftEye.transform.localScale=Vector3.one*.055f; leftEye.GetComponent<Renderer>().material=darkMat;
-                var rightEye=GameObject.CreatePrimitive(PrimitiveType.Sphere); rightEye.transform.SetParent(root.transform,false);
-                rightEye.transform.localPosition=new Vector3(.09f,1.12f,.19f); rightEye.transform.localScale=Vector3.one*.055f; rightEye.GetComponent<Renderer>().material=darkMat;
-                root.transform.position=HomePos(p,i); pawns[p].Add(root);
+                var root=new GameObject(Names[p]+" character "+(i+1));
+                // Rounded colored torso, oriented from head (top) toward feet.
+                var torso=GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                torso.name="Character torso"; torso.transform.SetParent(root.transform,false);
+                torso.transform.localPosition=new Vector3(0,.28f,.02f);
+                torso.transform.localRotation=Quaternion.Euler(90,0,0);
+                torso.transform.localScale=new Vector3(.34f,.30f,.72f);
+                torso.GetComponent<Renderer>().material=playerMats[p];
+                // Large skin-tone head with eyes facing the overhead camera.
+                var head=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                head.name="Character head"; head.transform.SetParent(root.transform,false);
+                head.transform.localPosition=new Vector3(0,.48f,-.43f);
+                head.transform.localScale=new Vector3(.48f,.20f,.48f);
+                head.GetComponent<Renderer>().material=skinMat;
+                // Two visible eyes on the upward-facing side of the head.
+                for(int eye=0;eye<2;eye++) {
+                    var e=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                    e.name=eye==0?"Left eye":"Right eye"; e.transform.SetParent(root.transform,false);
+                    e.transform.localPosition=new Vector3(eye==0?-.105f:.105f,.595f,-.48f);
+                    e.transform.localScale=new Vector3(.075f,.035f,.09f);
+                    e.GetComponent<Renderer>().material=darkMat;
+                }
+                // Small colored cap, offset so it does not hide the face.
+                var cap=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                cap.name="Team cap"; cap.transform.SetParent(root.transform,false);
+                cap.transform.localPosition=new Vector3(0,.59f,-.62f);
+                cap.transform.localScale=new Vector3(.30f,.09f,.20f);
+                cap.GetComponent<Renderer>().material=playerMats[p];
+                // Arms extend sideways and legs extend toward the bottom of the token.
+                for(int side=-1;side<=1;side+=2) {
+                    var arm=GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                    arm.name=side<0?"Left arm":"Right arm"; arm.transform.SetParent(root.transform,false);
+                    arm.transform.localPosition=new Vector3(side*.32f,.25f,-.02f);
+                    arm.transform.localRotation=Quaternion.Euler(0,0,90);
+                    arm.transform.localScale=new Vector3(.13f,.24f,.13f);
+                    arm.GetComponent<Renderer>().material=playerMats[p];
+                    var leg=GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                    leg.name=side<0?"Left leg":"Right leg"; leg.transform.SetParent(root.transform,false);
+                    leg.transform.localPosition=new Vector3(side*.12f,.20f,.43f);
+                    leg.transform.localRotation=Quaternion.Euler(90,0,0);
+                    leg.transform.localScale=new Vector3(.14f,.25f,.14f);
+                    leg.GetComponent<Renderer>().material=darkMat;
+                }
+                root.transform.position=HomePos(p,i);
+                pawns[p].Add(root);
             }
         }
     }
