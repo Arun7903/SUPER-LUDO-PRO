@@ -330,18 +330,18 @@ public class LudoBootstrap : MonoBehaviour
         GUI.Label(new Rect(x+12,y+84,w-24,20),"Room code (to join)");
         roomCode=GUI.TextField(new Rect(x+12,y+106,w-24,28),roomCode,6).ToUpperInvariant();
         if(!onlineClient.Connected) {
-            if(GUI.Button(new Rect(x+12,y+142,w-24,32),"CONNECT TO SERVER")) onlineClient.Connect();
+            if(MenuButton(new Rect(x+12,y+142,w-24,32),"CONNECT TO SERVER")) onlineClient.Connect();
         } else {
-            if(GUI.Button(new Rect(x+12,y+142,w-24,32),"CREATE ROOM (4 PLAYERS)")) onlineClient.CreateRoom(playerName,4);
-            if(GUI.Button(new Rect(x+12,y+180,(w-30)*.5f,32),"JOIN ROOM")) onlineClient.JoinRoom(playerName,roomCode);
-            if(GUI.Button(new Rect(x+18+(w-30)*.5f,y+180,(w-30)*.5f,32),"START (HOST)")) onlineClient.StartRoom();
+            if(MenuButton(new Rect(x+12,y+142,w-24,32),"CREATE ROOM (4 PLAYERS)")) onlineClient.CreateRoom(playerName,4);
+            if(MenuButton(new Rect(x+12,y+180,(w-30)*.5f,32),"JOIN ROOM")) onlineClient.JoinRoom(playerName,roomCode);
+            if(MenuButton(new Rect(x+18+(w-30)*.5f,y+180,(w-30)*.5f,32),"START (HOST)")) onlineClient.StartRoom();
         }
         GUI.Label(new Rect(x+12,y+216,w-24,36),onlineStatus);
         for(int i=0;i<lobbyPlayers.Length && i<4;i++) {
             var lp=lobbyPlayers[i];
             GUI.Label(new Rect(x+12,y+250+i*22,w-24,20),(lp==null?"":("Seat "+(lp.seat+1)+": "+lp.name+(lp.connected?"":" (offline)"))));
         }
-        if(GUI.Button(new Rect(x+w-82,y+8,70,24),"CLOSE")) showOnline=false;
+        if(MenuButton(new Rect(x+w-82,y+8,70,24),"CLOSE")) showOnline=false;
     }
     void OnGUI() {
         GUI.skin.label.fontSize=Mathf.Max(14,Screen.height/42);
