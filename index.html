@@ -263,10 +263,18 @@ button{cursor:pointer;touch-action:manipulation}
 .shoe.left{left:18%}
 .shoe.right{right:18%}
 
-.token.red{--color:#970d1d;--light:#c91f32}
-.token.green{--color:#045b29;--light:#10964a}
-.token.yellow{--color:#895000;--light:#c58b08}
-.token.blue{--color:#063875;--light:#155db5}
+/* Strong, unmistakable player colors on every token position */
+.token.red{--color:#e00028;--light:#ff4058}
+.token.green{--color:#008f45;--light:#35e879}
+.token.yellow{--color:#f2c400;--light:#ffe34d}
+.token.blue{--color:#075be8;--light:#3d91ff}
+
+/* Keep the player's color clear even when tokens are small on the track */
+.token .hat,.token .torso{filter:saturate(1.35) contrast(1.08)}
+.token.red .torso{box-shadow:inset 2px 1px 3px #fff9,inset -3px -2px 4px #0005,0 0 5px #ff405866}
+.token.green .torso{box-shadow:inset 2px 1px 3px #fff9,inset -3px -2px 4px #0005,0 0 5px #35e87966}
+.token.yellow .torso{box-shadow:inset 2px 1px 3px #fff9,inset -3px -2px 4px #0005,0 0 7px #ffe34d99}
+.token.blue .torso{box-shadow:inset 2px 1px 3px #fff9,inset -3px -2px 4px #0005,0 0 5px #3d91ff66}
 
 .token.movable{
  outline:2px solid #ffdb3d;border-radius:8px;
