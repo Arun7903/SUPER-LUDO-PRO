@@ -301,7 +301,7 @@ public class LudoBootstrap : MonoBehaviour
         }
         bool won=true; for(int j=0;j<4;j++) if(progress[p,j]!=58) won=false;
         rolled=false;
-        if(won) { gameOver=true; winner=p; message=Names[p]+" WINS!"; PlayTone(880f,.45f); return; }
+        if(won) { gameOver=true; winner=p; message=PlayerLabel(p)+" ("+Names[p]+") WINS!"; PlayTone(880f,.45f); return; }
         if(dice!=6) NextTurn(); else message=Names[p]+" rolled a six — play again";
     }
     void NextTurn() { for(int n=0;n<4;n++) { turn=(turn+1)%4; if(active[turn]) break; } if(!gameOver) message=PlayerLabel(turn)+" ("+Names[turn]+") player: roll the dice"; }
@@ -312,7 +312,7 @@ public class LudoBootstrap : MonoBehaviour
     void ResetGame() {
         StopAllCoroutines(); busy=false; rolled=false; dice=0; turn=0; gameOver=false; winner=-1; consecutiveSix=0;
         for(int p=0;p<4;p++) for(int i=0;i<4;i++) { progress[p,i]=-1; pawns[p][i].transform.position=HomePos(p,i); }
-        message="RED player: roll the dice";
+        message=PlayerLabel(0)+" (RED): roll the dice";
     }
     bool MenuButton(Rect r,string label) {
         // Unity IMGUI buttons handle touch input on Android directly.
