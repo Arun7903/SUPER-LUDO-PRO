@@ -34,6 +34,9 @@ public class LudoBootstrap : MonoBehaviour
     bool onlineGame=false; int onlineSeat=-1;
     LudoNetPlayer[] lobbyPlayers = new LudoNetPlayer[0];
     LudoOnlineClient onlineClient;
+    Texture2D splashTexture;
+    float splashEndTime;
+
 
     static Texture2D blueButtonTexture;
     void ApplyBlueButtonStyle() {
@@ -61,6 +64,9 @@ public class LudoBootstrap : MonoBehaviour
     }
 
     void Start() {
+        splashTexture=Resources.Load<Texture2D>("SuperLudoSplash");
+        splashEndTime=Time.unscaledTime+3.0f;
+
         Application.targetFrameRate=60;
         for(int p=0;p<4;p++) for(int i=0;i<4;i++) progress[p,i]=-1;
         boardMat=Mat(new Color(.10f,.13f,.20f)); tileMat=Mat(new Color(.94f,.93f,.87f));
@@ -366,6 +372,11 @@ public class LudoBootstrap : MonoBehaviour
         if(MenuButton(new Rect(x+w-82,y+8,70,24),"CLOSE")) showOnline=false;
     }
     void OnGUI() {
+        if(splashTexture!=null && Time.unscaledTime<splashEndTime) {
+            GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),splashTexture,ScaleMode.ScaleAndCrop);
+            return;
+        }
+
         ApplyBlueButtonStyle();
         GUI.skin.label.fontSize=Mathf.Max(14,Screen.height/42);
         GUI.skin.button.fontSize=Mathf.Max(13,Screen.height/48);
