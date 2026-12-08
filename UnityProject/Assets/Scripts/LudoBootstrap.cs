@@ -37,21 +37,25 @@ public class LudoBootstrap : MonoBehaviour
     Texture2D splashTexture;
 
 
-    static Texture2D blueButtonTexture;
+    static Texture2D blueButtonTexture, blueButtonHoverTexture, blueButtonPressedTexture;
+    Texture2D MakeButtonTexture(Color color) {
+        Texture2D texture=new Texture2D(1,1,TextureFormat.RGBA32,false);
+        texture.SetPixel(0,0,color);
+        texture.Apply();
+        return texture;
+    }
     void ApplyBlueButtonStyle() {
-        if(blueButtonTexture==null) {
-            blueButtonTexture=new Texture2D(1,1,TextureFormat.RGBA32,false);
-            blueButtonTexture.SetPixel(0,0,new Color(.05f,.32f,.82f,1f));
-            blueButtonTexture.Apply();
-        }
+        if(blueButtonTexture==null) blueButtonTexture=MakeButtonTexture(new Color(.05f,.32f,.82f,1f));
+        if(blueButtonHoverTexture==null) blueButtonHoverTexture=MakeButtonTexture(new Color(.10f,.48f,1f,1f));
+        if(blueButtonPressedTexture==null) blueButtonPressedTexture=MakeButtonTexture(new Color(.28f,.82f,1f,1f));
         GUIStyle button=GUI.skin.button;
         button.normal.background=blueButtonTexture;
-        button.hover.background=blueButtonTexture;
-        button.active.background=blueButtonTexture;
-        button.focused.background=blueButtonTexture;
+        button.hover.background=blueButtonHoverTexture;
+        button.active.background=blueButtonPressedTexture;
+        button.focused.background=blueButtonHoverTexture;
         button.normal.textColor=Color.white;
         button.hover.textColor=Color.white;
-        button.active.textColor=Color.white;
+        button.active.textColor=new Color(.02f,.10f,.25f);
         button.focused.textColor=Color.white;
         button.border=new RectOffset(8,8,6,6);
     }
