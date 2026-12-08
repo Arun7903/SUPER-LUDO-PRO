@@ -35,6 +35,25 @@ public class LudoBootstrap : MonoBehaviour
     LudoNetPlayer[] lobbyPlayers = new LudoNetPlayer[0];
     LudoOnlineClient onlineClient;
 
+    static Texture2D blueButtonTexture;
+    void ApplyBlueButtonStyle() {
+        if(blueButtonTexture==null) {
+            blueButtonTexture=new Texture2D(1,1,TextureFormat.RGBA32,false);
+            blueButtonTexture.SetPixel(0,0,new Color(.05f,.32f,.82f,1f));
+            blueButtonTexture.Apply();
+        }
+        GUIStyle button=GUI.skin.button;
+        button.normal.background=blueButtonTexture;
+        button.hover.background=blueButtonTexture;
+        button.active.background=blueButtonTexture;
+        button.focused.background=blueButtonTexture;
+        button.normal.textColor=Color.white;
+        button.hover.textColor=Color.white;
+        button.active.textColor=Color.white;
+        button.focused.textColor=Color.white;
+        button.border=new RectOffset(8,8,6,6);
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Boot() {
         if (FindObjectOfType<LudoBootstrap>() == null)
@@ -347,6 +366,7 @@ public class LudoBootstrap : MonoBehaviour
         if(MenuButton(new Rect(x+w-82,y+8,70,24),"CLOSE")) showOnline=false;
     }
     void OnGUI() {
+        ApplyBlueButtonStyle();
         GUI.skin.label.fontSize=Mathf.Max(14,Screen.height/42);
         GUI.skin.button.fontSize=Mathf.Max(13,Screen.height/48);
         GUI.skin.box.fontSize=Mathf.Max(16,Screen.height/40);
