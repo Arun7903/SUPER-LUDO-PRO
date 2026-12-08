@@ -453,9 +453,9 @@ public class LudoBootstrap : MonoBehaviour
             if(MenuButton(new Rect(Screen.width-145,Screen.height-58,125,42),"EXIT GAME")) showExitConfirm=true;
             }
             if(showExitConfirm) {
-                GUI.Box(new Rect(Screen.width*.20f,Screen.height*.34f,Screen.width*.60f,170),"EXIT SUPER LUDO PRO?");
-                if(MenuButton(new Rect(Screen.width*.25f,Screen.height*.45f,Screen.width*.22f,44),"EXIT")) Application.Quit();
-                if(MenuButton(new Rect(Screen.width*.53f,Screen.height*.45f,Screen.width*.22f,44),"CANCEL")) showExitConfirm=false;
+                GUI.Box(new Rect(Screen.width*.20f,Screen.height*.60f,Screen.width*.60f,145),"EXIT SUPER LUDO PRO?");
+                if(MenuButton(new Rect(Screen.width*.25f,Screen.height*.72f,Screen.width*.22f,42),"EXIT")) Application.Quit();
+                if(MenuButton(new Rect(Screen.width*.53f,Screen.height*.72f,Screen.width*.22f,42),"CANCEL")) showExitConfirm=false;
             }
             return;
         }
@@ -477,9 +477,9 @@ public class LudoBootstrap : MonoBehaviour
             if(MenuButton(new Rect(Screen.width*.25f,Screen.height*.49f,Screen.width*.50f,42),"CLOSE")) showSettings=false;
         }
         if(showExitConfirm) {
-            GUI.Box(new Rect(Screen.width*.20f,Screen.height*.34f,Screen.width*.60f,170),"EXIT SUPER LUDO PRO?");
-            if(MenuButton(new Rect(Screen.width*.25f,Screen.height*.45f,Screen.width*.22f,44),"EXIT")) Application.Quit();
-            if(MenuButton(new Rect(Screen.width*.53f,Screen.height*.45f,Screen.width*.22f,44),"CANCEL")) showExitConfirm=false;
+            GUI.Box(new Rect(Screen.width*.20f,Screen.height*.60f,Screen.width*.60f,145),"EXIT SUPER LUDO PRO?");
+            if(MenuButton(new Rect(Screen.width*.25f,Screen.height*.72f,Screen.width*.22f,42),"EXIT")) Application.Quit();
+            if(MenuButton(new Rect(Screen.width*.53f,Screen.height*.72f,Screen.width*.22f,42),"CANCEL")) showExitConfirm=false;
         }
     }
 }
