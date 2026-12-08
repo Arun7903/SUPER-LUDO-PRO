@@ -144,11 +144,15 @@ public class LudoBootstrap : MonoBehaviour
     Material Mat(Color c) { var m=new Material(Shader.Find("Standard")); m.color=c; return m; }
     void SetupCamera() {
         var go=new GameObject("Main Camera"); cam=go.AddComponent<Camera>(); go.tag="MainCamera";
-        go.transform.position=new Vector3(0,16,-11); go.transform.rotation=Quaternion.Euler(55,0,0);
+        // Straight top-down camera: keep the complete square board centered and visible.
+        go.transform.position=new Vector3(0,20,0);
+        go.transform.rotation=Quaternion.Euler(90,0,0);
         cam.orthographic=true;
-        float aspect=(float)Screen.width/Mathf.Max(1,Screen.height);
-        cam.orthographicSize=Mathf.Clamp(6.2f*(16f/9f)/aspect,5.6f,7.0f);
+        cam.orthographicSize=7.4f;
+        cam.clearFlags=CameraClearFlags.SolidColor;
         cam.backgroundColor=new Color(.035f,.055f,.095f);
+        cam.cullingMask=~0;
+        cam.enabled=true;
         var lightGo=new GameObject("Board Light"); var l=lightGo.AddComponent<Light>();
         l.type=LightType.Directional; l.intensity=1.25f; lightGo.transform.rotation=Quaternion.Euler(48,-28,0);
     }
@@ -312,7 +316,14 @@ public class LudoBootstrap : MonoBehaviour
     void NextTurn() { for(int n=0;n<4;n++) { turn=(turn+1)%4; if(active[turn]) break; } if(!gameOver) message=PlayerLabel(turn)+" ("+Names[turn]+") player: roll the dice"; }
     void SetPlayers(int count) {
         playerCount=count; for(int p=0;p<4;p++) active[p]=count==4||(count==3&&p<3)||(count==2&&(p==0||p==2));
-        ResetGame(); showMenu=false;
+        ResetGame();
+        showMenu=false;
+        showOnline=false;
+        showSettings=false;
+        showExitConfirm=false;
+        onlineGame=false;
+        if(cam!=null) cam.enabled=true;
+        message=playerCount+" PLAYER GAME — "+Names[turn]+": ROLL THE DICE";
     }
     void ResetGame() {
         StopAllCoroutines(); busy=false; rolled=false; dice=0; turn=0; gameOver=false; winner=-1; consecutiveSix=0;
