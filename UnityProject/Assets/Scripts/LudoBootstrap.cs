@@ -315,11 +315,11 @@ public class LudoBootstrap : MonoBehaviour
             pawns[p]=new List<GameObject>();
             for(int i=0;i<4;i++) {
                 var root=new GameObject(Names[p]+" character "+(i+1));
-                var base=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                base.name="Token gold base"; base.transform.SetParent(root.transform,false);
-                base.transform.localPosition=new Vector3(0,.13f,0);
-                base.transform.localScale=new Vector3(.66f,.10f,.66f);
-                base.GetComponent<Renderer>().material=goldMat;
+                var tokenBase=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                tokenBase.name="Token gold base"; tokenBase.transform.SetParent(root.transform,false);
+                tokenBase.transform.localPosition=new Vector3(0,.13f,0);
+                tokenBase.transform.localScale=new Vector3(.66f,.10f,.66f);
+                tokenBase.GetComponent<Renderer>().material=goldMat;
                 var inset=GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 inset.name="Token color inset"; inset.transform.SetParent(root.transform,false);
                 inset.transform.localPosition=new Vector3(0,.19f,0);
