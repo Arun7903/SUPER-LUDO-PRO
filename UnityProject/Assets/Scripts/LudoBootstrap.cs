@@ -141,7 +141,20 @@ public class LudoBootstrap : MonoBehaviour
         clip.SetData(samples,0);
         audioSource.PlayOneShot(clip);
     }
-    Material Mat(Color c) { var m=new Material(Shader.Find("Standard")); m.color=c; return m; }
+    Material Mat(Color c) {
+        // Select a shader available in the active render pipeline so runtime board
+        // creation cannot stop before the camera and board are initialized.
+        Shader shader=Shader.Find("Universal Render Pipeline/Lit");
+        if(shader==null) shader=Shader.Find("Standard");
+        if(shader==null) shader=Shader.Find("Unlit/Color");
+        if(shader==null) {
+            Debug.LogError("SUPER LUDO PRO: No compatible material shader was found.");
+            return null;
+        }
+        Material material=new Material(shader);
+        material.color=c;
+        return material;
+    }
     void SetupCamera() {
         var go=new GameObject("Main Camera"); cam=go.AddComponent<Camera>(); go.tag="MainCamera";
         // Straight top-down camera: keep the complete square board centered and visible.
