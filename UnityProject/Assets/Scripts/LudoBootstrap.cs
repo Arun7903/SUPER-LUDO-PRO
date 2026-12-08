@@ -30,7 +30,7 @@ public class LudoBootstrap : MonoBehaviour
     Material[] playerMats = new Material[4];
     Material boardMat, tileMat, whiteMat, darkMat, skinMat;
     string message="Choose players and start the game";
-    string playerName="Player 1", roomCode="", onlineStatus="Not connected";
+    string playerName="Player", roomCode="", onlineStatus="Not connected";
     bool onlineGame=false; int onlineSeat=-1;
     LudoNetPlayer[] lobbyPlayers = new LudoNetPlayer[0];
     LudoOnlineClient onlineClient;
