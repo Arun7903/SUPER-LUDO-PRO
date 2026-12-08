@@ -220,7 +220,7 @@ public class LudoBootstrap : MonoBehaviour
         if(rolled||gameOver||busy) return;
         // A player may roll a six at most twice in succession.
         // After two sixes, the next roll is restricted to 1–5.
-        dice=consecutiveSix>=2?Random.Range(1,6):Random.Range(1,7);
+        dice=consecutiveSix>=2?UnityEngine.Random.Range(1,6):UnityEngine.Random.Range(1,7);
         PlayTone(420f+dice*55f,.12f);
         rolled=true;
         if(dice==6) consecutiveSix++;
