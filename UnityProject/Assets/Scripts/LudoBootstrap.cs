@@ -326,61 +326,11 @@ public class LudoBootstrap : MonoBehaviour
             else showExitConfirm=true;
         }
 
-        if(Input.touchCount<=0) return;
-        Touch touch=Input.GetTouch(0);
-        if(touch.phase!=TouchPhase.Began) return;
-        Vector2 p=new Vector2(touch.position.x,Screen.height-touch.position.y);
-
-        // The launch poster stays visible until the player taps the screen.
-        if(showSplash) { showSplash=false; return; }
-
-        if(showExitConfirm) {
-            if(new Rect(Screen.width*.25f,Screen.height*.45f,Screen.width*.22f,44).Contains(p)) Application.Quit();
-            else if(new Rect(Screen.width*.53f,Screen.height*.45f,Screen.width*.22f,44).Contains(p)) showExitConfirm=false;
-            return;
-        }
-
-        // Menu interactions are handled by the IMGUI GUI.Button controls in OnGUI.
-        // Returning here avoids duplicate or mismatched touch-coordinate handling.
-        if(showMenu) return;
-
-        if(showMenu) {
-            if(showOnline) {
-                float x=Screen.width*.18f,y=Screen.height*.18f,w=Screen.width*.64f;
-                if(new Rect(x+w-82,y+8,70,24).Contains(p)) showOnline=false;
-                else if(new Rect(x+12,y+142,w-24,32).Contains(p)) {
-                    if(!onlineClient.Connected) onlineClient.Connect();
-                    else onlineClient.CreateRoom(playerName,4);
-                } else if(new Rect(x+12,y+180,(w-30)*.5f,32).Contains(p) && onlineClient.Connected) onlineClient.JoinRoom(playerName,roomCode);
-                else if(new Rect(x+18+(w-30)*.5f,y+180,(w-30)*.5f,32).Contains(p) && onlineClient.Connected) onlineClient.StartRoom();
-            } else {
-                float x=Screen.width*.22f,w=Screen.width*.56f,y=Screen.height*.25f;
-                if(new Rect(x,y,w,40).Contains(p)) SetPlayers(2);
-                else if(new Rect(x,y+46,w,40).Contains(p)) SetPlayers(3);
-                else if(new Rect(x,y+92,w,40).Contains(p)) SetPlayers(4);
-                else if(new Rect(x,y+138,w,40).Contains(p)) soundOn=!soundOn;
-                else if(new Rect(x,y+184,w,40).Contains(p)) showOnline=true;
-                else if(new Rect(Screen.width-145,Screen.height-58,125,42).Contains(p)) showExitConfirm=true;
-            }
-            return;
-        }
-
-        float bottom=Screen.height-190,bw=(Screen.width-50)/2f;
-        if(showSettings) {
-            if(new Rect(Screen.width*.25f,Screen.height*.42f,Screen.width*.50f,42).Contains(p)) soundOn=!soundOn;
-            else if(new Rect(Screen.width*.25f,Screen.height*.49f,Screen.width*.50f,42).Contains(p)) showSettings=false;
-            return;
-        }
-        if(new Rect(15,bottom,bw,52).Contains(p)) RollDice();
-        else if(new Rect(25+bw,bottom,bw,52).Contains(p)) { ResetGame(); showMenu=true; }
-        else {
-            for(int i=0;i<4;i++) {
-                Rect tokenRect=new Rect(15+(i%2)*(bw+10),bottom+60+(i/2)*48,bw,42);
-                if(tokenRect.Contains(p)) { MovePawn(i); return; }
-            }
-            if(new Rect(Screen.width-125,18,110,38).Contains(p)) showMenu=true;
-            else if(new Rect(Screen.width-125,62,110,38).Contains(p)) showSettings=true;
-            else if(gameOver && new Rect(Screen.width*.25f,Screen.height*.42f,Screen.width*.5f,60).Contains(p)) { ResetGame(); showMenu=true; }
+        // Splash dismissal is handled here. All visible menu/game controls use
+        // Unity IMGUI buttons in OnGUI so touch and mouse share one input path.
+        if(Input.touchCount>0 && showSplash) {
+            Touch touch=Input.GetTouch(0);
+            if(touch.phase==TouchPhase.Began) showSplash=false;
         }
     }
     void DrawOnlineLobby(float x,float y,float w) {
