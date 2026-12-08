@@ -30,7 +30,7 @@ public class LudoBootstrap : MonoBehaviour
     Material[] playerMats = new Material[4];
     Material boardMat, tileMat, whiteMat, darkMat, skinMat;
     string message="Choose players and start the game";
-    string playerName="Player", roomCode="", onlineStatus="Not connected";
+    string playerName="Player 1", roomCode="", onlineStatus="Not connected";
     bool onlineGame=false; int onlineSeat=-1;
     LudoNetPlayer[] lobbyPlayers = new LudoNetPlayer[0];
     LudoOnlineClient onlineClient;
@@ -65,7 +65,7 @@ public class LudoBootstrap : MonoBehaviour
 
     void Start() {
         splashTexture=Resources.Load<Texture2D>("SuperLudoSplash");
-        splashEndTime=Time.unscaledTime+3.0f;
+        splashEndTime=Time.unscaledTime+5.0f;
 
         Application.targetFrameRate=60;
         for(int p=0;p<4;p++) for(int i=0;i<4;i++) progress[p,i]=-1;
@@ -77,7 +77,7 @@ public class LudoBootstrap : MonoBehaviour
         onlineClient=GetComponent<LudoOnlineClient>();
         if(onlineClient==null) onlineClient=gameObject.AddComponent<LudoOnlineClient>();
         onlineClient.OnServerMessage += HandleOnlineMessage;
-        message="RED player: roll the dice";
+        message=PlayerLabel(0)+" (RED): roll the dice";
     }
     void HandleOnlineMessage(string text) {
         if(string.IsNullOrWhiteSpace(text)) return;
@@ -225,6 +225,9 @@ public class LudoBootstrap : MonoBehaviour
             }
         }
     }
+    string PlayerLabel(int p) {
+        return p==0 && !string.IsNullOrWhiteSpace(playerName) ? playerName.Trim() : Names[p];
+    }
     int GlobalIndex(int p,int step) { return (Starts[p]+step)%52; }
     Vector3 PawnPosition(int p,int i) {
         int s=progress[p,i];
@@ -251,7 +254,7 @@ public class LudoBootstrap : MonoBehaviour
         if(dice==6) consecutiveSix++;
         else consecutiveSix=0;
         bool any=false; for(int i=0;i<4;i++) if(CanMove(turn,i)) any=true;
-        message=Names[turn]+" rolled "+dice+(any?" — choose a token":" — no valid move");
+        message=PlayerLabel(turn)+" ("+Names[turn]+") rolled "+dice+(any?" — choose a token":" — no valid move");
         if(!any) { rolled=false; NextTurn(); }
     }
     IEnumerator AnimateMove(int p,int i,Vector3 destination) {
@@ -301,7 +304,7 @@ public class LudoBootstrap : MonoBehaviour
         if(won) { gameOver=true; winner=p; message=Names[p]+" WINS!"; PlayTone(880f,.45f); return; }
         if(dice!=6) NextTurn(); else message=Names[p]+" rolled a six — play again";
     }
-    void NextTurn() { for(int n=0;n<4;n++) { turn=(turn+1)%4; if(active[turn]) break; } if(!gameOver) message=Names[turn]+" player: roll the dice"; }
+    void NextTurn() { for(int n=0;n<4;n++) { turn=(turn+1)%4; if(active[turn]) break; } if(!gameOver) message=PlayerLabel(turn)+" ("+Names[turn]+") player: roll the dice"; }
     void SetPlayers(int count) {
         playerCount=count; for(int p=0;p<4;p++) active[p]=count==4||(count==3&&p<3)||(count==2&&(p==0||p==2));
         ResetGame(); showMenu=false;
@@ -312,7 +315,8 @@ public class LudoBootstrap : MonoBehaviour
         message="RED player: roll the dice";
     }
     bool MenuButton(Rect r,string label) {
-        if(Input.touchCount>0) { GUI.Label(r,label,GUI.skin.button); return false; }
+        // Unity IMGUI buttons handle touch input on Android directly.
+        // Never suppress a button while a finger is touching the screen.
         return GUI.Button(r,label);
     }
     void Update() {
@@ -322,32 +326,6 @@ public class LudoBootstrap : MonoBehaviour
             else if(showOnline) showOnline=false;
             else if(showSettings) showSettings=false;
             else showExitConfirm=true;
-        }
-        if(showMenu && Input.touchCount>0) {
-            Touch t=Input.GetTouch(0);
-            if(t.phase==TouchPhase.Began) {
-                Vector2 p=new Vector2(t.position.x,Screen.height-t.position.y);
-                if(showExitConfirm) {
-                    if(new Rect(Screen.width*.25f,Screen.height*.45f,Screen.width*.22f,44).Contains(p)) Application.Quit();
-                    else if(new Rect(Screen.width*.53f,Screen.height*.45f,Screen.width*.22f,44).Contains(p)) showExitConfirm=false;
-                } else if(showOnline) {
-                    float x=Screen.width*.18f,y=Screen.height*.18f,w=Screen.width*.64f;
-                    if(new Rect(x+w-82,y+8,70,24).Contains(p)) showOnline=false;
-                    else if(new Rect(x+12,y+142,w-24,32).Contains(p)) {
-                        if(!onlineClient.Connected) onlineClient.Connect();
-                        else onlineClient.CreateRoom(playerName,4);
-                    } else if(new Rect(x+12,y+180,(w-30)*.5f,32).Contains(p) && onlineClient.Connected) onlineClient.JoinRoom(playerName,roomCode);
-                    else if(new Rect(x+18+(w-30)*.5f,y+180,(w-30)*.5f,32).Contains(p) && onlineClient.Connected) onlineClient.StartRoom();
-                } else {
-                    float x=Screen.width*.22f,w=Screen.width*.56f,y=Screen.height*.25f;
-                    if(new Rect(x,y,w,40).Contains(p)) SetPlayers(2);
-                    else if(new Rect(x,y+46,w,40).Contains(p)) SetPlayers(3);
-                    else if(new Rect(x,y+92,w,40).Contains(p)) SetPlayers(4);
-                    else if(new Rect(x,y+138,w,40).Contains(p)) soundOn=!soundOn;
-                    else if(new Rect(x,y+184,w,40).Contains(p)) showOnline=true;
-                    else if(new Rect(Screen.width-145,Screen.height-58,125,42).Contains(p)) showExitConfirm=true;
-                }
-            }
         }
     }
     void DrawOnlineLobby(float x,float y,float w) {
@@ -388,7 +366,12 @@ public class LudoBootstrap : MonoBehaviour
             GUI.Box(new Rect(Screen.width*.10f,Screen.height*.12f,Screen.width*.80f,Screen.height*.78f),"SELECT GAME MODE");
             if(showOnline) { DrawOnlineLobby(Screen.width*.18f,Screen.height*.18f,Screen.width*.64f); }
             else {
-            float x=Screen.width*.22f,w=Screen.width*.56f,y=Screen.height*.25f,h=40;
+            float x=Screen.width*.22f,w=Screen.width*.56f;
+            float nameY=Screen.height*.19f;
+            GUI.Label(new Rect(x,nameY,w,22),"PLAYER NAME");
+            playerName=GUI.TextField(new Rect(x,nameY+23,w,30),playerName,18);
+            if(string.IsNullOrWhiteSpace(playerName)) playerName="Player 1";
+            float y=Screen.height*.31f,h=40;
             if(MenuButton(new Rect(x,y,w,h),"2 PLAYERS (RED vs YELLOW)")) SetPlayers(2);
             if(MenuButton(new Rect(x,y+46,w,h),"3 PLAYERS")) SetPlayers(3);
             if(MenuButton(new Rect(x,y+92,w,h),"4 PLAYERS")) SetPlayers(4);
