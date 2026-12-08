@@ -180,7 +180,7 @@ public class LudoBootstrap : MonoBehaviour
         go.transform.position=new Vector3(0,20,0);
         go.transform.rotation=Quaternion.Euler(90,0,0);
         cam.orthographic=true;
-        cam.orthographicSize=7.4f;
+        cam.orthographicSize=6.9f; // Enlarge the square board to use nearly the full landscape screen height.
         cam.clearFlags=CameraClearFlags.SolidColor;
         cam.backgroundColor=new Color(.035f,.055f,.095f);
         cam.cullingMask=~0;
