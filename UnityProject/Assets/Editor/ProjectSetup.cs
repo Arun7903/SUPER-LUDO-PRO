@@ -13,6 +13,7 @@ public static class SuperLudoProjectSetup
         PlayerSettings.companyName = "SUPER LUDO PRO";
         PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.superludopro.game");
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+        PlayerSettings.statusBarHidden = true;
         PlayerSettings.allowedAutorotateToPortrait = false;
         PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
         PlayerSettings.allowedAutorotateToLandscapeLeft = true;
