@@ -69,6 +69,11 @@ public class LudoBootstrap : MonoBehaviour
     }
 
     void Start() {
+        // Enter immersive landscape gameplay and hide Android system bars.
+        Screen.orientation=ScreenOrientation.LandscapeLeft;
+        Screen.fullScreen=true;
+        Screen.sleepTimeout=SleepTimeout.NeverSleep;
+        ApplyImmersiveFullscreen();
         splashTexture=Resources.Load<Texture2D>("SuperLudoSplash");
         Input.simulateMouseWithTouches=true;
 
@@ -368,6 +373,26 @@ public class LudoBootstrap : MonoBehaviour
         if (!r.Contains(guiPoint)) return false;
         lastHandledTouchFrame = Time.frameCount;
         return true;
+    }
+    void ApplyImmersiveFullscreen() {
+        Screen.fullScreen=true;
+#if UNITY_ANDROID && !UNITY_EDITOR
+        try {
+            using(AndroidJavaClass unityPlayer=new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+            using(AndroidJavaObject activity=unityPlayer.GetStatic<AndroidJavaObject>("currentActivity"))
+            using(AndroidJavaObject window=activity.Call<AndroidJavaObject>("getWindow"))
+            using(AndroidJavaObject decor=window.Call<AndroidJavaObject>("getDecorView")) {
+                // IMMERSIVE_STICKY | LAYOUT_STABLE | LAYOUT_HIDE_NAVIGATION |
+                // LAYOUT_FULLSCREEN | HIDE_NAVIGATION | FULLSCREEN
+                decor.Call("setSystemUiVisibility",5894);
+            }
+        } catch(Exception e) {
+            Debug.LogWarning("SUPER LUDO PRO: Could not enable immersive fullscreen: "+e.Message);
+        }
+#endif
+    }
+    void OnApplicationFocus(bool hasFocus) {
+        if(hasFocus) ApplyImmersiveFullscreen();
     }
     void Update() {
         if(Input.GetKeyDown(KeyCode.Space)) RollDice();
